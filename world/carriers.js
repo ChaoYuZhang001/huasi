@@ -269,6 +269,7 @@ export function createTransport(h){
   function region(b,root,id,on){
     const config=routes[id],slots=[],obstacles=[];
     let time=0,carrier,curves,wake,lantern,helm,dock=journey.carrierDocks[id]===1?1:0,progress=0;
+    let trafficState={active:false,kind:'',position:[0,0,0],yaw:0,progress:0,key:''};
     let horse=null,bridle=null,mountedDistance=0;
     if(id==='roads'){
       kite=airSurvey(T,root,on,h);
@@ -353,7 +354,7 @@ export function createTransport(h){
       h.reset();h.arrive();h.sound('arrive');h.message('已到'+config.stops[dock]+' · 可从这里搭回程');
     }
     const slotRef=carrier||horse,primary=slotRef?.frame;
-    return {carrier:primary,lamp:lantern?.source,landingSeeds:boat?[config.exits[1]]:[],resumeSkiff:helm?.resume,ready:()=>slotRef?.ready===true,whenReady:()=>slotRef?.whenReady?.()||Promise.resolve(null),blocks(x,y,z){
+    return {carrier:primary,lamp:lantern?.source,landingSeeds:boat?[config.exits[1]]:[],resumeSkiff:helm?.resume,traffic:()=>({...trafficState,position:[...trafficState.position]}),ready:()=>slotRef?.ready===true,whenReady:()=>slotRef?.whenReady?.()||Promise.resolve(null),blocks(x,y,z){
       if(mount||ride)return false;
       return obstacles.some(([f,halfWidth,back,front])=>{
         if(y>f.position.y+1.8||y<f.position.y-1.7)return false;
@@ -380,6 +381,11 @@ export function createTransport(h){
       }else mountedDistance=0;
       lantern?.sync(h.lamp());
       if(wake){wake.visible=helm?.active?helm.wake:distance>.001;wake.material.opacity=.3+.07*Math.sin(time*2);}
+      if(ride?.finish===finish&&ride.kind==='carriage'){
+        const p=carrier.frame.position;
+        const segment=Math.floor(progress/5);
+        trafficState={active:true,kind:'carriage',position:[p.x,p.y,p.z],yaw:carrier.frame.rotation.y,progress,key:`${id}:${dock}:${segment}`};
+      }else trafficState={active:false,kind:'',position:[0,0,0],yaw:0,progress:0,key:''};
       for(const s of slots)s.tick(s===carrier?distance:s===horse?mountedDistance:0,time,s===carrier?helm?.stroke:null);
     }};
   }
