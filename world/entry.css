@@ -85,8 +85,8 @@ body.touch #acts kbd,body.touch #templeTools kbd {display:none}
 #entryCinematic{position:fixed;inset:0;z-index:29;display:none;pointer-events:none;--cine-bar:0vh}
 #entryCinematic::before,#entryCinematic::after{content:"";position:absolute;left:0;right:0;height:var(--cine-bar);background:#05070a;box-shadow:0 0 22px rgba(0,0,0,.32);transition:height .12s linear}
 #entryCinematic::before{top:0}#entryCinematic::after{bottom:0}
-body[data-cinematic="entry"] #entryCinematic{display:block}
-body[data-visual-style="hd2d"][data-cinematic="entry"] #entryCinematic::after{border-top:1px solid rgba(232,196,90,.3)}
+body[data-cinematic="entry"] #entryCinematic,body[data-cinematic="task"] #entryCinematic{display:block}
+body[data-visual-style="hd2d"]:is([data-cinematic="entry"],[data-cinematic="task"]) #entryCinematic::after{border-top:1px solid rgba(232,196,90,.3)}
 #tAct[hidden],body:has(#templeTools:not([hidden])) #tAct,body:has(#templeTools:not([hidden])) #msg {visibility:hidden}
 #templeTools .ritual-actions {flex-wrap:wrap}
 
