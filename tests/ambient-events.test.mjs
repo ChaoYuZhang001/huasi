@@ -66,3 +66,11 @@ test('every playable school, bureau, and southern waystop has its own phases',()
     assert.notEqual(AMBIENT_EVENTS[id].day.id,AMBIENT_EVENTS[id].evening.id);
   }
 });
+
+test('every ambient event lands on an authored scene anchor',()=>{
+  for(const phases of Object.values(AMBIENT_EVENTS))for(const event of Object.values(phases)){
+    const focus=AMBIENT_FOCI[event.id];
+    assert.ok(Array.isArray(focus)&&focus.length===3,event.id);
+    assert.ok(focus.every(Number.isFinite),`${event.id}: ${focus}`);
+  }
+});
