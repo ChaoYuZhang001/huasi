@@ -44,7 +44,11 @@ const game = (process.env.GAME_URL || 'http://127.0.0.1:8000').replace(/\/$/,'')
     }
     async function expectBoardingBeat() {
       await page.waitForFunction(()=>__g.directorKind==='boarding',{timeout:3000});
-      assert.match(await page.locator('#msg').innerText(),/登乘/);
+      // The director and HUD update on adjacent animation phases.  Depending
+      // on when the assertion samples, the transition line may already have
+      // handed off to the authored completion line (已上马/已登车/已解缆),
+      // while the boarding director is still active.
+      assert.match(await page.locator('#msg').innerText(),/登乘|已上马|已登|已解缆|接上/);
       await page.waitForFunction(()=>__g.directorKind===null,{timeout:4000});
     }
     async function visit(region,key) {
