@@ -13,7 +13,7 @@ const {chromium}=require('playwright-core');
   await page.evaluate(()=>{
     window.travelStageLog=[];
     const panel=document.querySelector('#travelStatus');
-    const read=()=>window.travelStageLog.push({stage:document.querySelector('#travelStage')?.textContent||'',region:document.querySelector('#travelRegion')?.textContent||'',value:document.querySelector('#travelProgress')?.value||''});
+    const read=()=>window.travelStageLog.push({stage:document.querySelector('#travelStage')?.textContent||'',from:document.querySelector('#travelFrom')?.textContent||'',region:document.querySelector('#travelRegion')?.textContent||'',value:document.querySelector('#travelProgress')?.value||'',phase:panel.dataset.phase||'',z:getComputedStyle(panel).zIndex});
     new MutationObserver(read).observe(panel,{attributes:true,childList:true,characterData:true,subtree:true});
   });
   assert.equal(await page.evaluate(()=>__g.WORLD.go('wudang')),true);
@@ -21,7 +21,9 @@ const {chromium}=require('playwright-core');
   const log=await page.evaluate(()=>window.travelStageLog);
   const text=log.map(item=>item.stage).join('|');
   for(const stage of ['准备行旅','载入地形','构建地标','同步行旅状态','已抵达'])assert.match(text,new RegExp(stage),JSON.stringify(log));
-  assert.ok(log.some(item=>item.region==='wudang'),JSON.stringify(log));
+  assert.ok(log.some(item=>item.region==='武当'),JSON.stringify(log));
+  assert.ok(log.some(item=>item.from==='三四镇'&&item.region==='武当'),JSON.stringify(log));
+  assert.ok(log.some(item=>item.phase==='loading'&&item.z==='6'),JSON.stringify(log));
   assert.ok(log.some(item=>Number(item.value)>=4),JSON.stringify(log));
   console.log('Passed: streamed travel stages were visible in the HUD.',JSON.stringify(log));
  }finally{await browser.close();}
