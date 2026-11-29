@@ -1,3 +1,7 @@
+import {approach,elevation,mountainGround,SUMMITS,ridgePath,ridgeMaterial} from './mountain-pass.js';
+import {hash2,MOUNTAIN_PROFILES} from './landscape-field.js';
+import {scatterForest} from './landscape.js';
+import {skiffBedHeight} from './skiff-water.js';
 import {WAYSTOPS} from './waystop-data.js';
 // Local coordinates are metres. All northern entrances face the same east–west road.
 // The town opens north onto the junction opposite Shaolin.
@@ -44,7 +48,106 @@ export function addApproachCollision(b,id){
  const sign=s.edge<0?-1:1;
  b.at(0,0,0);b.col(5.6,.35,8,0,-.35,s.edge+sign*4);
 }
-export function buildHighroad(b,{root}){
+// The mesh and foot queries share the same height samples and triangle diagonal.
+const westEdge=STATIONS[0].x-104,eastEdge=STATIONS.at(-1).x+104;
+const northEdge=-66,southEdge=66,spacing=2;
+const columns=(eastEdge-westEdge)/spacing+1,rows=(southEdge-northEdge)/spacing+1;
+let samples;
+const riverZ=x=>18+2.5*Math.sin(x*.027)+1.5*Math.sin(x*.061);
+function walkableBank(x,z){
+ return Math.abs(x)<=STATIONS.at(-1).x+8&&z>ROAD_END+.3&&z<TOWN_END-.3;
+}
+function bankHeight(x,z){
+ const s=STATIONS[Math.max(0,Math.min(STATIONS.length-1,Math.round((x-STATIONS[0].x)/200)))];
+ if(z<0)return Math.max(-.24+Math.min(0,z+5)*.075+.045*Math.sin(x*.09+z*.14),mountainGround(x,z,s));
+ const d=Math.abs(z-riverZ(x)),bank=Math.min(0,(d-7)*.41);
+ const height=-.24+bank+.06*Math.sin(x*.067+z*.16)+.19*Math.sin(x*.037-z*.12)*Math.min(1,z/8);
+ // The south bank's decorative skirt extends past the road's walking boundary.
+ // Under 双溪渡, lower just that skirt beneath the surveyed bed of the waterway.
+ if(z>TOWN_END&&x>WAYSTOPS.sanjiang.x+5&&x<WAYSTOPS.sanjiang.x+71){
+  const [sx,sz]=origin('sanjiang');
+  return Math.min(height,skiffBedHeight(x-sx,z-sz)-.6);
+ }
+ return height;
+}
+function bankSamples(){
+ if(!samples){
+  samples=new Float32Array(rows*columns);
+  for(let j=0;j<rows;j++)for(let i=0;i<columns;i++)samples[j*columns+i]=bankHeight(westEdge+i*spacing,northEdge+j*spacing);
+ }
+ return samples;
+}
+export function roadFloorAt(x,z){
+ if(!walkableBank(x,z))return -Infinity;
+ if(z>5&&Math.abs(z-riverZ(x))<4.2)return -Infinity;
+ return surfaceAt(x,z);
+}
+function surfaceAt(x,z){
+ const gx=(x-westEdge)/spacing,gz=(z-northEdge)/spacing;
+ const i=Math.floor(gx),j=Math.floor(gz),u=gx-i,v=gz-j,k=j*columns+i,h=bankSamples();
+ return u+v<=1?h[k]+u*(h[k+1]-h[k])+v*(h[k+columns]-h[k]):
+  h[k+columns+1]+(1-u)*(h[k+columns]-h[k+columns+1])+(1-v)*(h[k+1]-h[k+columns+1]);
+}
+function valleyFloor(b,root){
+ const {THREE:T,M}=b,h=bankSamples();
+ const geo=new T.PlaneGeometry(eastEdge-westEdge,southEdge-northEdge,columns-1,rows-1);
+ geo.rotateX(-Math.PI/2);const pos=geo.attributes.position,palette=new Float32Array(pos.count*3);
+ const grass=new T.Color(0x405334),mud=new T.Color(0x8a7e66),stone=new T.Color(),earth=new T.Color(),c=new T.Color(),trail=new T.Color(0x746349),snow=new T.Color(0xdbe2da);
+ for(let i=0;i<pos.count;i++){
+  const x=pos.getX(i),z=pos.getZ(i),y=h[i],s=nearestStation(x),profile=SUMMITS[s.id];
+  pos.setY(i,y);geo.attributes.uv.setXY(i,x/7,-z/7);c.copy(grass);
+  if(z>=0){c.lerp(mud,Math.max(0,1-Math.abs(z-riverZ(x))/9));}
+  else if(profile){
+   const p=ridgePath(s.id,profile.side*(x-s.x)/profile.length);
+   const rough=Math.abs((h[i+1]??y)-(h[i-1]??y))*.24+Math.abs((h[i+columns]??y)-(h[i-columns]??y))*.24;
+   c.copy(earth.setHex(profile.earth)).lerp(stone.setHex(profile.rock),Math.min(.95,rough+.22));
+   if(s.id==='kunlun')c.lerp(snow,Math.max(0,Math.min(.94,(y-10)/9)));
+   const d=Math.hypot(x-s.x-p.x,z-p.z);
+   if(d<2.7)c.lerp(trail,Math.min(.88,(2.7-d)*.6));
+  }
+  c.multiplyScalar(1+.04*Math.sin(x*.33+z*.8)+.04*Math.cos(z*.42-x*.26));
+  c.toArray(palette,i*3);
+ }
+ geo.setAttribute('color',new T.Float32BufferAttribute(palette,3));geo.computeVertexNormals();
+ const mat=ridgeMaterial(T,M.cliff);
+ const bank=new T.Mesh(geo,mat);bank.name='驿道山岭与河谷';bank.receiveShadow=true;root.add(bank);
+ for(const station of STATIONS){
+  const profile=SUMMITS[station.id];if(!profile)continue;
+  const trees=[],biome=MOUNTAIN_PROFILES[station.id];
+  for(let i=-19;i<=19;i++)for(let j=0;j<9;j++){
+   const dx=4.3*(i+hash2(i,j,profile.seed)*.8),x=station.x+dx,z=-8-4.4*(j+hash2(i,j,profile.seed+1)*.8);
+   const path=ridgePath(station.id,profile.side*dx/profile.length),distance=Math.hypot(dx-path.x,z-path.z);
+   const y=surfaceAt(x,z);
+   if(Math.abs(dx)<8||distance<6.3||(station.id==='kunlun'&&y>10)||
+      hash2(i,j,profile.seed+2)>biome.density*.85)continue;
+   trees.push({x,y:y-.1,z,size:2.8+hash2(i,j,profile.seed+3)*4,turn:hash2(i,j,profile.seed+4)*6.28,tint:.72+hash2(i,j,profile.seed+5)*.55});
+  }
+  scatterForest(T,root,station.id+':foothill',biome,trees);
+ }
+ const verts=[],indices=[],uv=[];const waterLevel=-1.72;
+ for(let x=westEdge;x<=eastEdge;x+=spacing){
+  const z=riverZ(x),i=verts.length/3;
+  // The banks intersect this strip and determine the visible shoreline.
+  verts.push(x,waterLevel,z-6,x,waterLevel,z+6);uv.push(x/5,(z-6)/3,x/5,(z+6)/3);
+  if(i>0)indices.push(i-2,i-1,i,i,i-1,i+1);
+ }
+ const channel=new T.BufferGeometry();channel.setAttribute('position',new T.Float32BufferAttribute(verts,3));channel.setAttribute('uv',new T.Float32BufferAttribute(uv,2));channel.setIndex(indices);channel.computeVertexNormals();
+ const water=new T.Mesh(channel,M.water);water.name='山麓溪流';water.receiveShadow=true;root.add(water);
+}
+function footbridge(b,site,road){
+ const z=riverZ(site.x),start=z-7,end=z+7;
+ road(site.x,(3.5+start)/2,5.6,start-3.5);road(site.x,(TOWN_END+end)/2,5.6,TOWN_END-end);
+ b.at(site.x,0,z);
+ for(let i=0;i<24;i++)b.B(5.7,.25,14/24-.019,0,-.25,-7+(i+.5)*14/24,b.M.crate,false);
+ b.col(5.65,.25,14,0,-.25,0);
+ for(const side of [-1,1]){
+  const x=side*2.76;
+  b.B(.19,.34,14,x,-.48,0,b.M.woodDark,false);
+  b.B(.13,.11,14,x,.79,0,b.M.woodDark);b.B(.09,.09,14,x,.4,0,b.M.crate,false);
+  for(let i=-6;i<=6;i+=3)b.B(.19,2.8,.19,x,-1.85,i,b.M.woodDark);
+ }
+}
+export function buildHighroad(b,{root,on,card,survey,walkers}){
  const {THREE:T,M,at,B,C,col,plaque}=b;
  const span=STATIONS.at(-1).x-STATIONS[0].x;
  const roadMat=M.paving;
@@ -53,8 +156,8 @@ export function buildHighroad(b,{root}){
  }
  road(0,0,span+10,7);
  for(const s of STATIONS){
-  road(s.x,(ROAD_END-3.5)/2,5.6,-3.5-ROAD_END);
-  col(5.6,.35,7,s.x,-.35,ROAD_END-3.5);
+  if(!approach(b,s))road(s.x,(ROAD_END-3.5)/2,5.6,-3.5-ROAD_END);
+  at(0,0,0);col(5.6,.35,7,s.x,elevation(s.id)-.35,ROAD_END-3.5);
   at(s.x+4.8,0,-5.9);B(.88,.24,.72,0,0,0,M.ashlar);B(.65,2.35,.38,0,.24,0,M.stele);
   plaque(s.name,0,1.56,.23,{h:1.48,vertical:true,bg:'#514637',fg:'#f0dfb5'});
   const west=STATIONS[STATIONS.indexOf(s)-1],east=STATIONS[STATIONS.indexOf(s)+1];
@@ -63,35 +166,37 @@ export function buildHighroad(b,{root}){
   if(east)plaque(east.name+' →',0,1.87,.13,{h:.41,bg:'#48382b'});
  }
  for(const site of SOUTH_STOPS){
-  road(site.x,(TOWN_END+3.5)/2,5.6,TOWN_END-3.5);
+  footbridge(b,site,road);
   at(0,0,0);col(5.6,.35,7,site.x,-.35,TOWN_END+3.5);
   at(site.x+4.6,0,6,2);B(.18,2,.18,0,0,0,M.woodDark);
   plaque('南 · '+site.name,0,1.76,.15,{h:.44});
  }
- // Low grassy verges support a step off the pavement. A continuous bank drops
- // into the valley away from the trail. Branches end flush with their courtyards.
- const grass=M.moss.clone();grass.color.setHex(0x83956e);grass.roughness=1;
- const ground=new T.PlaneGeometry(span+210,134,172,22);ground.rotateX(-Math.PI/2);
- const p=ground.attributes.position;
- for(let i=0;i<p.count;i++){
-  const x=p.getX(i),z=p.getZ(i);
-  const distance=Math.min(Math.abs(z),z<0?Math.min(...STATIONS.map(s=>Math.abs(x-s.x))):Math.abs(x-nearestStation(x,SOUTH_STOPS).x));
-  ground.attributes.uv.setXY(i,x/6,-z/6);
-  p.setY(i,-.24-Math.max(0,distance-5)*.18+.06*Math.sin(x*.05+z*.11));
+ valleyFloor(b,root);
+ for(const s of STATIONS){
+  const summit=SUMMITS[s.id];if(!summit)continue;
+  const p=ridgePath(s.id,1),x=s.x+p.x,y=roadFloorAt(x,p.z);
+  at(x,0,p.z);B(.86,.26,.72,0,y-.12,0,M.ashlar);B(.61,1.03,.34,0,y+.14,0,M.stele);
+  plaque(summit.name,0,y+.8,.19,{h:.68,vertical:true,bg:'#504c42',fg:'#e9dbb7'});
+  const start=ridgePath(s.id,0),trailX=s.x+summit.side*3.7,trailY=roadFloorAt(trailX,start.z);
+  at(trailX,trailY,start.z);B(.13,1.45,.13,0,0,0,M.woodDark);
+  plaque(summit.name+(summit.side===1?' →':' ←'),0,1.23,.12,{h:.30});
+  const text='从'+s.name+'山道的石阶岔出，沿山脊可以一路走到这里。脚下的溪水穿过镇外，木桥通向南岸。';
+  on?.('roads:summit:'+s.id,new T.Vector3(x,y+1,p.z),3,'读'+summit.name+'石刻',()=>card(summit.name,s.name+'山道 · '+survey(s.id),text));
  }
- ground.computeVertexNormals();const bank=new T.Mesh(ground,grass);bank.receiveShadow=true;root.add(bank);
- at(0,0,0);col(span+10,.3,15,0,-.57,0);
- for(const s of STATIONS)col(10,.3,-ROAD_END,s.x,-.57,ROAD_END/2);
- for(const site of SOUTH_STOPS)col(10,.3,TOWN_END,site.x,-.57,TOWN_END/2);
  for(let x=STATIONS[0].x+17;x<STATIONS.at(-1).x;x+=42){
   const z=(Math.sin(x*1.17)>0?1:-1)*(11+3*Math.cos(x));
   if(Math.abs(x-nearestStation(x,z>0?SOUTH_STOPS:STATIONS).x)<7)continue;
-  b.pine(x,-1.7,z,5.6+1.5*Math.sin(x*.13));b.shrub(x+3,-1.2,z*.88,1.4);
+  if(Math.abs(z-riverZ(x))<5)continue;
+  b.pine(x,surfaceAt(x,z)-.09,z,5.6+1.5*Math.sin(x*.13));b.shrub(x+3,bankHeight(x+3,z*.88)-.05,z*.88,1.4);
  }
  for(const s of STATIONS){
-  b.pine(s.x-9,-.85,-15,6.6);b.boulder(s.x+8.7,-.85,-12,1.35);
-  b.shrub(s.x+7.6,-.8,-10,1.1);
+  b.pine(s.x-9,surfaceAt(s.x-9,-15)-.04,-15,6.6);b.boulder(s.x+8.7,surfaceAt(s.x+8.7,-12)-.3,-12,1.35);
+  b.shrub(s.x+7.6,surfaceAt(s.x+7.6,-10)-.05,-10,1.1);
  }
+ // Keep a small stream of travellers on the shared trunk. They stay on the
+ // verges so the road remains open, but make the caravan and lamp events
+ // visible outside the town as well.
+ walkers?.([[-700,4],[-500,-4],[-300,4],[-100,-4],[100,4],[300,-4],[500,4],[700,-4]],8);
  return {id:'roads',name:'山间驿道',spawn:{p:[0,0,22],yaw:0},guide:'北路通各派，南路通城镇、作坊和渡口',
   locate(p){return '山间驿道 · '+nearestStation(p.x,p.z>3.5?SOUTH_STOPS:p.z<-3.5?STATIONS:ALL_STOPS).name+'岔口';}};
 }

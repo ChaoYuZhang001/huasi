@@ -2,6 +2,7 @@ import {gabledRoof,windowBay,timberBetween,hangingLamp} from './joinery.js';
 // Units in metres. The doorway opens along local +Z. A level stone sill can
 // be crossed by the same walker that uses the old courtyards and mountain paths.
 export function court(b,x,z,y,width,depth){
+ if(y===0)b.terrainCourt?.({x,z,width,depth});
  b.at(x,y,z);b.B(width,3.8,depth,0,-4,0,b.M.cliff);b.B(width,.2,depth,0,-.2,0,b.M.paving);
 }
 

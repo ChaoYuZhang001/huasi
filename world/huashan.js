@@ -1,6 +1,5 @@
 import {huashanCourts} from './sect-courts.js';
 import {townSurfaces} from './surfaces.js';
-import {mountainLandscape} from './landscape.js';
 import {practiceSword} from './sword.js';
 import {graniteMaterial,cliffGeometry} from './granite.js';
 import {buildPines} from './pine.js';
@@ -107,7 +106,7 @@ export function* buildHuashan(b,a){
  for(const [x,y,z,h]of treePositions){at(x,y,z);col(.55,h*.5,.55,0,0,0);}
  for(const [x,y,z,r]of[[-28,4.8,-5,1.3],[20,4.8,12,1.1],[-14,10.8,-23,1.2],[38,10.8,-27.5,.8],[-16,14.4,-57,1]])boulder(x,y,z,r);
  yield;
- mountainLandscape(T,root,'huashan',M.cliff);
+
  at(0,0,0);plight(-23,7.5,6,0xffd29e,13,12);plight(-6,13.7,-30,0xffd39e,12,12);
  a.walkers([[-10,13],[13,12],[16,1]],2);
  at(-4.5,0,51);B(.12,1.8,.14,0,0,0,M.woodDark);sign('关陇古道 · 崆峒',-4.5,1.7,51,0,.42);a.on('huashan:kongtong',P(-4.5,1.3,51),3,'沿关陇古道去崆峒',()=>a.travel('kongtong'));

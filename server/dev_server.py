@@ -16,7 +16,8 @@ import asyncio, base64, datetime, hashlib, json, math, struct, sys, uuid
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8849
 BOTS = [("云游客", 3, 0.0), ("听泉人", 7, 2.1), ("晚归人", 13, 4.2)]
-clients = {}  # id -> (writer, name, k)
+clients = {}  # id -> (writer, public appearance)
+CAST = {"m": ("lu","zhou","xu","cheng"), "f": ("lin","song","shen","gu")}
 xiang = {}    # China date -> sticks of incense offered
 
 
@@ -98,23 +99,27 @@ async def handle(r, w):
             if d.get("t") == "hi" and me not in clients:
                 name = str(d.get("name") or "香客")[:12]
                 k = int(d.get("k") or 0) % 60
-                clients[me] = (w, name, k)
+                gender = d.get("g") if d.get("g") in ("m", "f") else None
+                appearance = {"name": name, "k": k, "g": gender}
+                if d.get("style") in CAST.get(gender, ()):
+                    appearance["style"] = d["style"]
+                clients[me] = (w, appearance)
                 send(w, {"t": "hi", "id": me, "n": len(clients) - 1 + len(BOTS), "precise": "lat" in d, "w": 1 if world else 0})
-                for i, (ow, on, ok) in others(me):
-                    send(ow, {"t": "in", "id": me, "name": name, "k": k})
-                    send(w, {"t": "in", "id": i, "name": on, "k": ok})
+                for i, (ow, other_appearance) in others(me):
+                    send(ow, {"t": "in", "id": me, **appearance})
+                    send(w, {"t": "in", "id": i, **other_appearance})
                 for j, (bn, bk, _) in enumerate(BOTS):
                     send(w, {"t": "in", "id": "bot%d" % j, "name": bn, "k": bk})
             elif d.get("t") == "s" and me in clients:
                 p = d.get("p")
                 if isinstance(p, list) and len(p) == 3:
-                    for i, (ow, _, _) in others(me):
+                    for i, (ow, _) in others(me):
                         send(ow, {"t": "s", "id": me, "p": p, "r": d.get("r", 0), "a": d.get("a", [0, 0, 0])})
     except (asyncio.IncompleteReadError, ConnectionError):
         pass
     finally:
         if clients.pop(me, None):
-            for i, (ow, _, _) in clients.items():
+            for i, (ow, _) in clients.items():
                 send(ow, {"t": "out", "id": me})
         w.close()
 
@@ -135,7 +140,7 @@ async def bots():
                 x, z = math.cos(a) * rad, 47.0 + math.sin(a) * rad
                 yaw = math.atan2(-math.sin(a), math.cos(a)) * (1 if j == 0 else -1) + (0 if j == 0 else math.pi)
                 msg = {"t": "s", "id": "bot%d" % j, "p": [round(x, 2), 0, round(z, 2)], "r": round(yaw, 2), "a": [0, 0, 0]}
-            for w, _, _ in list(clients.values()):
+            for w, _ in list(clients.values()):
                 send(w, msg)
 
 

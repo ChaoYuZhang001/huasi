@@ -1,6 +1,5 @@
 import {kunlunCourts} from './sect-courts.js';
 import {townSurfaces} from './surfaces.js';
-import {mountainLandscape} from './landscape.js';
 import {graniteMaterial,cliffGeometry} from './granite.js';
 import {buildPines} from './pine.js';
 import {hash2} from './landscape-field.js';
@@ -170,7 +169,7 @@ export function* buildKunlun(b,a){
  yield;
  at(-32,2.4,15);B(4,.012,4,0,.04,0,soil,false);
  yield;
- mountainLandscape(T,root,'kunlun',M.cliff);
+
  const paper=new T.MeshStandardMaterial({color:0xe5d7a3,emissive:0xffbf67,emissiveIntensity:.45,roughness:.9});
  for(const [x,y,z,ceiling]of[[-14,6.2,-21.5,7.7],[-24,5.4,-4,6.8],[12,9,-49,10.1]]){at(0,0,0);C(.015,.015,ceiling-y-.25,x,y+.25,z,M.iron,false,8);S(.25,x,y,z,paper,.8,1,.8,18,12);C(.12,.12,.05,x,y+.2,z,M.bronze,false,12);plight(x,y,z,0xffd598,14,14);}
  a.walkers([[-9,8],[10,-3],[30,12],[-12,-6],[30,-15],[0,15]],3);

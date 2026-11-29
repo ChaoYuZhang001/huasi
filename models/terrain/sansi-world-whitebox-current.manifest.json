@@ -1,0 +1,31 @@
+{
+  "asset": "models/terrain/sansi-world-whitebox-current.glb",
+  "source": "/Users/chaoyuzhang/Documents/claude/research/sansi-world-white-model/sansi-world-complete.html",
+  "purpose": "map-only preview integration for the 三维山河 atlas",
+  "generatedAt": "2026-11-28T09:50:17+08:00",
+  "sha256": "37a6b4c4b5501f8b5ec91650c4495253e4f6ffe977cadea552898965486a923f",
+  "bytes": 9057420,
+  "nodes": 1985,
+  "meshes": 1762,
+  "triangles": 228425,
+  "rollbackAsset": "models/terrain/sansi-relief.glb",
+  "gates": {
+    "function": true,
+    "form": false,
+    "collisionNavigation": false,
+    "runtime": false
+  },
+  "mapFrame": {
+    "name": "sansi-whitebox-global",
+    "anchorCount": 20,
+    "playableAnchorCount": 10,
+    "playableFrame": "sansi-regions-local",
+    "collisionIntegration": "pending-explicit-transform"
+  },
+  "verification": {
+    "mapPreviewRuntime": true,
+    "legacyFallback": true
+  },
+  "integrationMode": "relief-atlas loader with legacy fallback",
+  "terrainQuery": "?terrain=legacy selects the rollback asset"
+}

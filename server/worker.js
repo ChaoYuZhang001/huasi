@@ -12,6 +12,7 @@
 //  - the daily incense counter keeps one number per day in storage; the per-IP
 //    rate limit behind it lives in memory only and is never written anywhere.
 
+import {travellerStyle} from '../characters/travellers.js';
 import {readPractice, samplePractice, readBench} from '../world/presence.js';
 import {readSkyRelease,nearRelease,RELEASE_GAP_MS} from '../world/sky-lantern.js';
 
@@ -158,14 +159,15 @@ export class Room {
       a.name = String(d.name || '').replace(/[\u0000-\u001f<>]/g, '').slice(0, MAX_NAME) || '香客';
       a.k = (d.k | 0) % 60; if (a.k < 0) a.k = 0;
       a.g = d.g === 'f' || d.g === 'm' ? d.g : null;
+      a.style = travellerStyle(d.style,a.g);
       a.ready = true;
       ws.serializeAttachment(a);
       const nb = this.near(ws, a);
       this.send(ws, { t: 'hi', id: a.id, n: nb.length, precise: a.precise, w: a.world ? 1 : 0 });
       for (const [o, b] of nb) {
-        this.send(o, { t: 'in', id: a.id, name: a.name, k: a.k, g: a.g });
+        this.send(o, { t: 'in', id: a.id, name: a.name, k: a.k, g: a.g, style: a.style });
         this.send(o, { t: 'n', n: this.near(o, b).length });
-        this.send(ws, { t: 'in', id: b.id, name: b.name, k: b.k, g: b.g || null });
+        this.send(ws, { t: 'in', id: b.id, name: b.name, k: b.k, g: b.g || null, style: b.style });
         // A new arrival sees stationary visitors immediately, without waiting
         // for their eight-second heartbeat. Attachments survive hibernation;
         // poses expire and are never written to Durable Object storage.

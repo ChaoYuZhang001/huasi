@@ -4,6 +4,13 @@ export function createRegions(host, { limit = 3 } = {}) {
   if (!Number.isInteger(limit) || limit < 2) throw new Error('Region cache needs at least two places');
   const regions = new Map(), visits = new Map();
   let current, pinned, busy = false;
+  let travel = {phase:'idle',id:null,startedAt:0,endedAt:0,elapsedMs:0,error:null,busy:false};
+
+  function progress(phase,id,error=null){
+    const now=Date.now();
+    travel={...travel,phase,id,error:error?String(error.message||error):null,busy,endedAt:phase==='ready'||phase==='failed'?now:travel.endedAt,elapsedMs:travel.startedAt?Math.max(0,now-travel.startedAt):0};
+    try{host.travelProgress?.({...travel});}catch(callbackError){console.warn('Travel progress callback failed',callbackError);}
+  }
 
   function register(region) {
     if (regions.has(region.id)) throw new Error(`Duplicate region: ${region.id}`);
@@ -55,17 +62,26 @@ export function createRegions(host, { limit = 3 } = {}) {
 
   async function go(id) {
     if (busy || current.id === id || !host.canTravel()) return false;
+    const yieldStage=async()=>{if(typeof host.yieldTravel==='function')await host.yieldTravel();};
     busy = true;
+    const startedAt=Date.now();
+    travel={phase:'preparing',id,startedAt,endedAt:0,elapsedMs:0,error:null,busy:true};
+    progress('preparing',id);
+    await yieldStage();
     const previous = current;
     const previousPose = host.pose();
     previous.data = host.capture();
     let next, built = false;
-    host.beginTravel();
+    host.beginTravel(id);
     try {
       next = regions.get(id);
       if (!next) {
+        progress('loading',id);
+        await yieldStage();
         const build = await host.load(id);
         const visit = visits.get(id);
+        progress('building',id);
+        await yieldStage();
         next = host.build(id, build, visit?.state);
         built = true;
         if (visit) next.returnPose = visit.returnPose;
@@ -75,12 +91,17 @@ export function createRegions(host, { limit = 3 } = {}) {
       const visit = { returnPose: previous.returnPose, state: previous.snapshot?.() };
       visits.set(previous.id, visit);
       host.remember?.(previous, visit);
+      progress('activating',id);
+      await yieldStage();
       host.restore(next.data);
       previous.root.visible = false;
       next.root.visible = true;
       current = next;
       host.enter(next, next.returnPose || next.spawn);
       regions.delete(id); regions.set(id, next);
+      busy=false;
+      progress('ready',id);
+      await yieldStage();
     } catch (error) {
       host.restore(previous.data);
       if (next && next !== previous) next.root.visible = false;
@@ -88,6 +109,8 @@ export function createRegions(host, { limit = 3 } = {}) {
       current = previous;
       host.rollback?.(previous, previousPose);
       if (built) { regions.delete(id); host.dispose?.(next); }
+      busy=false;
+      progress('failed',id,error);
       host.failed(error);
       return false;
     } finally {
@@ -101,5 +124,5 @@ export function createRegions(host, { limit = 3 } = {}) {
   }
 
   return { start, go, prepare, cross, trim, get:id=>regions.get(id), get current() { return current; }, get busy() { return busy; },
-    get ids() { return [...regions.keys()]; }, get limit() { return limit; } };
+    get travelStatus() { return {...travel,busy}; }, get ids() { return [...regions.keys()]; }, get limit() { return limit; } };
 }

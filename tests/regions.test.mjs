@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 const source=await readFile(new URL('../world/regions.js',import.meta.url),'utf8');
 const {createRegions}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 
-function fixture(failAt) {
+function fixture(failAt,events=[]) {
   let data='temple-data',pose={p:[1,0,2],yaw:0},place='temple',mode='walk',loads=0;
   const temple={id:'temple',root:{visible:true},spawn:pose};
   const town={id:'town',root:{visible:false},data:'town-data',spawn:{p:[0,0,48],yaw:0}};
@@ -12,9 +12,10 @@ function fixture(failAt) {
     beginTravel(){mode='travel';},async load(){loads++;if(failAt==='load')throw Error('offline');return()=>{};},
     build(){if(failAt==='build'){data='partial';throw Error('construction failed');}return town;},
     enter(r,p){place=r.id;pose=structuredClone(p);if(failAt==='enter')throw Error('handoff failed');},
+    travelProgress(status){events.push(status);},
     rollback(r,p){place=r.id;pose=p;},failed(){},endTravel(){mode='walk';}};
   const regions=createRegions(host);regions.start(temple);
-  return{regions,temple,town,state:()=>({data,pose,place,mode,loads})};
+  return{regions,temple,town,events,state:()=>({data,pose,place,mode,loads})};
 }
 
 test('round trip restores the exact departure pose and reuses a loaded region',async()=>{
@@ -30,6 +31,25 @@ for(const at of ['load','build','enter'])test(`failure during ${at} restores one
 test('duplicate requests cannot interleave loads or overwrite the return pose',async()=>{
   const f=fixture();const a=f.regions.go('town'),b=f.regions.go('town');assert.equal(await b,false);assert.equal(await a,true);
   assert.equal(f.state().loads,1);
+});
+
+test('travel status exposes staged loading and a committed ready state',async()=>{
+  const f=fixture();assert.equal(await f.regions.go('town'),true);
+  assert.deepEqual(f.events.map(event=>event.phase),['preparing','loading','building','activating','ready']);
+  assert.equal(f.events.at(-1).busy,false);
+  assert.equal(f.regions.travelStatus.phase,'ready');
+  assert.equal(f.regions.travelStatus.id,'town');
+  assert.equal(f.regions.travelStatus.busy,false);
+  assert.equal(f.regions.travelStatus.error,null);
+});
+
+test('failed travel publishes a terminal error while preserving the current region',async()=>{
+  const f=fixture('load');assert.equal(await f.regions.go('town'),false);
+  assert.deepEqual(f.events.map(event=>event.phase),['preparing','loading','failed']);
+  assert.equal(f.regions.travelStatus.phase,'failed');
+  assert.equal(f.regions.travelStatus.id,'town');
+  assert.equal(f.regions.travelStatus.busy,false);
+  assert.match(f.regions.travelStatus.error,/offline/);
 });
 
 function cachedFixture() {

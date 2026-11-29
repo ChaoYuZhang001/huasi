@@ -32,7 +32,12 @@ function visit(id,point){
    P.yaw=Math.atan2(-dx,-dz);keys.KeyW=true;
    const px=P.pos.x,pz=P.pos.z;updPlayer(.033);WORLD.walkRoad();steps++;
    const move=Math.hypot(P.pos.x-px,P.pos.z-pz);metres+=move;
-   if(move>1||P.pos.y<-.65)throw new Error('left the path '+id+' at '+P.pos.toArray());
+   // Roads legitimately dip below the town datum. Use the current navigation
+   // cell's surveyed height instead of an absolute y threshold: a steep but
+   // valid bank can briefly report onG=false while still tracking its road
+   // floor, whereas an unsupported fall leaves the navigation mesh entirely.
+   const c=cellOf(P.pos.x,P.pos.z),floor=c>=0?navH[c]:NaN;
+   if(move>1||(!P.onG&&(!Number.isFinite(floor)||P.pos.y<floor-1.1)))throw new Error('left the path '+id+' at '+P.pos.toArray());
   }
   return false;
  }

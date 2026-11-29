@@ -1,6 +1,5 @@
 import {emeiCourts} from './sect-courts.js';
 import {layPaving} from './street-paving.js';
-import {mountainLandscape} from './landscape.js';
 import {townSurfaces} from './surfaces.js';
 import {createTeaGarden} from './tea-garden.js';
 
@@ -151,7 +150,7 @@ export function* buildEmei(b,a){
  bambooLeaves.forEach(([x,y,z,r,s],i)=>{dummy.position.set(x,y,z);dummy.rotation.set(-.3+Math.sin(i)*.2,r,0);dummy.scale.setScalar(s);dummy.updateMatrix();bl.setMatrixAt(i,dummy.matrix);});bl.castShadow=bl.receiveShadow=true;root.add(bl);
  for(const [x,z,s]of[[-8,3,1.3],[39,3,1.7],[20,-23,1.3],[-40,18,1]])boulder(x,1.8,z,s);
  yield;
- mountainLandscape(T,a.root,'emei',M.cliff);
+
  for(const [x,y,z,ceiling,intensity]of[[5,5.3,-17,6.11,14],[-26,5,-19,5.52,12],[26,5.3,7,5.92,8]]){at(0,0,0);C(.012,.012,ceiling-y-.22,x,y+.22,z,M.iron,false,6);S(.22,x,y,z,lanternPaper,1,.85,1,20,12);C(.1,.1,.04,x,y+.18,z,M.bronze,false,12);C(.08,.08,.04,x,y-.22,z,M.bronze,false,12);plight(x,y,z,0xffdfad,intensity,12);}
  a.walkers([[0,17],[3,3],[20,-8],[28,-16],[-8,17]],3);
  function sync(dt=0){t+=dt;const s=lesson.state;spreadTime=Math.max(0,spreadTime-dt*.7);for(const q of picks){q.flying=Math.max(0,q.flying-dt);q.g.visible=!s.picked.includes(q.id)||q.flying>0;if(q.flying>0){const u=1-q.flying;q.g.position.copy(q.base).lerp(P(-21.5,2.4,-18.5),u);q.g.position.y+=Math.sin(u*Math.PI)*1.8;}else{q.g.position.copy(q.base);q.g.rotation.z=Math.sin(t*1.4+q.x)*.025;}}

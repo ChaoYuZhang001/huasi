@@ -2,7 +2,6 @@ import {writingDesk} from './room-furnishings.js';
 import {buildSanqing} from './sanqing-caishen.js';
 import {wudangCourts} from './sect-courts.js';
 import {layPaving} from './street-paving.js';
-import {mountainLandscape} from './landscape.js';
 // A mountain route with two real climbs: approach -> practice court -> cloud walk.
 // Every platform, doorway and stair is built by the existing temple engine.
 import {townSurfaces} from './surfaces.js';
@@ -112,7 +111,7 @@ export function* buildWudang(b,a){
  yield;
  for(const [x,z,r]of[[-32,2,1.4],[-16,-30,2.2],[18,-29,2],[34,1,1.5],[14,-49,1.3]])boulder(x,z<-40?7.2:3.6,z,r);
  yield;
- mountainLandscape(THREE,a.root,'wudang',M.cliff);
+
  at(0,0,0);plight(0,7,-23,0xffce94,20,17);plight(-25,6.5,10,0xffcf9e,10,12);
  yield;
  palette(()=>b.palette({marble:stone},()=>wudangCourts(b,a)));

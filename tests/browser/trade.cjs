@@ -16,21 +16,22 @@ const {visit}=require('./walk.cjs');
     updCamera(.05);findIA();return curIA?.id;},
     tick(n){for(let i=0;i<n;i++)WORLD.practice.tick(.05);},
     edge(sprint){P.pos.set(62,0,0);P.camY=0;P.vel.set(0,0,0);P.onG=true;P.yaw=Math.PI;keys.KeyW=true;keys.ShiftLeft=sprint;
-     for(let i=0;i<100;i++){if(i===27)keys.Space=true;updPlayer(.05);WORLD.walkRoad();}
-     keys.KeyW=keys.ShiftLeft=keys.Space=false;return [WORLD.id,...P.pos.toArray()];}};`;
+     for(let i=0;i<200;i++){if(i===27)keys.Space=true;updPlayer(.05);WORLD.walkRoad();}
+     keys.KeyW=keys.ShiftLeft=keys.Space=false;return [WORLD.id,...P.pos.toArray(),roadFloorAt(P.pos.x,P.pos.z),roadFloorAt(P.pos.x,P.pos.z+1.25)];}};`;
    await route.fulfill({response:res,body:html.replace('window.__g={',harness+'window.__g={')});
   });
   let startEngine;
   const pendingEngine=new Promise(resolve=>{startEngine=resolve;});
   await page.route('**/three.module.min.js',async route=>{await pendingEngine;await route.continue();});
   await page.goto(url,{waitUntil:'commit'});
-  await page.locator('#entryCharacter input[value=m]').check();
+  await page.locator('#entryCharacter input[value=lu]').check();
   assert.equal(await page.evaluate(()=>window.loadSave().gender),'m');
   startEngine();
   await page.locator('[data-entry="free"]:enabled').waitFor({timeout:90000});
   assert.equal(await page.evaluate(()=>__g.P.gender),'m');
   await page.locator('#setBtn').click();await page.locator('#pace').selectOption('brisk');await page.locator('#qMode').selectOption('smooth');
   await page.locator('[data-entry="free"]').click();
+  await page.waitForFunction(()=>__g.directorKind===null,{timeout:10000});
   const balance=()=>page.evaluate(()=>__g.WORLD.journey.purse.balance);
   const purse=()=>page.evaluate(()=>__g.WORLD.journey.purse);
   const pick=i=>page.keyboard.press('Digit'+(i+1));
@@ -75,8 +76,10 @@ const {visit}=require('./walk.cjs');
   assert.equal(await balance(),afterMatch.balance-14);assert.equal((await purse()).sales,1);assert.equal(await page.evaluate(()=>__g.P.gender),'m');
   await page.evaluate(()=>__g.WORLD.go('roads'));
   for(const sprint of [false,true]){
-   const [region,x,y,z]=await page.evaluate(s=>shopTest.edge(s),sprint);
-   assert.equal(region,'roads');assert.equal(x,62);assert(Math.abs(y+.27)<.0001);assert(z>=7.35&&z<=7.58,'Stopped on the grassy verge at '+z);
+   const [region,x,y,z,bank,waterAhead]=await page.evaluate(s=>shopTest.edge(s),sprint);
+   assert.equal(region,'roads');assert.equal(x,62);assert(z>8,'Reached the stream bank');
+   assert(Number.isFinite(bank)&&Math.abs(y-bank)<.20,'Grounded on the mesh bank at '+[x,y,z,bank]);
+   assert.equal(waterAhead,-Infinity,'Open water is directly ahead at '+z);
   }
   assert.deepEqual(errors,[]);console.log('Passed: reference avatar, free and paid meals and lodging, book knowledge and delivery wages, trading stall, offerings, coach, tuition, sparring, portal, save and cliff edges.');
  }finally{await browser.close();}
