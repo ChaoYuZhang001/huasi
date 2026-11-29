@@ -50,3 +50,16 @@
 #journeyAtlas .summit-journal button{display:grid;text-align:left;gap:2px}
 #journeyAtlas .summit-journal small{font-size:10px;opacity:.77}
 #journeyAtlas .summit-journal .stamped{color:#8d382b;border-color:#a56e55;background:#f5e7d4}
+
+/* HD-2D profile: the atlas becomes a paper/ink presentation while the
+   underlying place coordinates, route graph and relief tab remain unchanged. */
+body[data-visual-style="hd2d"] #journeyAtlas{--ink:#2f4738;--muted:#6c7564;--red:#a34833;--line:#c6b892;background:#f1e7cf;border-color:#a58a62;box-shadow:0 24px 90px #1d251c70}
+body[data-visual-style="hd2d"] #journeyAtlas .atlas-viewport{background:radial-gradient(ellipse at 45% 32%,#fff7dfb8,transparent 68%),#ded7bd}
+body[data-visual-style="hd2d"] #journeyAtlas .atlas-canvas{background:radial-gradient(ellipse at 45% 38%,#fff8e080,transparent 70%),#e3dcc4}
+body[data-visual-style="hd2d"] #journeyAtlas .atlas-canvas:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;background:repeating-linear-gradient(0deg,#786f5730 0 1px,transparent 1px 4px);mix-blend-mode:multiply}
+body[data-visual-style="hd2d"] #journeyAtlas .atlas-place{background:#f5eedbe8;border-color:#aa9975;box-shadow:0 3px 8px #5d513622}
+body[data-visual-style="hd2d"] #journeyAtlas .atlas-place[aria-pressed=true]{background:#fff4d6;border-color:#a34833;box-shadow:0 0 0 4px #a3483320,0 4px 10px #5d513622}
+body[data-visual-style="hd2d"] #journeyAtlas .atlas-detail{background:#f6eedc;border-left-color:#c6b892}
+body[data-visual-style="hd2d"] #journeyAtlas .atlas-tabs [aria-selected=true]{border-bottom-color:#a34833}
+body[data-visual-style="hd2d"] #journeyAtlas .atlas-go{background:#2f4738;border-color:#2f4738;box-shadow:0 4px 12px #2f473830}
+body[data-visual-style="hd2d"] #journeyAtlas .relief-stage{background:#d9d4bd}

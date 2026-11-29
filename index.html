@@ -139,6 +139,21 @@ body.touch #cOpts i{display:none}
 #cHint{font-size:11px;letter-spacing:3px;opacity:.6;margin-top:14px}
 #stats{display:none;font-size:13px;letter-spacing:2px;line-height:1.9;margin-bottom:16px;color:#f3e2b0;max-width:92vw}
 #load{position:fixed;left:0;right:0;bottom:18px;text-align:center;font-size:12px;opacity:.6;letter-spacing:2px}
+/* The HD-2D profile is a presentation layer only.  It adds a restrained
+   paper/ink wash above the WebGL scene while leaving the camera, collision,
+   transport and world coordinates untouched. */
+#styleWash{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .45s;background:
+  radial-gradient(ellipse at 50% 8%,rgba(255,236,190,.16),transparent 55%),
+  linear-gradient(180deg,rgba(197,185,145,.05),rgba(37,53,43,.14));mix-blend-mode:soft-light}
+#styleWash:after{content:"";position:absolute;inset:0;opacity:.16;background:repeating-linear-gradient(0deg,rgba(255,247,220,.16) 0 1px,transparent 1px 4px);mix-blend-mode:overlay}
+body[data-visual-style="hd2d"] #styleWash{opacity:1}
+body[data-visual-style="hd2d"]>canvas{filter:saturate(1.08) contrast(1.035) brightness(1.01)}
+body[data-visual-style="hd2d"] #hud{z-index:5}
+body[data-visual-style="hd2d"] #entryPrelude{border-color:rgba(238,210,145,.82);background:linear-gradient(90deg,transparent,rgba(44,54,42,.68),transparent);box-shadow:0 10px 32px rgba(0,0,0,.22)}
+body[data-visual-style="hd2d"] #entryPrelude #preludeTitle{color:#f8e7b4;text-shadow:0 2px 18px #000,0 0 1px #f6d98b}
+body[data-visual-style="hd2d"] #ov{background:linear-gradient(90deg,rgba(23,31,25,.6),transparent 72%),linear-gradient(0deg,rgba(31,36,28,.86),transparent 70%)}
+body[data-visual-style="hd2d"] #ov h1{color:#f2d795;text-shadow:0 3px 24px rgba(0,0,0,.85),0 0 1px #fff0bf}
+body[data-visual-style="hd2d"] #ov h2{color:#e4d4a6}
 @media(max-width:760px),(max-height:480px){#ov h1{font-size:clamp(44px,13vw,84px)}#ov h2{margin-bottom:14px;font-size:13px}#ov .seal{font-size:15px;margin-bottom:8px}#steps{font-size:12px;line-height:1.8;margin-bottom:12px}#steps i{margin-left:8px}#thelp{margin-bottom:14px;font-size:12px}#go{font-size:15px;padding:9px 22px 9px 28px}
  #guide{font-size:12px;top:22px}#loc{left:18px;top:16px;font-size:13px}#merit{left:18px;top:46px;max-width:60vw}#banner{font-size:40px;letter-spacing:10px}#breath{bottom:36px}}
 @media(max-height:480px){#ov{padding:10px}#ov h1{font-size:17vh}#ov .seal{display:none}#ov h2{margin:2px 0 8px}#steps,#thelp{margin-bottom:8px;line-height:1.6}#keys{gap:4px 20px;margin-bottom:10px;font-size:12px}#breath{transform:scale(.75);transform-origin:50% 100%;bottom:10px}#tAct{bottom:56px;width:76px;height:76px}#banner{top:16%}}
@@ -194,6 +209,7 @@ body.en #cBody,body.en #cTitle{font-family:Georgia,serif}
 <link rel="stylesheet" href="./world/entry.css">
 </head>
 <body>
+<div id="styleWash" aria-hidden="true"></div>
 <div id="hud">
   <div id="vig"></div><div id="dot"></div>
   <div id="loc"><b id="tod" class="kai" data-keep>晨</b><span id="locn">三四镇 · 南门</span><span id="mpN" style="display:none;font-size:12px;letter-spacing:2px;opacity:.8"></span></div>
@@ -251,7 +267,7 @@ body.en #cBody,body.en #cTitle{font-family:Georgia,serif}
     <div id="keys"><div><span>W A S D</span>行走</div><div><span>鼠标</span>环顾</div><div><span>E</span>互动</div><div><span>M</span>行旅图</div><div><span>Shift</span>快步</div><div><span>V</span>视角</div></div>
     <p id="credits"><a href="https://commons.wikimedia.org/wiki/File:Chinese_guardian_lions_at_the_WIPO-High_poly.stl" target="_blank" rel="noopener">石狮：Rama 实物扫描</a>（Wikimedia Commons，<a href="https://creativecommons.org/licenses/by-sa/3.0/fr/" target="_blank" rel="noopener">CC BY-SA 3.0 FR</a>，山门一对，已减面、东狮为镜像）· 石材与屋瓦贴图：Poly Haven / ambientCG（CC0）</p>
   </div>
-  <div id="mix"><label>行走速度<select id="pace"><option value="brisk">快行</option><option value="stroll">漫步</option></select></label><label>画质<select id="qMode"><option value="auto">自动</option><option value="smooth">流畅</option><option value="detailed">精细</option></select></label><label>音乐<input type="range" id="vM" min="0" max="1" step="0.05"></label><label>诵经<input type="range" id="vC" min="0" max="1" step="0.05"></label><label>山声<input type="range" id="vA" min="0" max="1" step="0.05"></label><label>法器<input type="range" id="vF" min="0" max="1" step="0.05"></label><label><input type="checkbox" id="cOn">诵经声</label></div>
+  <div id="mix"><label>行走速度<select id="pace"><option value="brisk">快行</option><option value="stroll">漫步</option></select></label><label>画质<select id="qMode"><option value="auto">自动</option><option value="smooth">流畅</option><option value="detailed">精细</option></select></label><label>画面风格<select id="vMode"><option value="3d">三维写实</option><option value="hd2d">山河 HD-2D</option></select></label><label>音乐<input type="range" id="vM" min="0" max="1" step="0.05"></label><label>诵经<input type="range" id="vC" min="0" max="1" step="0.05"></label><label>山声<input type="range" id="vA" min="0" max="1" step="0.05"></label><label>法器<input type="range" id="vF" min="0" max="1" step="0.05"></label><label><input type="checkbox" id="cOn">诵经声</label></div>
   <div id="self">
 
     <label>称呼<input id="nmIn" type="text" maxlength="12" placeholder="山中之名"></label>
@@ -272,7 +288,7 @@ let L='zh';try{L=localStorage.getItem('huashan-lang')||(/^zh/i.test(navigator.la
 if(/[?&]lang=en/.test(location.search))L='en';if(/[?&]lang=zh/.test(location.search))L='zh';
 window.LANG=L;
 const E={
-'选择行旅人物':'Choose a traveller','中山装':'Zhongshan suit','学生裙':'Student dress','行旅设置':'Travel settings','画质':'Graphics','行走速度':'Walking speed','快行':'Brisk','漫步':'Stroll','钱袋':'Purse',
+'选择行旅人物':'Choose a traveller','中山装':'Zhongshan suit','学生裙':'Student dress','行旅设置':'Travel settings','画质':'Graphics','画面风格':'Visual style','三维写实':'3D natural','山河 HD-2D':'Landscape HD-2D','行走速度':'Walking speed','快行':'Brisk','漫步':'Stroll','钱袋':'Purse',
 '从三四镇出发，走一程山水。':'A journey from Sansi Town.','进入三四镇':'Enter Sansi Town','从南门走上长街':'Start on the south gate road','南门长街 · 临水茶棚':'South gate street · Riverside tea pavilion',
 '继续上次行旅':'Continue your journey','上次停在':'Last stop:',
 '三四镇':'Sansi Town','武当':'Wudang','明教':'Ming Sect','丐帮':'Beggars’ Guild','峨眉':'Emei','华山':'Huashan','昆仑':'Kunlun','崆峒':'Kongtong','平川镖局':'Pingchuan Escort Agency',
@@ -1366,7 +1382,7 @@ if(SV.tod>=0&&SV.tod<TOD.length&&Date.now()<manualLightUntil){tod.i=tod.from=SV.
 $('tod').textContent=TOD[tod.i].n;
 setInterval(()=>{if(tod.k<1||Date.now()<manualLightUntil)return;const h=hourIdx();if(h!==tod.i){tod.from=tod.i;tod.i=h;tod.k=0;$('tod').textContent=TOD[h].n;save();}},6e4);
 if(SV.mix&&typeof SV.mix==='object'){const old=SV.mix.mus===undefined;Object.assign(MIX,SV.mix);if(old){MIX.mus=.6;MIX.chant=Math.min(MIX.chant,.35);}}
-function save(){WORLD.saveLocation?.();window.saveKV&&saveKV({merit:P.merit,sat:Math.floor(P.sat),tod:tod.i,bows:P.bows,gongde:P.gongde,name:P.name,gender:P.gender,view:P.view,mix:MIX,lamps:P.lamps,laps:P.laps,wishes:P.wishes,qDay:P.qDay,qIdx:P.qIdx,cats:P.cats,tea:P.tea});}
+function save(){WORLD.saveLocation?.();window.saveKV&&saveKV({merit:P.merit,sat:Math.floor(P.sat),tod:tod.i,bows:P.bows,gongde:P.gongde,name:P.name,gender:P.gender,view:P.view,mix:MIX,visualStyle:document.body.dataset.visualStyle||'3d',lamps:P.lamps,laps:P.laps,wishes:P.wishes,qDay:P.qDay,qIdx:P.qIdx,cats:P.cats,tea:P.tea});}
 setInterval(()=>{if(GS.state==='play')save();},15000);
 addEventListener('pagehide',save);
 const GS={state:'menu'},keys={};let tG=0,tA=0,msgT=0,bannerT=0,guide=0;
@@ -2300,7 +2316,19 @@ if(TOUCH){document.body.classList.add('touch');
  btn('tPhoto',()=>photo());btn('tAct',()=>{if($('tAct').hidden)return;touchFeedback('action');interact();});btn('tTod',()=>{touchFeedback('menu');nextTod();});btn('tPause',()=>{touchFeedback('menu');pause();});}
 /* ---------- loop ---------- */
 const clock=new THREE.Clock();let menuA=0,bellT=50,birdT=3;applyTod();
-const qSel=$('qMode');let QL,pxr,fN=0,fpsT=-4,fpsN=0;
+const qSel=$('qMode'),vSel=$('vMode');let QL,pxr,fN=0,fpsT=-4,fpsN=0;
+let visualStyle='3d';
+function setVisualStyle(value,{persist=true,announce=false}={}){
+ visualStyle=value==='hd2d'?'hd2d':'3d';
+ document.documentElement.dataset.visualStyle=visualStyle;
+ document.body.dataset.visualStyle=visualStyle;
+ if(vSel&&vSel.value!==visualStyle)vSel.value=visualStyle;
+ if(persist)saveKV({visualStyle});
+ if(announce)msg(visualStyle==='hd2d'?'已启用山河 HD-2D':'已恢复三维写实');
+ return visualStyle;
+}
+setVisualStyle(SV.visualStyle,{persist:false});
+vSel?.addEventListener('change',()=>setVisualStyle(vSel.value,{announce:true}));
 let perfFrames=0,perfElapsed=0,perfFrameSum=0,perfWorst=0,perfJank=0,perfDropped=0,perfShadowRefresh=0;
 function resetRuntimeMetrics(){perfFrames=0;perfElapsed=0;perfFrameSum=0;perfWorst=0;perfJank=0;perfDropped=0;perfShadowRefresh=0;}
 function recordFrame(raw){
@@ -2490,7 +2518,7 @@ try {
   saveJourney:j=>saveKV({journey:j})
  });
 } catch(error) {window.engineFail();throw error;}
-window.__g={WORLD,get avatar(){return av;},setSelf,mkAvatar,MP,tapWalk,get QL(){return QL;},runtimeMetrics,feedbackDiagnostics:()=>feedbackDiagnostics.snapshot({mix:MIX,buses:{fx:fxBus,amb:ambBus,chant:chantBus,master},touchEnabled:TOUCH}),get walking(){return !!walkF;},get entryPrelude(){return window.entryPreludeSnapshot?.()||null;},get directorKind(){return entryDirector?.kind||null;},get directorPhase(){return entryDirector?.phase||null;},get directorProgress(){return entryDirector?clamp(entryDirector.time/(entryDirector.duration||1),0,1):0;},get directorRuns(){return directorRuns;},get lastDirectorKind(){return lastDirectorKind;},get actionBeatActive(){return !!actionBeat;},get actionBeatRuns(){return actionBeatRuns;},startActionBeat,cancelActionBeat,GS,P,camera,scene,renderer,nextTod,interact,IA,tod,npcs,pois,bowKey,openBeads,toggleFish,greet,toggleView,knock,cushions,SP,cols,get navH(){return navH;},cellOf};
+window.__g={WORLD,get avatar(){return av;},setSelf,mkAvatar,MP,tapWalk,get QL(){return QL;},get visualStyle(){return visualStyle;},setVisualStyle:value=>setVisualStyle(value),runtimeMetrics,feedbackDiagnostics:()=>feedbackDiagnostics.snapshot({mix:MIX,buses:{fx:fxBus,amb:ambBus,chant:chantBus,master},touchEnabled:TOUCH}),get walking(){return !!walkF;},get entryPrelude(){return window.entryPreludeSnapshot?.()||null;},get directorKind(){return entryDirector?.kind||null;},get directorPhase(){return entryDirector?.phase||null;},get directorProgress(){return entryDirector?clamp(entryDirector.time/(entryDirector.duration||1),0,1):0;},get directorRuns(){return directorRuns;},get lastDirectorKind(){return lastDirectorKind;},get actionBeatActive(){return !!actionBeat;},get actionBeatRuns(){return actionBeatRuns;},startActionBeat,cancelActionBeat,GS,P,camera,scene,renderer,nextTod,interact,IA,tod,npcs,pois,bowKey,openBeads,toggleFish,greet,toggleView,knock,cushions,SP,cols,get navH(){return navH;},cellOf};
 window.engineProgress?.(90,'同步行旅状态');
 window.engineReady&&window.engineReady(WORLD.lastStopName?.());
 frame();
