@@ -27,6 +27,9 @@ const game=(process.env.GAME_URL||'http://127.0.0.1:8000').replace(/\/$/,'')+'/'
   assert.equal(await page.evaluate(()=>__g.visualStyle),'hd2d');
   await page.waitForFunction(()=>__g.hd2dLandmarks?.().visible===true,{timeout:5000});
   assert.equal(await page.evaluate(()=>__g.hd2dLandmarks().count),6);
+  const textureSizes=await page.evaluate(()=>[...__g.scene.getObjectByName('sansi-hd2d-landmarks').children]
+    .map(child=>`${child.material.map.image.width}x${child.material.map.image.height}`).sort());
+  assert.deepEqual(textureSizes,['1024x512','1536x768','1536x768','512x512','512x512','512x512'],JSON.stringify(textureSizes));
   await page.keyboard.press('KeyM');
   await page.locator('#journeyAtlas[open]').waitFor({timeout:10000});
   assert.equal(await page.evaluate(()=>document.querySelector('#journeyAtlas').dataset.tab),'map');
