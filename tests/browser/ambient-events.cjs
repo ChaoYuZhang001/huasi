@@ -10,6 +10,7 @@ const {chromium}=require('playwright-core');
     await page.locator('[data-entry="free"]').click();
     await page.waitForFunction(()=>__g.GS.state==='play'&&__g.WORLD.id==='town');
     await page.waitForFunction(()=>__g.directorKind===null,{timeout:10000});
+    await page.evaluate(()=>{__g.tod.i=0;__g.tod.from=0;__g.tod.k=1;});
     const messages=await page.evaluate(()=>{const out=[];for(let i=0;i<4;i++){__g.tod.k=1;__g.nextTod();__g.WORLD.tick(.016);out.push({tod:__g.tod.i,msg:document.querySelector('#msg')?.textContent||''});}return out;});
     const msg=messages.map(item=>item.msg).join(' · '); console.log('ambient messages',messages);
     assert.match(msg,/南门|河灯|午市|暮色/);
@@ -22,7 +23,7 @@ const {chromium}=require('playwright-core');
     assert.match(townVisual.label,/查看/);
     assert.equal(await page.locator('#card').isVisible(),true);
     assert.equal(await page.locator('#cOpts button').count(),2);
-    await page.locator('#cOpts button').first().click();
+    await page.locator('#cOpts button').first().evaluate(button=>button.click());
     const consequence=await page.evaluate(()=>({event:__g.WORLD.ambientEvent(),saved:__g.WORLD.journey.worldEvents,all:__g.WORLD.ambientConsequences?.()}));
     assert.equal(consequence.event.resolution,'helped',JSON.stringify(consequence));
     // Evening events use a more specific lantern hand-off line; the daytime
