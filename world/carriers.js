@@ -270,7 +270,7 @@ export function createTransport(h){
     const config=routes[id],slots=[],obstacles=[];
     let time=0,carrier,curves,wake,lantern,helm,dock=journey.carrierDocks[id]===1?1:0,progress=0;
     let trafficState={active:false,kind:'',position:[0,0,0],yaw:0,progress:0,key:''};
-    let horse=null,bridle=null,mountedDistance=0;
+    let horse=null,bridle=null,mountedDistance=0,trafficDistance=0;
     if(id==='roads'){
       kite=airSurvey(T,root,on,h);
       horse=slot(T,root,'riding',[2,.035,17],Math.PI);slots.push(horse);
@@ -381,10 +381,18 @@ export function createTransport(h){
       }else mountedDistance=0;
       lantern?.sync(h.lamp());
       if(wake){wake.visible=helm?.active?helm.wake:distance>.001;wake.material.opacity=.3+.07*Math.sin(time*2);}
-      if(ride?.finish===finish&&ride.kind==='carriage'){
+      const trafficActive=!!(ride?.finish===finish||helm?.active||mount);
+      if(!trafficActive)trafficDistance=0;
+      else trafficDistance+=Math.max(0,distance||mountedDistance||0);
+      if(ride?.finish===finish||helm?.active){
         const p=carrier.frame.position;
-        const segment=Math.floor(progress/5);
-        trafficState={active:true,kind:'carriage',position:[p.x,p.y,p.z],yaw:carrier.frame.rotation.y,progress,key:`${id}:${dock}:${segment}`};
+        const kind=ride?.kind==='carriage'?'carriage':config?.key||'boat';
+        const segment=Math.floor(trafficDistance/5);
+        const key=kind==='carriage'?`${id}:${dock}:${segment}`:`${id}:${kind}:${dock}:${segment}`;
+        trafficState={active:true,kind,position:[p.x,p.y,p.z],yaw:carrier.frame.rotation.y,progress:trafficDistance,key};
+      }else if(mount){
+        const p=horse.frame.position,segment=Math.floor(trafficDistance/5);
+        trafficState={active:true,kind:'horse',position:[p.x,p.y,p.z],yaw:horse.frame.rotation.y,progress:trafficDistance,key:`${id}:horse:${segment}`};
       }else trafficState={active:false,kind:'',position:[0,0,0],yaw:0,progress:0,key:''};
       for(const s of slots)s.tick(s===carrier?distance:s===horse?mountedDistance:0,time,s===carrier?helm?.stroke:null);
     }};

@@ -39,8 +39,22 @@ const aftercareOutcomes = Object.freeze({
   })
 });
 
+// Once the route consequence is archived, the market keeps one concrete
+// handoff item visible beside the ledger. This is a physical trace of the
+// player's choice, separate from dialogue-only route memory.
+const aftercareGoods = Object.freeze({
+  ferry: Object.freeze({title:'东渡回条 · 船灯',description:'旧船灯和水尺回条已经挂到南门台账旁。下次水尺突涨，短驳会先走高埠。'}),
+  detour: Object.freeze({title:'北门路牌 · 备用绳',description:'北门旧道的拓记和备用绳放在台边。绕行的茶箱到了岔口，可以照新刻线接着走。'}),
+  negotiated: Object.freeze({title:'空舱牌 · 交接绳',description:'议价印和北岸交接绳已经留在台边。下一班赈茶货队可凭空舱牌直接找船。'})
+});
+
 export function riverAftercareReview(s) {
   return aftercareOutcomes[s?.route] || aftercareOutcomes.ferry;
+}
+
+export function riverAftercareGoods(s) {
+  if (s?.aftercare !== 'done') return null;
+  return aftercareGoods[s?.route] || aftercareGoods.ferry;
 }
 
 export function riverRouteReview(s) {

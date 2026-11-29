@@ -69,11 +69,14 @@ const {visit}=require('./walk.cjs');
    // the interaction after reload, proving a player-visible consequence.
    await talk('aftercare');
    await page.waitForFunction(()=>__g.scene.getObjectByName('river-aftermath-marker')?.visible===true,{timeout:3000});
-   const aftermath=await page.evaluate(()=>({state:__g.WORLD.journey.riverCase.aftercare,balance:__g.WORLD.journey.purse.balance,label:__g.IA.find(a=>a.id==='river:aftercare')?.label(),marker:!!__g.scene.getObjectByName('river-aftermath-marker')?.visible}));
+   const aftermath=await page.evaluate(()=>({state:__g.WORLD.journey.riverCase.aftercare,balance:__g.WORLD.journey.purse.balance,label:__g.IA.find(a=>a.id==='river:aftercare')?.label(),marker:!!__g.scene.getObjectByName('river-aftermath-marker')?.visible,goodsVisible:!!__g.scene.getObjectByName('river-route-goods')?.visible,goodsChildren:Object.fromEntries([...(__g.scene.getObjectByName('river-route-goods')?.children||[])].map(q=>[q.name,q.visible])),goodsLabel:__g.IA.find(a=>a.id==='river:route-goods')?.label()}));
    assert.equal(aftermath.state,'done');
    assert.equal(aftermath.balance,route[0]==='negotiated'?41:39);
    assert.equal(aftermath.label,null);
    assert.equal(aftermath.marker,true);
+   assert.equal(aftermath.goodsVisible,true,JSON.stringify(aftermath));
+   assert.equal(aftermath.goodsChildren['river-route-goods:'+route[0]],true,JSON.stringify(aftermath));
+   assert.match(aftermath.goodsLabel,/查看/);
    await page.keyboard.press('KeyE');
    const snapshot=await page.evaluate(()=>({route:__g.WORLD.journey.riverCase.route,receipt:__g.WORLD.journey.riverCase.receipt,routeEvent:__g.WORLD.journey.riverCase.routeEvent,day:__g.WORLD.journey.riverCase.day,returned:__g.WORLD.journey.riverCase.returned,routeReview:__g.WORLD.journey.riverCase.routeReview,npcMemory:__g.WORLD.journey.npcMemory?.riverRoute,guide:__g.WORLD.caseGuide(),journal:__g.WORLD.journey.riverCase}));
    assert.equal(snapshot.route,route[0]);
