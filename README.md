@@ -12,7 +12,7 @@
 
 当前本地版本可以往返嵩山少林寺、三四镇、武当、明教石灯院、丐帮河岸会所、峨眉、华山、昆仑、崆峒和平川镖局总号，并沿驿道南侧十条支路走到石关驿、西域织市、柳巷拳馆、竹溪铁铺、双溪渡、峡口山寨、芦湾水驿、盐湾集、海门船行和海岛远行。按 **M** 或点底部「行旅」，看各驻地的步行方向，沿路碑自行前往；当前浏览器全境验收已用正常步行、碰撞和地面更新走通 20 个驻地/路线节点。三四镇有客栈、临水茶棚、书铺、平川镖局驿站和丐帮歇脚处；可以过桥游街、坐下休息，在茶具前按 **E** 完成温杯、置茶、注水。赈茶听证结束后，南门会出现路线后果牌；归档东渡回条、北门路牌或空舱牌会把路线选择写进行旅簿，并传到驿道、双溪渡、峡口与海岛的驻地人物，刷新后仍保留。
 
-入口提供八名可保存的行旅人物；当前选择会即时显示，刷新或打开「称呼」时仍会恢复同一人物。首次进入三四镇、华山关前、驿道风口、海门船行或双溪渡时，都会以所选人物、地点和第一项任务组成一段可跳过的三拍导演镜头（山河定位 → 第一项承诺 → 交还行旅），再把控制权交给玩家。
+入口提供八名可保存的行旅人物；当前选择会即时显示，刷新或打开「称呼」时仍会恢复同一人物。首次进入三四镇、华山关前、驿道风口、海门船行或双溪渡时，都会以所选人物、地点和第一项任务组成一段可跳过的三拍导演镜头（山河定位 → 第一项承诺 → 交还行旅），再把控制权交给玩家。四条非城镇出发路线还会在左上角持续显示对应的实体目标：读华山山道石刻、乘木鸢、登海门货帆或掌舵舢板；完成锚点交互后罗盘自动收起。
 
 靠近人物或器物按 **E** 互动时，镜头会给出约 0.72 秒的非阻塞聚焦反馈；转动视角会立即取消，行走和原有演出不被锁住。
 
@@ -118,7 +118,7 @@
 
 同一环境可运行 `node tests/browser/surface-colors.cjs`。它分别以桌面和模拟触屏打开游戏，检查七个材质应用成功，并逐像素对照浏览器解码的原图调色结果。请从含原始 JPG 的本地项目运行，而非发布站点。离线调色替代了入场时的五次像素读回、遍历与写回。本地 Chrome 测得六张颜色图的响应正文合计由桌面 4,761,275 降至 3,232,594 字节，触屏 569,589 降至 547,240 字节；不包含其他资源，也不是首帧耗时或真机帧率。
 
-当前全境回归还包括 `entry.cjs`、`entry-cinematic.cjs`、`entry-director-beats.cjs`、`multi-route-entry.cjs`、`ambient-events.cjs`、`npc-schedules.cjs`、`npc-reactions.cjs`、`npc-reaction-stagger.cjs`、`road-event-reaction.cjs`、`action-beat.cjs`、`river-routes.cjs`、`highroad.cjs`、`world-relief.cjs`、`failure-retry.cjs` 和 `runtime-metrics.cjs`。本机没有 npm 项目依赖时，可复用 Codex 自带的 Playwright：
+当前全境回归还包括 `entry.cjs`、`entry-cinematic.cjs`、`entry-director-beats.cjs`、`entry-objectives.cjs`、`multi-route-entry.cjs`、`ambient-events.cjs`、`npc-schedules.cjs`、`npc-reactions.cjs`、`npc-reaction-stagger.cjs`、`road-event-reaction.cjs`、`action-beat.cjs`、`river-routes.cjs`、`highroad.cjs`、`world-relief.cjs`、`failure-retry.cjs` 和 `runtime-metrics.cjs`。本机没有 npm 项目依赖时，可复用 Codex 自带的 Playwright：
 
 ```sh
 NODE_PATH=/Applications/ChatGPT.app/Contents/Resources/cua_node/lib/node_modules \
