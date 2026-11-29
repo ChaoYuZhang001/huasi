@@ -2113,7 +2113,8 @@ function startTaskHandoff(opts={}){
  if(entryDirector||WORLD.id!=='town'||GS.state!=='play'||P.mode!=='walk')return false;
  cancelActionBeat();
  const x=Number.isFinite(opts.x)?opts.x:P.pos.x,z=Number.isFinite(opts.z)?opts.z:P.pos.z,y=Number.isFinite(opts.y)?opts.y:P.camY+1.1;
- entryDirector={kind:'handoff',blocksInput:false,duration:Math.max(.9,Math.min(1.8,Number(opts.duration)||1.35)),time:0,startedAt:performance.now(),focus:{x,y,z},old:{view:P.view,yaw:P.yaw,pitch:P.pitch,acts:$('acts').style.visibility,touch:$('touch').style.display,avatarVisible:av.g.visible}};directorRuns++;lastDirectorKind='handoff';
+ entryDirector={kind:'handoff',phase:'establish',blocksInput:false,duration:Math.max(.9,Math.min(1.8,Number(opts.duration)||1.35)),time:0,startedAt:performance.now(),focus:{x,y,z},old:{view:P.view,yaw:P.yaw,pitch:P.pitch,acts:$('acts').style.visibility,touch:$('touch').style.display,avatarVisible:av.g.visible}};directorRuns++;lastDirectorKind='handoff';
+ document.body.dataset.cinematic='task';$('entryCinematic').style.setProperty('--cine-bar','3.5vh');
  P.view='third';P.vel.set(0,0,0);av.g.visible=true;msg(opts.message||'任务交接 · 路线已接入');return true;
 }
 function updateEntryDirector(dt){
@@ -2147,6 +2148,12 @@ function updateEntryDirector(dt){
   camera.fov=lerp(59,70,e);camera.updateProjectionMatrix();
   if(k>=1)finishEntryDirector();
   return true;
+ }
+ if(entryDirector.kind==='handoff'){
+  const phase=k<.34?'establish':k<.72?'objective':'handoff';
+  if(entryDirector.phase!==phase){entryDirector.phase=phase;msg(phase==='establish'?'交接镜头 · 目标定位':phase==='objective'?'交接镜头 · 路线提示':'交接镜头 · 交还行旅');}
+  const bar=k<.72?lerp(3.5,2.2,k/.72):lerp(2.2,0,(k-.72)/.28);
+  $('entryCinematic').style.setProperty('--cine-bar',`${bar.toFixed(2)}vh`);
  }
  if(entryDirector.kind==='settlement'||entryDirector.kind==='incident'||entryDirector.kind==='handoff'||entryDirector.kind==='boarding'){
   const f=entryDirector.focus,dx=f.x-P.pos.x,dz=f.z-P.pos.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d,
@@ -2538,7 +2545,7 @@ try {
   saveJourney:j=>saveKV({journey:j})
  });
 } catch(error) {window.engineFail();throw error;}
-window.__g={WORLD,get avatar(){return av;},setSelf,mkAvatar,MP,tapWalk,get QL(){return QL;},get visualStyle(){return visualStyle;},setVisualStyle:value=>setVisualStyle(value),hd2dLandmarks:()=>hd2dLandmarks.snapshot(),runtimeMetrics,feedbackDiagnostics:()=>feedbackDiagnostics.snapshot({mix:MIX,buses:{fx:fxBus,amb:ambBus,chant:chantBus,master},touchEnabled:TOUCH}),get walking(){return !!walkF;},get entryPrelude(){return window.entryPreludeSnapshot?.()||null;},get entryCinematic(){const el=$('entryCinematic');return {active:document.body.dataset.cinematic==='entry',bar:getComputedStyle(el).getPropertyValue('--cine-bar').trim()};},get directorKind(){return entryDirector?.kind||null;},get directorPhase(){return entryDirector?.phase||null;},get directorProgress(){return entryDirector?clamp(entryDirector.time/(entryDirector.duration||1),0,1):0;},get directorRuns(){return directorRuns;},get lastDirectorKind(){return lastDirectorKind;},get actionBeatActive(){return !!actionBeat;},get actionBeatRuns(){return actionBeatRuns;},startActionBeat,cancelActionBeat,GS,P,camera,scene,renderer,nextTod,interact,IA,tod,npcs,pois,bowKey,openBeads,toggleFish,greet,toggleView,knock,cushions,SP,cols,get navH(){return navH;},cellOf};
+window.__g={WORLD,get avatar(){return av;},setSelf,mkAvatar,MP,tapWalk,get QL(){return QL;},get visualStyle(){return visualStyle;},setVisualStyle:value=>setVisualStyle(value),hd2dLandmarks:()=>hd2dLandmarks.snapshot(),runtimeMetrics,feedbackDiagnostics:()=>feedbackDiagnostics.snapshot({mix:MIX,buses:{fx:fxBus,amb:ambBus,chant:chantBus,master},touchEnabled:TOUCH}),get walking(){return !!walkF;},get entryPrelude(){return window.entryPreludeSnapshot?.()||null;},get entryCinematic(){const el=$('entryCinematic');return {active:['entry','task'].includes(document.body.dataset.cinematic),bar:getComputedStyle(el).getPropertyValue('--cine-bar').trim()};},get directorKind(){return entryDirector?.kind||null;},get directorPhase(){return entryDirector?.phase||null;},get directorProgress(){return entryDirector?clamp(entryDirector.time/(entryDirector.duration||1),0,1):0;},get directorRuns(){return directorRuns;},get lastDirectorKind(){return lastDirectorKind;},get actionBeatActive(){return !!actionBeat;},get actionBeatRuns(){return actionBeatRuns;},startActionBeat,cancelActionBeat,GS,P,camera,scene,renderer,nextTod,interact,IA,tod,npcs,pois,bowKey,openBeads,toggleFish,greet,toggleView,knock,cushions,SP,cols,get navH(){return navH;},cellOf};
 window.engineProgress?.(90,'同步行旅状态');
 window.engineReady&&window.engineReady(WORLD.lastStopName?.());
 frame();
