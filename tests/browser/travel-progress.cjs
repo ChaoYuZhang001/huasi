@@ -13,7 +13,7 @@ const {chromium}=require('playwright-core');
   await page.evaluate(()=>{
     window.travelStageLog=[];
     const panel=document.querySelector('#travelStatus');
-    const read=()=>window.travelStageLog.push({stage:document.querySelector('#travelStage')?.textContent||'',from:document.querySelector('#travelFrom')?.textContent||'',region:document.querySelector('#travelRegion')?.textContent||'',value:document.querySelector('#travelProgress')?.value||'',phase:panel.dataset.phase||'',z:getComputedStyle(panel).zIndex});
+    const read=()=>window.travelStageLog.push({stage:document.querySelector('#travelStage')?.textContent||'',from:document.querySelector('#travelFrom')?.textContent||'',region:document.querySelector('#travelRegion')?.textContent||'',value:document.querySelector('#travelProgress')?.value||'',phase:panel.dataset.phase||'',cache:panel.dataset.cache||'',detail:document.querySelector('#travelDetail')?.textContent||'',z:getComputedStyle(panel).zIndex});
     new MutationObserver(read).observe(panel,{attributes:true,childList:true,characterData:true,subtree:true});
   });
   assert.equal(await page.evaluate(()=>__g.WORLD.go('wudang')),true);
@@ -25,6 +25,12 @@ const {chromium}=require('playwright-core');
   assert.ok(log.some(item=>item.from==='三四镇'&&item.region==='武当'),JSON.stringify(log));
   assert.ok(log.some(item=>item.phase==='loading'&&item.z==='6'),JSON.stringify(log));
   assert.ok(log.some(item=>Number(item.value)>=4),JSON.stringify(log));
-  console.log('Passed: streamed travel stages were visible in the HUD.',JSON.stringify(log));
+  assert.equal(await page.evaluate(()=>__g.WORLD.go('town')),true);
+  await page.waitForFunction(()=>__g.WORLD.id==='town'&&__g.WORLD.travelStatus().phase==='ready'&&!__g.WORLD.travelStatus().busy,{timeout:120000});
+  const warm=await page.evaluate(()=>({status:__g.WORLD.travelStatus(),panel:{cache:document.querySelector('#travelStatus')?.dataset.cache||'',detail:document.querySelector('#travelDetail')?.textContent||''},log:window.travelStageLog.filter(item=>item.cache==='warm')}));
+  assert.equal(warm.status.cached,true,JSON.stringify(warm));
+  assert.equal(warm.panel.cache,'warm',JSON.stringify(warm));
+  assert.ok(warm.log.some(item=>item.phase==='preparing'&&/快速接入/.test(item.detail)),JSON.stringify(warm));
+  console.log('Passed: streamed travel stages and cached warm handoff were visible in the HUD.',JSON.stringify({cold:log,warm}));
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
