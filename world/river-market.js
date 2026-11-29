@@ -1,4 +1,4 @@
-import {riverStations} from './river-case.js';
+import {riverStations,riverAftercareGoods} from './river-case.js';
 
 // Both existing crossings stay usable for free travel. The west crossing has a
 // physical timber barrier only while the local water dispute closes the bridge.
@@ -46,6 +46,20 @@ export function buildRiverMarket(b, a) {
     sign.position.set(0,1.12,0);sign.castShadow=true;aftermathMarker.add(sign);aftermathSigns[key]=sign;
   }
   a.on('river:aftercare',V(-6.2,1.25,40.5),3.2,aftercareLabel,aftercare);
+  const routeGoods=new T.Group();routeGoods.name='river-route-goods';routeGoods.position.set(-8.2,.84,40.5);root.add(routeGoods);
+  const goodsMeshes={};
+  for(const [key,material] of [['ferry',M.lantern],['detour',M.wood],['negotiated',M.sack]]){
+    const group=new T.Group();group.name='river-route-goods:'+key;routeGoods.add(group);
+    const crate=new T.Mesh(new T.BoxGeometry(.72,.42,.52),material);crate.position.y=.22;crate.castShadow=true;crate.receiveShadow=true;group.add(crate);
+    for(const x of [-.31,.31])timber(group,M.woodDark,[.055,.48,.055],[x,.22,0]);
+    const tag=new T.Mesh(new T.BoxGeometry(.46,.14,.018),M.paper);tag.position.set(0,.52,.27);tag.castShadow=true;group.add(tag);
+    goodsMeshes[key]=group;
+  }
+  a.on('river:route-goods',V(-8.2,1.25,40.5),2.8,()=>{
+    const goods=riverAftercareGoods(state);return goods?'查看 · '+goods.title:null;
+  },()=>{
+    const goods=riverAftercareGoods(state);if(goods)a.card(goods.title,'南门台账 · 路线交接',goods.description);
+  });
   notice(-3.95,39.7,'两岸赈茶');notice(32.9,-1.1,'东渡');notice(36.6,-14.2,'北岸收茶');notice(-5.1,-37.8,'两岸公案');
   b.at(-4.45,0,40.5);b.B(1.55,.09,.7,0,.77,0,M.wood);for(const x of [-.62,.62])for(const z of [-.26,.26])b.B(.075,.77,.075,x,0,z,M.woodDark);
   const stock=new T.Group();stock.position.set(-4.45,.86,40.5);root.add(stock);basket(stock,0,0,0);
@@ -121,6 +135,8 @@ export function buildRiverMarket(b, a) {
     for(const [key,sign] of Object.entries(verdictSigns))sign.visible=key===state.end;
     aftermathMarker.visible=!!state.end;
     for(const [key,sign] of Object.entries(aftermathSigns))sign.visible=state.end && key===state.route;
+    const goods=riverAftercareGoods(state);routeGoods.visible=!!goods;
+    for(const [key,group] of Object.entries(goodsMeshes))group.visible=!!goods&&key===state.route;
     const leaving=state.order==='shipped'||state.order==='delivered';
     progress=leaving?Math.min(1,progress+dt*.24):0;
     const t=progress*progress*(3-2*progress);
