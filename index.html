@@ -1409,8 +1409,8 @@ function travelProgress(status){
  $('travelFrom').textContent=travelRegionName(status.from||'');
  $('travelRegion').textContent=travelRegionName(status.id);
  $('travelProgress').value=Number.isFinite(step)?step:0;
- $('travelDetail').textContent=status.error?String(status.error):phase==='ready'?tr('行旅已接上当前位置'):'';
- panel.dataset.phase=phase||'idle';panel.dataset.route=status.from&&status.id?`${status.from}>${status.id}`:'';
+ $('travelDetail').textContent=status.error?String(status.error):status.cached?(phase==='ready'?tr('快速接入完成'):phase==='preparing'?tr('已预热 · 快速接入'):''):phase==='ready'?tr('行旅已接上当前位置'):'';
+ panel.dataset.phase=phase||'idle';panel.dataset.route=status.from&&status.id?`${status.from}>${status.id}`:'';panel.dataset.cache=status.cached?'warm':'cold';
  window.entryPreludePhase?.(phase,status.error||travelStageLabels[phase]||phase);
  panel.hidden=false;clearTimeout(travelStatusTimer);
  if(phase==='ready'||phase==='failed')travelStatusTimer=setTimeout(()=>{panel.hidden=true;},1300);
@@ -2369,7 +2369,7 @@ function runtimeMetrics(){
    avgFrameMs:frames?+(perfFrameSum/frames*1000).toFixed(2):0,worstFrameMs:+(perfWorst*1000).toFixed(2),
    jankFrames:perfJank,jankRate:frames?+(perfJank/frames).toFixed(3):0,droppedFrames:perfDropped,
    pixelRatio:pxr||0,quality:qSel?.value||'auto',qualityLevel:QL??null,shadowMapSize:sun.shadow.mapSize.x,shadowRefreshes:perfShadowRefresh,region:WORLD.id||null,
-   travel:typeof WORLD.travelStatus==='function'?WORLD.travelStatus():null};
+   travel:typeof WORLD.travelStatus==='function'?WORLD.travelStatus():null,stream:typeof WORLD.streamSnapshot==='function'?WORLD.streamSnapshot():null};
 }
 function setQuality(value){
  QL=value==='smooth'?1:value==='detailed'?2:(TOUCH?1:2);

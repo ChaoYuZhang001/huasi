@@ -21,6 +21,8 @@ const {chromium}=require('playwright-core');
   assert.ok(metrics.shadowRefreshes<metrics.frames/2,JSON.stringify(metrics));
   assert.equal(metrics.region,'town');
   assert.ok(['idle','ready'].includes(metrics.travel.phase),JSON.stringify(metrics));
+  assert.ok(metrics.stream&&['idle','building','previewing','ready'].includes(metrics.stream.state),JSON.stringify(metrics));
+  assert.ok(Array.isArray(metrics.stream.cachedRegions),JSON.stringify(metrics));
   assert.deepEqual(errors,[]);
   console.log('Passed: runtime frame evidence.',JSON.stringify(metrics));
  }finally{await browser.close();}
