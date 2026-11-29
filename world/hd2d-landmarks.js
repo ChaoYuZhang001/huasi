@@ -126,6 +126,8 @@ function ridgeTexture(T,profile='forest'){
 }
 
 function gateTexture(T,label='山门'){
+  // The gate is capped at 170 px on screen; 1024×512 keeps lettering crisp
+  // while avoiding one full-size canvas per regional label on mobile GPUs.
   return texture(T,(g,w,h)=>{
     const glow=g.createRadialGradient(w*.5,h*.62,2,w*.5,h*.62,150);
     glow.addColorStop(0,'rgba(246,191,91,.32)');glow.addColorStop(1,'rgba(246,191,91,0)');
@@ -145,10 +147,12 @@ function gateTexture(T,label='山门'){
     g.fillStyle='rgba(231,174,71,.82)';g.fillRect(280,222,464,8);g.fillRect(310,250,404,5);
     for(const x of [246,778]){g.fillStyle='rgba(246,165,64,.96)';g.beginPath();g.arc(x,236,15,0,Math.PI*2);g.fill();g.fillStyle='rgba(255,226,146,.55)';g.beginPath();g.arc(x-4,231,6,0,Math.PI*2);g.fill();}
     g.globalAlpha=.8;g.fillStyle='#f0d58a';g.font='bold 28px serif';g.textAlign='center';g.fillText(label,512,286);g.globalAlpha=1;
-  });
+  },1024,512);
 }
 
 function lanternTexture(T){
+  // Lanterns render at roughly 34×52 px, so a smaller backing canvas gives
+  // adequate filtering without paying ridge-sized memory for a shared prop.
   return texture(T,(g,w,h)=>{
     const glow=g.createRadialGradient(w/2,h/2,4,w/2,h/2,190);
     glow.addColorStop(0,'rgba(255,218,130,.8)');glow.addColorStop(.25,'rgba(237,133,52,.38)');glow.addColorStop(1,'rgba(237,133,52,0)');
@@ -160,7 +164,7 @@ function lanternTexture(T){
     g.globalAlpha=.45;g.strokeStyle='#ffe5a1';g.lineWidth=3;for(const x of [-17,0,17]){g.beginPath();g.moveTo(cx+x,106);g.lineTo(cx+x,178);g.stroke();}g.globalAlpha=1;
     g.fillStyle='#e19a3b';g.beginPath();g.moveTo(cx-44,92);g.lineTo(cx,68);g.lineTo(cx+44,92);g.closePath();g.fill();
     g.fillStyle='#f2c55f';g.fillRect(cx-5,190,10,28);g.fillStyle='#b53b24';g.fillRect(cx-20,218,40,8);
-  });
+  },512,512);
 }
 
 const palette={
