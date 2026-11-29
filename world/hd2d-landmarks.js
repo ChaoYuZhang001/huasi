@@ -16,7 +16,11 @@ function texture(T,paint,width=1536,height=768){
   const map=new T.CanvasTexture(canvas);
   map.colorSpace=T.SRGBColorSpace;
   map.anisotropy=4;
-  map.minFilter=T.LinearMipmapLinearFilter;
+  // 1536×768 is intentionally dense but non-power-of-two. Avoid mipmap
+  // incompleteness on older mobile WebGL while the distant layer is already
+  // rendered at a small screen size.
+  map.generateMipmaps=false;
+  map.minFilter=T.LinearFilter;
   map.magFilter=T.LinearFilter;
   return map;
 }
