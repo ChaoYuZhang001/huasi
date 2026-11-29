@@ -211,10 +211,18 @@ export function installWorld(h) {
       if(aftermath.kind==='handoff-crate'){
         const crate=new THREE.Mesh(new THREE.BoxGeometry(.64,.42,.64),wood);crate.position.y=.22;crate.castShadow=crate.receiveShadow=true;crate.name='crate';prop.add(crate);
         const band=new THREE.Mesh(new THREE.TorusGeometry(.23,.025,6,16),rope);band.rotation.x=Math.PI/2;band.position.y=.44;band.name='handoff-rope';prop.add(band);
-      }else{
+      }else if(aftermath.kind==='mooring-board'){
         const post=new THREE.Mesh(new THREE.CylinderGeometry(.075,.1,.9,8),wood);post.position.set(0,.45,0);post.castShadow=post.receiveShadow=true;post.name='mooring-post';prop.add(post);
         const board=new THREE.Mesh(new THREE.BoxGeometry(.72,.25,.06),wood);board.position.set(0,.72,0);board.castShadow=board.receiveShadow=true;board.name='mooring-board';prop.add(board);
         const ropeLoop=new THREE.Mesh(new THREE.TorusGeometry(.18,.022,6,16),rope);rope.rotation.x=Math.PI/2;rope.position.set(0,.45,.05);rope.name='mooring-rope';prop.add(rope);
+      }else if(aftermath.kind==='river-lantern'){
+        const post=new THREE.Mesh(new THREE.CylinderGeometry(.045,.065,.9,8),wood);post.position.set(0,.45,0);post.castShadow=post.receiveShadow=true;post.name='lantern-post';prop.add(post);
+        const lamp=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshStandardMaterial({color:0xd44c2d,emissive:0x6e210f,emissiveIntensity:1.25,roughness:.72}));lamp.position.set(0,1.03,0);lamp.castShadow=lamp.receiveShadow=true;lamp.name='river-lantern';prop.add(lamp);
+        const cap=new THREE.Mesh(new THREE.ConeGeometry(.19,.12,8),wood);cap.position.set(0,1.22,0);cap.castShadow=cap.receiveShadow=true;cap.name='lantern-cap';prop.add(cap);
+      }else if(aftermath.kind==='hitching-bundle'){
+        const post=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,.8,8),wood);post.position.set(0,.4,0);post.castShadow=post.receiveShadow=true;post.name='hitching-post';prop.add(post);
+        const bundle=new THREE.Mesh(new THREE.CapsuleGeometry(.18,.42,5,8),new THREE.MeshStandardMaterial({color:0xb69a58,roughness:.94}));bundle.rotation.z=Math.PI/2;bundle.position.set(.28,.32,0);bundle.castShadow=bundle.receiveShadow=true;bundle.name='hay-bundle';prop.add(bundle);
+        const rein=new THREE.Mesh(new THREE.TorusGeometry(.2,.022,6,16),rope);rein.rotation.y=Math.PI/2;rein.position.set(0,.66,.04);rein.name='hitching-rein';prop.add(rein);
       }
       prop.position.y=.02;group.add(prop);
     }
