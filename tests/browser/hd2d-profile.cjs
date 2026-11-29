@@ -37,7 +37,7 @@ const game=(process.env.GAME_URL||'http://127.0.0.1:8000').replace(/\/$/,'')+'/'
   await page.waitForFunction(()=>getComputedStyle(document.querySelector('#styleWash')).opacity==='0',{timeout:2000});
   await page.waitForFunction(()=>__g.hd2dLandmarks?.().visible===false,{timeout:5000});
   const disabled=await page.evaluate(()=>({body:document.body.dataset.visualStyle,html:document.documentElement.dataset.visualStyle,stored:JSON.parse(localStorage.getItem('huashan-temple-v1')).visualStyle,api:__g.visualStyle,landmarks:__g.hd2dLandmarks(),opacity:getComputedStyle(document.querySelector('#styleWash')).opacity}));
-  assert.deepEqual(disabled,{body:'3d',html:'3d',stored:'3d',api:'3d',landmarks:{visible:false,style:'3d',region:'town',count:5},opacity:'0'},JSON.stringify(disabled));
+  assert.deepEqual(disabled,{body:'3d',html:'3d',stored:'3d',api:'3d',landmarks:{visible:false,style:'3d',region:'town',profile:'forest',label:'三四镇',count:5},opacity:'0'},JSON.stringify(disabled));
   assert.deepEqual(errors,[]);
   console.log('Passed: HD-2D profile toggles in settings, persists, styles the atlas and reverses without page errors.',JSON.stringify({enabled,atlas,disabled}));
  }finally{await browser.close();}
