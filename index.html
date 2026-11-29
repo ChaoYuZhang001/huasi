@@ -145,8 +145,12 @@ body.touch #cOpts i{display:none}
 #styleWash{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .45s;background:
   radial-gradient(ellipse at 50% 8%,rgba(255,236,190,.16),transparent 55%),
   linear-gradient(180deg,rgba(197,185,145,.05),rgba(37,53,43,.14));mix-blend-mode:soft-light}
+#styleWash:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .45s;background:
+  radial-gradient(ellipse at 50% 46%,transparent 43%,rgba(24,35,29,.08) 72%,rgba(24,35,29,.28) 100%),
+  repeating-linear-gradient(90deg,rgba(111,84,48,.025) 0 1px,transparent 1px 7px);mix-blend-mode:multiply}
 #styleWash:after{content:"";position:absolute;inset:0;opacity:.16;background:repeating-linear-gradient(0deg,rgba(255,247,220,.16) 0 1px,transparent 1px 4px);mix-blend-mode:overlay}
 body[data-visual-style="hd2d"] #styleWash{opacity:1}
+body[data-visual-style="hd2d"] #styleWash:before{opacity:.72}
 body[data-visual-style="hd2d"]>canvas{filter:saturate(1.08) contrast(1.035) brightness(1.01)}
 body[data-visual-style="hd2d"] #hud{z-index:5}
 body[data-visual-style="hd2d"] #entryPrelude{border-color:rgba(238,210,145,.82);background:linear-gradient(90deg,transparent,rgba(44,54,42,.68),transparent);box-shadow:0 10px 32px rgba(0,0,0,.22)}
@@ -570,6 +574,7 @@ import {trimSlabFaces,trimTempleFaces} from './world/slab-faces.js';
 import {buildBuddhaHall,buildSutraLibrary} from './world/shaolin-halls.js';
 import {buildShaolinGate} from './world/shaolin-gate.js';
 import {actionBeatEnvelope,createActionBeat,stepActionBeat} from './world/action-beat.js';
+import {cameraRecoveryEnvelope,createCameraRecovery,stepCameraRecovery} from './world/camera-recovery.js';
 import {createHapticFeedback} from './world/haptic-feedback.js';
 import {createFeedbackDiagnostics} from './world/feedback-diagnostics.js';
 import {createHd2dLandmarks} from './world/hd2d-landmarks.js';
@@ -2046,7 +2051,7 @@ function updPlayer(dt){
  if(Math.abs(P.pos.y-P.camY)>1.2||!P.onG)P.camY=P.pos.y;else P.camY+=(P.pos.y-P.camY)*Math.min(1,dt*16);}
 
 /* ---------- camera ---------- */
-let smokeT=0,incT=0,handK=0,camD=3.4,camBase=innerHeight>innerWidth*1.15?4.8:3.4,entryDirector=null,directorRuns=0,lastDirectorKind='',actionBeat=null,actionBeatRuns=0,actionBeatCooldown=0;const _h=new V3(),_r=new V3(),_u=new V3(),_t=new V3(),_cd=new V3();
+let smokeT=0,incT=0,handK=0,camD=3.4,camBase=innerHeight>innerWidth*1.15?4.8:3.4,entryDirector=null,directorRuns=0,lastDirectorKind='',actionBeat=null,actionBeatRuns=0,actionBeatCooldown=0,cameraReturn=null;const _h=new V3(),_r=new V3(),_u=new V3(),_t=new V3(),_cd=new V3(),_cameraTargetPos=new V3(),_cameraReturnPos=new V3(),_cameraTargetQ=new THREE.Quaternion(),_cameraReturnQ=new THREE.Quaternion();
 let wasFramingCarriage=false;
 function startActionBeat(target){
  if(entryDirector||!target?.p||actionBeatCooldown>0)return false;
@@ -2054,6 +2059,13 @@ function startActionBeat(target){
  actionBeatRuns++;actionBeatCooldown=.16;return true;
 }
 function cancelActionBeat(){actionBeat=null;}
+function applyCameraReturn(dt){
+ if(!cameraReturn)return;
+ const next=stepCameraRecovery(cameraReturn,dt),k=next?cameraRecoveryEnvelope(next):1;
+ _cameraTargetPos.copy(camera.position);_cameraReturnPos.fromArray(cameraReturn.position);camera.position.copy(_cameraReturnPos).lerp(_cameraTargetPos,k);
+ _cameraTargetQ.copy(camera.quaternion);_cameraReturnQ.fromArray(cameraReturn.quaternion);camera.quaternion.copy(_cameraReturnQ).slerp(_cameraTargetQ,k);
+ camera.fov=lerp(cameraReturn.fov,camera.fov,k);cameraReturn=next;
+}
 function applyActionBeat(dt){
  actionBeatCooldown=Math.max(0,actionBeatCooldown-Math.max(0,dt));
  actionBeat=stepActionBeat(actionBeat,dt);if(!actionBeat)return;
@@ -2064,7 +2076,7 @@ function applyActionBeat(dt){
 }
 function finishEntryDirector(){
  if(!entryDirector)return;
- const director=entryDirector,old=director.old;entryDirector=null;document.body.dataset.cinematic='';$('entryCinematic').style.setProperty('--cine-bar','0vh');P.view=old.view;P.yaw=old.yaw;P.pitch=old.pitch;if(director.blocksInput)P.vel.set(0,0,0);if(old.avatarVisible!==undefined)av.g.visible=old.avatarVisible;$('acts').style.visibility=old.acts;$('touch').style.display=old.touch;if(director.doneMessage)msg(director.doneMessage);
+ const director=entryDirector,old=director.old;cameraReturn=createCameraRecovery({position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),fov:camera.fov});entryDirector=null;document.body.dataset.cinematic='';$('entryCinematic').style.setProperty('--cine-bar','0vh');P.view=old.view;P.yaw=old.yaw;P.pitch=old.pitch;if(director.blocksInput)P.vel.set(0,0,0);if(old.avatarVisible!==undefined)av.g.visible=old.avatarVisible;$('acts').style.visibility=old.acts;$('touch').style.display=old.touch;if(director.doneMessage)msg(director.doneMessage);
 }
 const ENTRY_INTROS=Object.freeze({
  town:Object.freeze({title:'三四镇',message:'首个差事 · 南门找沈姨接赈茶单',duration:3}),
@@ -2204,7 +2216,7 @@ function updCamera(dt){const hs=Math.hypot(P.vel.x,P.vel.z),bobA=P.mode==='walk'
   camD+=(want-camD)*(want<camD?1:Math.min(1,dt*3));camera.position.copy(_t).addScaledVector(_cd,-camD);av.g.visible=camD>.95;camera.rotation.set(pit,P.yaw,0);
   if(P.inc===2){incT-=dt;if(incT<=0){incT=.08;f.tips[Math.random()*3|0].getWorldPosition(_h);puff(_h,mr(-.03,.03),mr(.25,.4),mr(-.03,.03),mr(1.6,2.6),.035,0xdfe2e6,.3,7);}}}
  else{camera.position.set(P.pos.x,P.camY+P.eye+(WORLD.transport?.mounted?1.13:0)+Math.sin(P.bob*2)*.018*bobA-bowK*.24-P.prK*.35+br,P.pos.z);camera.rotation.set(P.pitch-bowK*.6-P.prK*.9,P.yaw,0);}
- camera.fov+=((PORT()?(P.mode==="sit"?84:88):(P.mode==="sit"?64:70))-camera.fov)*Math.min(1,dt*2);applyActionBeat(dt);camera.updateProjectionMatrix();
+ camera.fov+=((PORT()?(P.mode==="sit"?84:88):(P.mode==="sit"?64:70))-camera.fov)*Math.min(1,dt*2);applyActionBeat(dt);camera.updateProjectionMatrix();applyCameraReturn(dt);camera.updateProjectionMatrix();
  wasFramingCarriage=carriage;
  hand.visible=!third&&P.inc>0;if(hand.visible){handK+=((P.mode==='bow'?1:0)-handK)*Math.min(1,dt*4);hand.position.set(Math.cos(P.bob)*.004*bobA,lerp(-.25,-.15,handK)+Math.abs(Math.sin(P.bob))*.006*bobA+bowK*.03,lerp(-.42,-.36,handK));hand.rotation.x=bowK*.25;hand.userData.tips.forEach(t=>{t.visible=P.inc===2;t.scale.setScalar(1+Math.sin(tA*9+t.id)*.25);});
   if(P.inc===2){incT-=dt;if(incT<=0){incT=.07;camera.getWorldDirection(_f);_r.crossVectors(_f,camera.up).normalize();_u.crossVectors(_r,_f);_h.copy(camera.position).addScaledVector(_f,.62).addScaledVector(_u,lerp(.02,.12,handK)).addScaledVector(_r,mr(-.02,.02));puff(_h,mr(-.03,.03),mr(.25,.4),mr(-.03,.03),mr(1.6,2.6),.035,0xdfe2e6,.3,7);}}}
@@ -2552,7 +2564,7 @@ try {
   saveJourney:j=>saveKV({journey:j})
  });
 } catch(error) {window.engineFail();throw error;}
-window.__g={WORLD,get avatar(){return av;},setSelf,mkAvatar,MP,tapWalk,get QL(){return QL;},get visualStyle(){return visualStyle;},setVisualStyle:value=>setVisualStyle(value),hd2dLandmarks:()=>hd2dLandmarks.snapshot(),runtimeMetrics,feedbackDiagnostics:()=>feedbackDiagnostics.snapshot({mix:MIX,buses:{fx:fxBus,amb:ambBus,chant:chantBus,master},touchEnabled:TOUCH}),get walking(){return !!walkF;},get entryPrelude(){return window.entryPreludeSnapshot?.()||null;},get entryCinematic(){const el=$('entryCinematic');return {active:['entry','task'].includes(document.body.dataset.cinematic),bar:getComputedStyle(el).getPropertyValue('--cine-bar').trim()};},get directorKind(){return entryDirector?.kind||null;},get directorPhase(){return entryDirector?.phase||null;},get directorProgress(){return entryDirector?clamp(entryDirector.time/(entryDirector.duration||1),0,1):0;},get directorRuns(){return directorRuns;},get lastDirectorKind(){return lastDirectorKind;},get actionBeatActive(){return !!actionBeat;},get actionBeatRuns(){return actionBeatRuns;},startActionBeat,cancelActionBeat,GS,P,camera,scene,renderer,nextTod,interact,IA,tod,npcs,pois,bowKey,openBeads,toggleFish,greet,toggleView,knock,cushions,SP,cols,get navH(){return navH;},cellOf};
+window.__g={WORLD,get avatar(){return av;},setSelf,mkAvatar,MP,tapWalk,get QL(){return QL;},get visualStyle(){return visualStyle;},setVisualStyle:value=>setVisualStyle(value),hd2dLandmarks:()=>hd2dLandmarks.snapshot(),runtimeMetrics,feedbackDiagnostics:()=>feedbackDiagnostics.snapshot({mix:MIX,buses:{fx:fxBus,amb:ambBus,chant:chantBus,master},touchEnabled:TOUCH}),get walking(){return !!walkF;},get entryPrelude(){return window.entryPreludeSnapshot?.()||null;},get entryCinematic(){const el=$('entryCinematic');return {active:['entry','task'].includes(document.body.dataset.cinematic),bar:getComputedStyle(el).getPropertyValue('--cine-bar').trim()};},get directorKind(){return entryDirector?.kind||null;},get directorPhase(){return entryDirector?.phase||null;},get directorProgress(){return entryDirector?clamp(entryDirector.time/(entryDirector.duration||1),0,1):0;},get directorRuns(){return directorRuns;},get lastDirectorKind(){return lastDirectorKind;},get cameraRecovery(){return cameraReturn?{active:true,elapsed:cameraReturn.elapsed,duration:cameraReturn.duration,envelope:cameraRecoveryEnvelope(cameraReturn)}:{active:false,elapsed:0,duration:0,envelope:1};},get actionBeatActive(){return !!actionBeat;},get actionBeatRuns(){return actionBeatRuns;},startActionBeat,cancelActionBeat,GS,P,camera,scene,renderer,nextTod,interact,IA,tod,npcs,pois,bowKey,openBeads,toggleFish,greet,toggleView,knock,cushions,SP,cols,get navH(){return navH;},cellOf};
 window.engineProgress?.(90,'同步行旅状态');
 window.engineReady&&window.engineReady(WORLD.lastStopName?.());
 frame();

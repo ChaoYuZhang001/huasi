@@ -17,8 +17,8 @@ const game=(process.env.GAME_URL||'http://127.0.0.1:8000').replace(/\/$/,'')+'/'
   const mode=page.locator('#vMode');
   await mode.selectOption('hd2d');
   await page.waitForFunction(()=>getComputedStyle(document.querySelector('#styleWash')).opacity==='1',{timeout:2000});
-  const enabled=await page.evaluate(()=>({body:document.body.dataset.visualStyle,html:document.documentElement.dataset.visualStyle,stored:JSON.parse(localStorage.getItem('huashan-temple-v1')).visualStyle,api:window.__g?.visualStyle||null,opacity:getComputedStyle(document.querySelector('#styleWash')).opacity}));
-  assert.deepEqual(enabled,{body:'hd2d',html:'hd2d',stored:'hd2d',api:'hd2d',opacity:'1'},JSON.stringify(enabled));
+  const enabled=await page.evaluate(()=>({body:document.body.dataset.visualStyle,html:document.documentElement.dataset.visualStyle,stored:JSON.parse(localStorage.getItem('huashan-temple-v1')).visualStyle,api:window.__g?.visualStyle||null,opacity:getComputedStyle(document.querySelector('#styleWash')).opacity,inkFrame:getComputedStyle(document.querySelector('#styleWash'),'::before').backgroundImage.includes('radial-gradient')}));
+  assert.deepEqual(enabled,{body:'hd2d',html:'hd2d',stored:'hd2d',api:'hd2d',opacity:'1',inkFrame:true},JSON.stringify(enabled));
   const menuBackground=await page.evaluate(()=>getComputedStyle(document.querySelector('#ov')).backgroundImage);
   assert.match(menuBackground,/sansi-town-arrival\.webp/,menuBackground);
   await page.locator('[data-entry="free"]').click();
