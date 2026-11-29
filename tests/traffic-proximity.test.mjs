@@ -28,3 +28,13 @@ test('traffic waves reset when the carrier leaves or changes region',()=>{
   traffic.active=true;
   assert.equal(waves.tick({regionId:'roads',traffic,npcs:[person]}).length,1);
 });
+
+test('traffic waves preserve carrier kind in the segment key',()=>{
+  const waves=createTrafficProximity({radius:6,segmentLength:5});
+  const person=npc('甲',2,0);
+  for(const kind of ['horse','barge','skiff']){
+    const result=waves.tick({regionId:kind,traffic:{active:true,kind,position:[0,0,0],progress:0},npcs:[person]});
+    assert.equal(result.length,1);
+    assert.match(result[0].key,new RegExp(`^${kind}:${kind}:`));
+  }
+});
