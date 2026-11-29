@@ -36,9 +36,11 @@ test('duplicate requests cannot interleave loads or overwrite the return pose',a
 test('travel status exposes staged loading and a committed ready state',async()=>{
   const f=fixture();assert.equal(await f.regions.go('town'),true);
   assert.deepEqual(f.events.map(event=>event.phase),['preparing','loading','building','activating','ready']);
+  assert.deepEqual([...new Set(f.events.map(event=>event.from))],['temple']);
   assert.equal(f.events.at(-1).busy,false);
   assert.equal(f.regions.travelStatus.phase,'ready');
   assert.equal(f.regions.travelStatus.id,'town');
+  assert.equal(f.regions.travelStatus.from,'temple');
   assert.equal(f.regions.travelStatus.busy,false);
   assert.equal(f.regions.travelStatus.error,null);
 });
@@ -48,6 +50,7 @@ test('failed travel publishes a terminal error while preserving the current regi
   assert.deepEqual(f.events.map(event=>event.phase),['preparing','loading','failed']);
   assert.equal(f.regions.travelStatus.phase,'failed');
   assert.equal(f.regions.travelStatus.id,'town');
+  assert.equal(f.regions.travelStatus.from,'temple');
   assert.equal(f.regions.travelStatus.busy,false);
   assert.match(f.regions.travelStatus.error,/offline/);
 });
