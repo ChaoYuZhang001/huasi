@@ -198,7 +198,7 @@ body.en #cBody,body.en #cTitle{font-family:Georgia,serif}
   <div id="vig"></div><div id="dot"></div>
   <div id="loc"><b id="tod" class="kai" data-keep>晨</b><span id="locn">三四镇 · 南门</span><span id="mpN" style="display:none;font-size:12px;letter-spacing:2px;opacity:.8"></span></div>
   <div id="guide"><div id="localGuide"></div><div id="walkGuide" hidden><small id="travelGuideTitle">步行指引</small><span id="walkStep"></span><em id="walkCue" hidden></em></div></div>
-  <div id="caseCompass" hidden><small>天衡之局</small><small id="caseProgress" aria-live="polite"></small><span id="caseTask"></span><b id="caseDirection"></b></div>
+  <div id="caseCompass" hidden><small id="caseTitle">天衡之局</small><small id="caseProgress" aria-live="polite"></small><span id="caseTask"></span><b id="caseDirection"></b></div>
   <div id="travelStatus" hidden aria-live="polite"><strong id="travelStage"></strong><span id="travelRegion"></span><progress id="travelProgress" max="4" value="0" aria-label="区域载入进度"></progress><small id="travelDetail"></small></div>
   <div id="prompt"><kbd>E</kbd><span id="pl"></span></div>
   <div id="banner" class="kai"></div>
@@ -2214,8 +2214,8 @@ function updHud(dt){hudT-=dt;if(hudT<=0){hudT=.25;
   if($('travelGuideTitle').textContent!==title)$('travelGuideTitle').textContent=title;
   const cue=WORLD.walkingCue?.()||'';$('walkCue').hidden=!cue;if($('walkCue').textContent!==cue)$('walkCue').textContent=cue;
  }
- const lead=WORLD.caseGuide?.(),compass=$('caseCompass');compass.hidden=!lead||!!step||!!cardOpen||P.mode!=='walk';
- if(!compass.hidden){const label=tr(lead.action),direction=lead.direction+' '+lead.metres+' m',progress=WORLD.caseProgress?.(),progressText=progress?`${progress.done}/${progress.total} · ${tr(progress.next)}`:'';if($('caseTask').textContent!==label)$('caseTask').textContent=label;if($('caseDirection').textContent!==direction)$('caseDirection').textContent=direction;if($('caseProgress').textContent!==progressText)$('caseProgress').textContent=progressText;}
+ const lead=WORLD.caseGuide?.(),entryLead=!lead?WORLD.entryGuide?.():null,compass=$('caseCompass');compass.hidden=!lead&&!entryLead||!!step||!!cardOpen||P.mode!=='walk';
+ if(!compass.hidden){const active=lead||entryLead,title=lead?'天衡之局':(active.title||'首项承诺'),label=tr(active.action),direction=active.direction+' '+active.metres+' m',progress=lead?WORLD.caseProgress?.():null,progressText=progress?`${progress.done}/${progress.total} · ${tr(progress.next)}`:'首项承诺';if($('caseTitle').textContent!==tr(title))$('caseTitle').textContent=tr(title);if($('caseTask').textContent!==label)$('caseTask').textContent=label;if($('caseDirection').textContent!==direction)$('caseDirection').textContent=direction;if($('caseProgress').textContent!==progressText)$('caseProgress').textContent=progressText;}
  const nextStep=tr(step);if($('walkStep').textContent!==nextStep)$('walkStep').textContent=nextStep;
  $('locn').textContent=tr(locName());updateTravelTools();$('mr').textContent=P.merit;$('mb').textContent=P.bows;$('mk').textContent=BEADS.total;$('fc').textContent=tr('功德 '+P.gongde);
   const s=Math.floor(P.sat);$('mt').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');

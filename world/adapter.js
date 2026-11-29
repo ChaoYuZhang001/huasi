@@ -73,6 +73,7 @@ export function installWorld(h) {
   journey.npcSchedules=journey.npcSchedules&&typeof journey.npcSchedules==='object'?journey.npcSchedules:{};
   journey.worldEvents=journey.worldEvents&&typeof journey.worldEvents==='object'?journey.worldEvents:{};
   journey.worldConsequences=journey.worldConsequences&&typeof journey.worldConsequences==='object'?journey.worldConsequences:{};
+  journey.entryObjective=journey.entryObjective&&typeof journey.entryObjective==='object'?journey.entryObjective:null;
   journey.npcRelationships=journey.npcRelationships&&typeof journey.npcRelationships==='object'?journey.npcRelationships:{};
   const validPose=(value,id)=>value&&Array.isArray(value.p)&&value.p.length===3&&value.p.every(Number.isFinite)&&
     Math.abs(value.p[0])<(id==='roads'?814:87)&&value.p[2]>-146&&value.p[2]<72&&value.p[1]>=(id==='roads'?-3:-.5)&&value.p[1]<30&&Number.isFinite(value.yaw)
@@ -120,6 +121,16 @@ export function installWorld(h) {
     const bearing=Math.atan2(dx,-dz);
     const octant=(Math.round((bearing+P.yaw)/(Math.PI/4))%8+8)%8;
     return {action,metres:Math.round(Math.hypot(dx,dz)),direction:['↑','↗','→','↘','↓','↙','←','↖'][octant],day:riverCase.state.day};
+  };
+  WORLD.entryGuide=()=>{
+    const objective=journey.entryObjective;
+    if(!objective||objective.done||WORLD.id!==objective.regionId)return null;
+    const target=IA.find(item=>item.id===objective.targetId||String(objective.targetId||'').endsWith(':')&&item.id.startsWith(objective.targetId)&&item.label?.());
+    if(!target)return null;
+    const dx=target.p.x-P.pos.x,dz=target.p.z-P.pos.z,bearing=Math.atan2(dx,-dz);
+    const relative=Math.atan2(Math.sin(bearing-P.yaw),Math.cos(bearing-P.yaw));
+    const octant=(Math.round(relative/(Math.PI/4))+8)%8;
+    return {title:objective.title,action:objective.action,targetId:target.id,metres:Math.round(Math.hypot(dx,dz)),direction:['↑','↗','→','↘','↓','↙','←','↖'][octant]};
   };
   WORLD.caseProgress=()=>riverProgress(riverCase.state);
   WORLD.ambientEvent=()=>ambientEvents.state;
@@ -210,7 +221,17 @@ export function installWorld(h) {
     for(const list of Object.values(collections))list.length=0;
     const gallery=carvingGallery(THREE,b.solo,h.refreshShadows,retained);
     const roomLamps=[],walkerPlans=[],terrainCourts=[];let crowdOrdinal=0;
-    const on=(key,p,r,label,act)=>IA.push({id:key,p,r,label:typeof label==='function'?label:()=>label,act});
+    const completeEntryObjective=key=>{
+      const objective=journey.entryObjective;
+      if(!objective||objective.done||!((objective.targetId===key)||String(objective.targetId||'').endsWith(':')&&key.startsWith(objective.targetId)))return;
+      // A summit card completes on interaction. Transport objectives only
+      // complete after the vehicle/flight actually takes control; a berth can
+      // be visible while its streamed carrier is still warming up.
+      const active=key==='roads:summit:huashan'||P.mode==='ride'||P.mode==='flight';
+      if(!active)return;
+      objective.done=true;journey.entryObjective={...objective};save();
+    };
+    const on=(key,p,r,label,act)=>IA.push({id:key,p,r,label:typeof label==='function'?label:()=>label,act:()=>{const result=act?.();completeEntryObjective(key);return result;}});
     const addNpc=(name,p,yaw,look={},talk)=>{
       const school=look.school??(['wudang','emei','huashan','kunlun','kongtong','ming','beggar'].includes(id)&&!look.visitor?id:undefined);const f=h.figure({...look,school,role:name});nextRoot.add(f.g);h.tag(f,name);
       let prompt=null;
@@ -336,6 +357,18 @@ export function installWorld(h) {
 
   let warming=null;
   const failedPreloads=new Set();
+  // Shader compilation can take a full frame when a streamed region finishes.
+  // Keep the completed whitebox hidden until an idle slot so the walking
+  // frame that observes the final build never pays that compile cost.
+  const warmShadersWhenIdle=(result)=>{
+    const run=()=>{
+      const root=result?.root;
+      if(!root?.parent||root.userData.__sansiShadersWarmed)return;
+      root.userData.__sansiShadersWarmed=true;h.warmShaders(root);
+    };
+    if(typeof globalThis.requestIdleCallback==='function')globalThis.requestIdleCallback(run,{timeout:800});
+    else setTimeout(run,0);
+  };
   function build(id,builder,state){
     const cached=warming?.id===id?warming:null;
     if(cached)warming=null;
@@ -379,7 +412,7 @@ export function installWorld(h) {
     if(warming.result){warming.result.root.visible=true;preview(warming);return;}
     try{
       const step=warming.work.next();
-      if(step.done){warming.result=step.value;h.warmShaders(step.value.root);}
+      if(step.done){warming.result=step.value;warmShadersWhenIdle(step.value);}
     }catch(error){failedPreloads.add(warming.id);warming=null;console.warn('Unable to preload approach',error);}
   }
 
@@ -415,6 +448,10 @@ export function installWorld(h) {
   h.updateCollisionCount();
   installGateWalk(h,root);
   const town=build('town',buildTown);
+  // Compile the first visible scene while the loading panel still owns the
+  // transition.  Otherwise the first player controlled frame pays the full
+  // shader compile cost and appears as a GTA-style loading hitch.
+  h.warmShaders(town.root);
   const templePose=validPose(journey.places.temple);
   regions.start({id:'temple',name:'嵩山少林寺',root,spawn:{p:[0,0,54],yaw:0},returnPose:templePose&&h.safePose(templePose)?templePose:null,guide:h.templeGuide},town);
   WORLD.id=town.id;WORLD.active=town;WORLD.go=regions.go;
@@ -491,6 +528,12 @@ export function installWorld(h) {
   };
   layout(['town','roads']);
   WORLD.beginTown=()=>{h.guide(town.guideText());h.intro(town.name,'南门长街 · 临水茶棚');WORLD.saveLocation();};
+  const departureObjectives=Object.freeze({
+    ridge:Object.freeze({regionId:'roads',targetId:'roads:summit:huashan',title:'登岭起步',action:'读华山山道石刻'}),
+    air:Object.freeze({regionId:'roads',targetId:'roads:launch-kite',title:'木鸢巡山',action:'乘木鸢巡山'}),
+    coast:Object.freeze({regionId:'whale',targetId:'whale:board:',title:'货帆出港',action:'登上海门货帆'}),
+    skiff:Object.freeze({regionId:'sanjiang',targetId:'sanjiang:helm:',title:'掌舵出发',action:'掌舵自划舢板'})
+  });
   WORLD.depart=async preset=>{
     // Choosing a new departure ends the previous voyage at its last landing.
     delete journey.skiffVoyage;
@@ -501,8 +544,8 @@ export function installWorld(h) {
       skiff:{id:'sanjiang',anchor:'sanjiang:helm:',title:'双溪渡',hint:'在舢板旁掌舵，前后划船，左右转向。'}
     };
     const start=starts[preset];
-    if(!start){WORLD.beginTown();return;}
-    if(!await regions.go(start.id)){WORLD.beginTown();return;}
+    if(!start){journey.entryObjective=null;WORLD.beginTown();return;}
+    if(!await regions.go(start.id)){journey.entryObjective=null;WORLD.beginTown();return;}
     let x=start.x,z=start.z,yaw=start.yaw??0;
     if(start.anchor){
       const anchor=IA.find(item=>item.id?.startsWith(start.anchor)&&item.label())?.p;
@@ -520,6 +563,8 @@ export function installWorld(h) {
         P.pos.set(x,y,z);P.camY=y;P.yaw=yaw;P.avYaw=yaw+Math.PI;P.pitch=-.11;
       }
     }
+    const objective=departureObjectives[preset];
+    journey.entryObjective=objective?{...objective,route:preset,done:false}:null;
     h.guide(start.hint);h.intro(start.title,start.hint);WORLD.saveLocation();
   };
 
