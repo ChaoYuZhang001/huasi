@@ -154,11 +154,47 @@ export function installWorld(h) {
   let ambientMarkerKey='';
   let ambientFollowup=null;
   let ambientFollowupKey='';
+  let ambientAftermathRoot=null;
   const ambientAnchor=event=>{
     const candidate=Array.isArray(event?.focus)?event.focus:AMBIENT_FOCI[event?.id];
     if(candidate?.length===3&&candidate.every(Number.isFinite))return candidate;
     const spawn=WORLD.active?.spawn?.p;
     return Array.isArray(spawn)&&spawn.length===3?spawn:[0,0,0];
+  };
+  const aftermathOffset=eventId=>eventId==='town-market'?[3.5,.04,-1.3]:eventId==='sanjiang-water-mark'?[2.2,.04,2.1]:[1.8,.04,1.4];
+  const buildAmbientAftermath=(event,record)=>{
+    const aftermath=ambientAftermathSpec(event,record);
+    if(!aftermath)return null;
+    const [x,y,z]=ambientAnchor(event),offset=aftermathOffset(event.id);
+    const prop=new THREE.Group();prop.name='ambient-aftermath:'+event.id;prop.userData={eventId:event.id,kind:aftermath.kind,label:aftermath.label};prop.position.set(x+offset[0],y+offset[1]+.02,z+offset[2]);
+    const wood=new THREE.MeshStandardMaterial({color:aftermath.kind==='mooring-board'?0x7a6047:0x8b5a36,roughness:.86});
+    const rope=new THREE.MeshStandardMaterial({color:0xb4935b,roughness:.92});
+    if(aftermath.kind==='handoff-crate'){
+      const crate=new THREE.Mesh(new THREE.BoxGeometry(.64,.42,.64),wood);crate.position.y=.22;crate.castShadow=crate.receiveShadow=true;crate.name='crate';prop.add(crate);
+      const band=new THREE.Mesh(new THREE.TorusGeometry(.23,.025,6,16),rope);band.rotation.x=Math.PI/2;band.position.y=.44;band.name='handoff-rope';prop.add(band);
+    }else if(aftermath.kind==='mooring-board'){
+      const post=new THREE.Mesh(new THREE.CylinderGeometry(.075,.1,.9,8),wood);post.position.set(0,.45,0);post.castShadow=post.receiveShadow=true;post.name='mooring-post';prop.add(post);
+      const board=new THREE.Mesh(new THREE.BoxGeometry(.72,.25,.06),wood);board.position.set(0,.72,0);board.castShadow=board.receiveShadow=true;board.name='mooring-board';prop.add(board);
+      const ropeLoop=new THREE.Mesh(new THREE.TorusGeometry(.18,.022,6,16),rope);ropeLoop.rotation.x=Math.PI/2;ropeLoop.position.set(0,.45,.05);ropeLoop.name='mooring-rope';prop.add(ropeLoop);
+    }else if(aftermath.kind==='river-lantern'){
+      const post=new THREE.Mesh(new THREE.CylinderGeometry(.045,.065,.9,8),wood);post.position.set(0,.45,0);post.castShadow=post.receiveShadow=true;post.name='lantern-post';prop.add(post);
+      const lamp=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshStandardMaterial({color:0xd44c2d,emissive:0x6e210f,emissiveIntensity:1.25,roughness:.72}));lamp.position.set(0,1.03,0);lamp.castShadow=lamp.receiveShadow=true;lamp.name='river-lantern';prop.add(lamp);
+      const cap=new THREE.Mesh(new THREE.ConeGeometry(.19,.12,8),wood);cap.position.set(0,1.22,0);cap.castShadow=cap.receiveShadow=true;cap.name='lantern-cap';prop.add(cap);
+    }else if(aftermath.kind==='hitching-bundle'){
+      const post=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,.8,8),wood);post.position.set(0,.4,0);post.castShadow=post.receiveShadow=true;post.name='hitching-post';prop.add(post);
+      const bundle=new THREE.Mesh(new THREE.CapsuleGeometry(.18,.42,5,8),new THREE.MeshStandardMaterial({color:0xb69a58,roughness:.94}));bundle.rotation.z=Math.PI/2;bundle.position.set(.28,.32,0);bundle.castShadow=bundle.receiveShadow=true;bundle.name='hay-bundle';prop.add(bundle);
+      const rein=new THREE.Mesh(new THREE.TorusGeometry(.2,.022,6,16),rope);rein.rotation.y=Math.PI/2;rein.position.set(0,.66,.04);rein.name='hitching-rein';prop.add(rein);
+    }
+    return prop;
+  };
+  const syncAmbientAftermaths=()=>{
+    const active=WORLD.active;
+    if(!active?.root)return;
+    if(ambientAftermathRoot?.parent!==active.root){ambientAftermathRoot?.removeFromParent();ambientAftermathRoot=new THREE.Group();ambientAftermathRoot.name='ambient-aftermaths';active.root.add(ambientAftermathRoot);}
+    const records=Object.values(journey.worldConsequences||{}).filter(record=>record?.regionId===WORLD.id&&record?.resolution==='helped'&&record?.eventId);
+    const expected=new Map(records.map(record=>['ambient-aftermath:'+record.eventId,record]));
+    for(const child of [...ambientAftermathRoot.children])if(!expected.has(child.name))child.removeFromParent();
+    for(const [name,record] of expected){if(ambientAftermathRoot.getObjectByName(name))continue;const event={id:record.eventId,regionId:record.regionId,phase:record.phase,focus:AMBIENT_FOCI[record.eventId]};const prop=buildAmbientAftermath(event,record);if(prop)ambientAftermathRoot.add(prop);}
   };
   const clearAmbientInteraction=()=>{
     for(let i=IA.length-1;i>=0;i--)if(String(IA[i]?.id||'').startsWith('ambient:'))IA.splice(i,1);
@@ -204,33 +240,12 @@ export function installWorld(h) {
     halo.rotation.x=-Math.PI/2;group.add(halo);
     const spark=new THREE.Mesh(new THREE.SphereGeometry(.1,9,7),new THREE.MeshBasicMaterial({color:0xfff0ad,transparent:true,opacity:.95,depthWrite:false}));
     spark.position.y=.3;group.add(spark);group.position.set(x+offset[0],y+offset[1],z+offset[2]);active.root.add(group);ambientFollowup=group;
-    if(aftermath){
-      const prop=new THREE.Group();prop.name='ambient-aftermath:'+event.id;prop.userData={eventId:event.id,kind:aftermath.kind,label:aftermath.label};
-      const wood=new THREE.MeshStandardMaterial({color:aftermath.kind==='mooring-board'?0x7a6047:0x8b5a36,roughness:.86});
-      const rope=new THREE.MeshStandardMaterial({color:0xb4935b,roughness:.92});
-      if(aftermath.kind==='handoff-crate'){
-        const crate=new THREE.Mesh(new THREE.BoxGeometry(.64,.42,.64),wood);crate.position.y=.22;crate.castShadow=crate.receiveShadow=true;crate.name='crate';prop.add(crate);
-        const band=new THREE.Mesh(new THREE.TorusGeometry(.23,.025,6,16),rope);band.rotation.x=Math.PI/2;band.position.y=.44;band.name='handoff-rope';prop.add(band);
-      }else if(aftermath.kind==='mooring-board'){
-        const post=new THREE.Mesh(new THREE.CylinderGeometry(.075,.1,.9,8),wood);post.position.set(0,.45,0);post.castShadow=post.receiveShadow=true;post.name='mooring-post';prop.add(post);
-        const board=new THREE.Mesh(new THREE.BoxGeometry(.72,.25,.06),wood);board.position.set(0,.72,0);board.castShadow=board.receiveShadow=true;board.name='mooring-board';prop.add(board);
-        const ropeLoop=new THREE.Mesh(new THREE.TorusGeometry(.18,.022,6,16),rope);rope.rotation.x=Math.PI/2;rope.position.set(0,.45,.05);rope.name='mooring-rope';prop.add(rope);
-      }else if(aftermath.kind==='river-lantern'){
-        const post=new THREE.Mesh(new THREE.CylinderGeometry(.045,.065,.9,8),wood);post.position.set(0,.45,0);post.castShadow=post.receiveShadow=true;post.name='lantern-post';prop.add(post);
-        const lamp=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshStandardMaterial({color:0xd44c2d,emissive:0x6e210f,emissiveIntensity:1.25,roughness:.72}));lamp.position.set(0,1.03,0);lamp.castShadow=lamp.receiveShadow=true;lamp.name='river-lantern';prop.add(lamp);
-        const cap=new THREE.Mesh(new THREE.ConeGeometry(.19,.12,8),wood);cap.position.set(0,1.22,0);cap.castShadow=cap.receiveShadow=true;cap.name='lantern-cap';prop.add(cap);
-      }else if(aftermath.kind==='hitching-bundle'){
-        const post=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,.8,8),wood);post.position.set(0,.4,0);post.castShadow=post.receiveShadow=true;post.name='hitching-post';prop.add(post);
-        const bundle=new THREE.Mesh(new THREE.CapsuleGeometry(.18,.42,5,8),new THREE.MeshStandardMaterial({color:0xb69a58,roughness:.94}));bundle.rotation.z=Math.PI/2;bundle.position.set(.28,.32,0);bundle.castShadow=bundle.receiveShadow=true;bundle.name='hay-bundle';prop.add(bundle);
-        const rein=new THREE.Mesh(new THREE.TorusGeometry(.2,.022,6,16),rope);rein.rotation.y=Math.PI/2;rein.position.set(0,.66,.04);rein.name='hitching-rein';prop.add(rein);
-      }
-      prop.position.y=.02;group.add(prop);
-    }
     IA.push({id:'ambient-followup:'+event.id,p:new THREE.Vector3(x+offset[0],y+1.0,z+offset[2]),r:2.3,label:()=>aftermath?`查看 · ${aftermath.label}`:'查看 · 事件回声',act:()=>h.card({title:'世界事件 · 后续回声',body:`<p>${record.consequence}</p>${aftermath?`<p><small>${aftermath.detail}</small></p>`:''}<p><small>这项回应已经传到附近的交接人，下一次经过时仍会保留。</small></p>`})});
   };
   const updateAmbientVisual=dt=>{
     const state=ambientEvents.state;
     if(state?.id&&state.regionId===WORLD.id){showAmbientEvent(state);showAmbientFollowup(state);}
+    syncAmbientAftermaths();
     if(!ambientMarker)return;
     const now=performance.now();ambientMarker.scale.setScalar(1+.08*Math.sin(now*.005));
     const halo=ambientMarker.children[0],spark=ambientMarker.children[1];
