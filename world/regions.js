@@ -4,7 +4,7 @@ export function createRegions(host, { limit = 3 } = {}) {
   if (!Number.isInteger(limit) || limit < 2) throw new Error('Region cache needs at least two places');
   const regions = new Map(), visits = new Map();
   let current, pinned, busy = false;
-  let travel = {phase:'idle',id:null,from:null,startedAt:0,endedAt:0,elapsedMs:0,error:null,busy:false};
+  let travel = {phase:'idle',id:null,from:null,startedAt:0,endedAt:0,elapsedMs:0,error:null,busy:false,cached:false};
 
   function progress(phase,id,error=null,from=travel.from){
     const now=Date.now();
@@ -66,7 +66,8 @@ export function createRegions(host, { limit = 3 } = {}) {
     busy = true;
     const startedAt=Date.now();
     const from=current?.id||null;
-    travel={phase:'preparing',id,from,startedAt,endedAt:0,elapsedMs:0,error:null,busy:true};
+    const cached=!!regions.get(id);
+    travel={phase:'preparing',id,from,startedAt,endedAt:0,elapsedMs:0,error:null,busy:true,cached};
     progress('preparing',id,null,from);
     await yieldStage();
     const previous = current;
