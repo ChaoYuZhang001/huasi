@@ -26,6 +26,7 @@ import {createNpcSchedule,advanceNpcSchedule,npcScheduleSnapshot,npcNetworkMemor
 import {createNpcReactionStore,crowdReactionFor} from './npc-reactions.js';
 import {createRouteAudio} from './route-audio.js';
 import {createAmbientEventClock,AMBIENT_FOCI} from './ambient-events.js';
+import {ambientAftermathSpec} from './ambient-aftermath.js';
 import {createTrafficProximity} from './traffic-proximity.js';
 import {createPlayerProximity} from './player-proximity.js';
 
@@ -192,6 +193,7 @@ export function installWorld(h) {
   };
   const showAmbientFollowup=event=>{
     const active=WORLD.active,record=journey.worldConsequences?.[event?.id];
+    const aftermath=ambientAftermathSpec(event,record);
     if(!event?.id||record?.resolution!=='helped'||!active?.root)return;
     const key=`${event.regionId||WORLD.id}:${event.phase||'day'}:${event.id}:followup:${record.consequence||''}`;
     if(ambientFollowup?.parent===active.root&&ambientFollowupKey===key)return;
@@ -202,7 +204,21 @@ export function installWorld(h) {
     halo.rotation.x=-Math.PI/2;group.add(halo);
     const spark=new THREE.Mesh(new THREE.SphereGeometry(.1,9,7),new THREE.MeshBasicMaterial({color:0xfff0ad,transparent:true,opacity:.95,depthWrite:false}));
     spark.position.y=.3;group.add(spark);group.position.set(x+offset[0],y+offset[1],z+offset[2]);active.root.add(group);ambientFollowup=group;
-    IA.push({id:'ambient-followup:'+event.id,p:new THREE.Vector3(x+offset[0],y+1.0,z+offset[2]),r:2.3,label:()=>'查看 · 事件回声',act:()=>h.card({title:'世界事件 · 后续回声',body:`<p>${record.consequence}</p><p><small>这项回应已经传到附近的交接人，下一次经过时仍会保留。</small></p>`})});
+    if(aftermath){
+      const prop=new THREE.Group();prop.name='ambient-aftermath:'+event.id;prop.userData={eventId:event.id,kind:aftermath.kind,label:aftermath.label};
+      const wood=new THREE.MeshStandardMaterial({color:aftermath.kind==='mooring-board'?0x7a6047:0x8b5a36,roughness:.86});
+      const rope=new THREE.MeshStandardMaterial({color:0xb4935b,roughness:.92});
+      if(aftermath.kind==='handoff-crate'){
+        const crate=new THREE.Mesh(new THREE.BoxGeometry(.64,.42,.64),wood);crate.position.y=.22;crate.castShadow=crate.receiveShadow=true;crate.name='crate';prop.add(crate);
+        const band=new THREE.Mesh(new THREE.TorusGeometry(.23,.025,6,16),rope);band.rotation.x=Math.PI/2;band.position.y=.44;band.name='handoff-rope';prop.add(band);
+      }else{
+        const post=new THREE.Mesh(new THREE.CylinderGeometry(.075,.1,.9,8),wood);post.position.set(0,.45,0);post.castShadow=post.receiveShadow=true;post.name='mooring-post';prop.add(post);
+        const board=new THREE.Mesh(new THREE.BoxGeometry(.72,.25,.06),wood);board.position.set(0,.72,0);board.castShadow=board.receiveShadow=true;board.name='mooring-board';prop.add(board);
+        const ropeLoop=new THREE.Mesh(new THREE.TorusGeometry(.18,.022,6,16),rope);rope.rotation.x=Math.PI/2;rope.position.set(0,.45,.05);rope.name='mooring-rope';prop.add(rope);
+      }
+      prop.position.y=.02;group.add(prop);
+    }
+    IA.push({id:'ambient-followup:'+event.id,p:new THREE.Vector3(x+offset[0],y+1.0,z+offset[2]),r:2.3,label:()=>aftermath?`查看 · ${aftermath.label}`:'查看 · 事件回声',act:()=>h.card({title:'世界事件 · 后续回声',body:`<p>${record.consequence}</p>${aftermath?`<p><small>${aftermath.detail}</small></p>`:''}<p><small>这项回应已经传到附近的交接人，下一次经过时仍会保留。</small></p>`})});
   };
   const updateAmbientVisual=dt=>{
     const state=ambientEvents.state;
