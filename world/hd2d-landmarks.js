@@ -3,14 +3,25 @@
 // region roots, and the real 3D scene remains in front of them through depth
 // testing.
 
-function texture(T,paint){
+// Keep the source drawing in a small, stable coordinate system while the
+// backing canvas stays large enough for the sprites to survive camera zoom.
+// The layer is scenery only, so this extra texel density does not add meshes,
+// draw calls or collision work to the playable scene.
+function texture(T,paint,width=1536,height=768){
   const canvas=document.createElement('canvas');
-  canvas.width=1024;canvas.height=512;
+  canvas.width=width;canvas.height=height;
   const g=canvas.getContext('2d');
-  paint(g,canvas.width,canvas.height);
+  g.setTransform(width/1024,0,0,height/512,0,0);
+  paint(g,1024,512);
   const map=new T.CanvasTexture(canvas);
   map.colorSpace=T.SRGBColorSpace;
   map.anisotropy=4;
+  // 1536×768 is intentionally dense but non-power-of-two. Avoid mipmap
+  // incompleteness on older mobile WebGL while the distant layer is already
+  // rendered at a small screen size.
+  map.generateMipmaps=false;
+  map.minFilter=T.LinearFilter;
+  map.magFilter=T.LinearFilter;
   return map;
 }
 
@@ -47,8 +58,59 @@ function ridgeTexture(T,profile='forest'){
       ridge(370,145,3.5,profile==='snow'?'#647b86':'#4f6955',profile==='snow'?'#435a67':'#314c40',.57);
       ridge(445,95,5.8,profile==='snow'?'#46606e':'#2e493d',profile==='snow'?'#304c5b':'#213a31',.7);
     }
+    // Low-alpha paper grain and dry-brush contour marks keep the distant
+    // layer from reading as a flat gradient while remaining deterministic.
+    g.save();
+    g.globalCompositeOperation='screen';
+    for(let i=0;i<52;i++){
+      const n=Math.abs(Math.sin(i*17.17+(shape==='mesa'?2:shape==='water'?3:shape==='snow'?4:1))*43758.5453)%1;
+      const x=n*w, y=(.2+.7*((i*37)%53)/53)*h;
+      g.globalAlpha=.025+.035*(i%4)/3;
+      g.strokeStyle=shape==='snow'?'#dbe9e9':shape==='water'?'#b6d4cf':'#e8d8ae';
+      g.lineWidth=1+(i%3)*.55;
+      g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+28,y-4-(i%3)*3,x+82+(i%5)*9,y+(i%2?3:-2));g.stroke();
+    }
+    g.restore();
+    if(shape==='forest'||shape==='snow'){
+      // Sparse pine clusters establish scale beside the gate silhouette.
+      const trees=shape==='snow'?[[92,327,1.1],[185,358,.75],[352,312,1.3],[624,340,.9],[816,304,1.15],[936,350,.72]]:[[88,346,1.1],[184,368,.8],[352,332,1.2],[624,354,.9],[816,325,1.15],[936,368,.72]];
+      g.save();g.globalAlpha=.44;g.fillStyle=shape==='snow'?'#2d4753':'#1e382e';
+      for(const [x,y,s] of trees){
+        g.fillRect(x-3*s,y-48*s,6*s,50*s);
+        for(let tier=0;tier<3;tier++){
+          const top=y-72*s+tier*18*s, half=(18-tier*3)*s;
+          g.beginPath();g.moveTo(x,top-24*s);g.lineTo(x-half,top+22*s);g.lineTo(x+half,top+22*s);g.closePath();g.fill();
+        }
+      }
+      g.restore();
+    }else if(shape==='mesa'){
+      // Horizontal sediment bands make the plateau profile legible at a
+      // distance and give the warm region palette a hand-inked edge.
+      g.save();g.globalAlpha=.32;g.strokeStyle='#ead39d';g.lineWidth=3;
+      for(const [y,span] of [[318,90],[337,118],[364,145],[395,174],[423,120]]){
+        g.beginPath();g.moveTo(55,y);g.quadraticCurveTo(260,y-6,470,y+2);g.quadraticCurveTo(700,y+8,970,y-3);g.stroke();
+        g.globalAlpha*=.88;
+      }
+      g.restore();
+    }else if(shape==='water'){
+      // Shore reeds and broken wavelets add a readable transition between
+      // the dark waterline and the distant buildings.
+      g.save();g.globalAlpha=.42;g.strokeStyle='#c6ded4';g.lineWidth=2;
+      for(let i=0;i<18;i++){
+        const x=28+i*56+(i%3)*11;
+        g.beginPath();g.moveTo(x,402);g.quadraticCurveTo(x-5,382-(i%4)*4,x-7,368-(i%2)*8);g.stroke();
+        g.beginPath();g.moveTo(x+3,402);g.quadraticCurveTo(x+12,384-(i%3)*5,x+15,374-(i%2)*6);g.stroke();
+      }
+      g.globalAlpha=.26;g.lineWidth=2;
+      for(let y=418;y<486;y+=17){
+        g.beginPath();g.moveTo(28,y);g.quadraticCurveTo(140,y-5,252,y);g.quadraticCurveTo(368,y+5,486,y);g.stroke();
+        g.beginPath();g.moveTo(550,y+3);g.quadraticCurveTo(670,y-4,786,y+2);g.quadraticCurveTo(890,y+7,990,y);g.stroke();
+      }
+      g.restore();
+    }
     if(shape==='snow'){
       g.globalAlpha=.85;g.strokeStyle='#edf0e5';g.lineWidth=8;g.lineCap='round';for(const [x,y,ww] of [[115,287,110],[410,303,145],[730,279,120]]){g.beginPath();g.moveTo(x,y);g.lineTo(x+ww*.45,y-10);g.lineTo(x+ww,y+1);g.stroke();}g.globalAlpha=1;
+      g.globalAlpha=.36;g.strokeStyle='#d8e2e3';g.lineWidth=2;for(let y=330;y<425;y+=18){g.beginPath();g.moveTo(28,y);g.quadraticCurveTo(210,y-9,396,y+1);g.quadraticCurveTo(620,y+10,990,y-4);g.stroke();}g.globalAlpha=1;
     }
     // A few hand-painted roof silhouettes make the far skyline readable as
     // inhabited mountain country without pretending to be an interactable
@@ -57,6 +119,7 @@ function ridgeTexture(T,profile='forest'){
     const roofs=shape==='water'?[[116,383,1],[275,370,.8],[458,386,1.15],[702,374,.9],[864,389,.72]]:[[116,356,1],[275,327,.8],[458,361,1.15],[702,334,.9],[864,366,.72]];
     for(const [x,y,s] of roofs){
       g.fillRect(x,y,s*38,s*22);g.beginPath();g.moveTo(x-8*s,y);g.lineTo(x+19*s,y-18*s);g.lineTo(x+46*s,y);g.closePath();g.fill();g.stroke();
+      g.globalAlpha=.42;g.lineWidth=1.5;for(let tile=0;tile<4;tile++){g.beginPath();g.moveTo(x+(tile*9+2)*s,y+3*s);g.lineTo(x+(tile*9+8)*s,y-2*s);g.stroke();}g.globalAlpha=.55;
     }
     g.globalAlpha=1;
   });
@@ -71,6 +134,14 @@ function gateTexture(T,label='山门'){
     g.fillRect(170,210,684,148);g.fillRect(225,166,82,192);g.fillRect(717,166,82,192);
     g.beginPath();g.moveTo(110,210);g.lineTo(240,120);g.lineTo(784,120);g.lineTo(914,210);g.closePath();g.fill();g.stroke();
     g.beginPath();g.moveTo(160,170);g.lineTo(272,96);g.lineTo(752,96);g.lineTo(864,170);g.closePath();g.fill();g.stroke();
+    // Roof tiles, beam ends and painted columns are deliberately sparse so
+    // the sign remains readable when the gate is only a few dozen pixels high.
+    g.globalAlpha=.52;g.strokeStyle='#5b6c59';g.lineWidth=3;
+    for(let x=184;x<850;x+=34){g.beginPath();g.moveTo(x,164);g.lineTo(x+34,128);g.stroke();}
+    g.globalAlpha=.72;g.strokeStyle='#34473a';g.lineWidth=4;
+    for(const x of [255,290,734,769]){g.beginPath();g.moveTo(x,176);g.lineTo(x,348);g.stroke();}
+    g.globalAlpha=.62;g.strokeStyle='#d0a85a';g.lineWidth=4;g.beginPath();g.moveTo(204,344);g.lineTo(820,344);g.stroke();
+    g.globalAlpha=1;
     g.fillStyle='rgba(231,174,71,.82)';g.fillRect(280,222,464,8);g.fillRect(310,250,404,5);
     for(const x of [246,778]){g.fillStyle='rgba(246,165,64,.96)';g.beginPath();g.arc(x,236,15,0,Math.PI*2);g.fill();g.fillStyle='rgba(255,226,146,.55)';g.beginPath();g.arc(x-4,231,6,0,Math.PI*2);g.fill();}
     g.globalAlpha=.8;g.fillStyle='#f0d58a';g.font='bold 28px serif';g.textAlign='center';g.fillText(label,512,286);g.globalAlpha=1;
@@ -82,8 +153,13 @@ function lanternTexture(T){
     const glow=g.createRadialGradient(w/2,h/2,4,w/2,h/2,190);
     glow.addColorStop(0,'rgba(255,218,130,.8)');glow.addColorStop(.25,'rgba(237,133,52,.38)');glow.addColorStop(1,'rgba(237,133,52,0)');
     g.fillStyle=glow;g.fillRect(0,0,w,h);
-    g.fillStyle='#b53b24';g.fillRect(94,92,68,98);g.fillStyle='#f8c76b';g.fillRect(102,104,52,74);
-    g.strokeStyle='#7d291e';g.lineWidth=5;g.strokeRect(94,92,68,98);g.beginPath();g.moveTo(128,60);g.lineTo(128,92);g.moveTo(128,190);g.lineTo(128,228);g.stroke();
+    const cx=w*.5;
+    g.fillStyle='#b53b24';g.fillRect(cx-34,92,68,98);g.fillStyle='#f8c76b';g.fillRect(cx-26,104,52,74);
+    g.strokeStyle='#7d291e';g.lineWidth=5;g.strokeRect(cx-34,92,68,98);
+    g.beginPath();g.moveTo(cx,60);g.lineTo(cx,92);g.moveTo(cx,190);g.lineTo(cx,228);g.stroke();
+    g.globalAlpha=.45;g.strokeStyle='#ffe5a1';g.lineWidth=3;for(const x of [-17,0,17]){g.beginPath();g.moveTo(cx+x,106);g.lineTo(cx+x,178);g.stroke();}g.globalAlpha=1;
+    g.fillStyle='#e19a3b';g.beginPath();g.moveTo(cx-44,92);g.lineTo(cx,68);g.lineTo(cx+44,92);g.closePath();g.fill();
+    g.fillStyle='#f2c55f';g.fillRect(cx-5,190,10,28);g.fillStyle='#b53b24';g.fillRect(cx-20,218,40,8);
   });
 }
 
@@ -106,9 +182,13 @@ const palette={
 export function createHd2dLandmarks(T,scene,camera,{style=()=> '3d',state=()=> 'menu',region=()=> 'town'}={}){
   const root=new T.Group();root.name='sansi-hd2d-landmarks';root.visible=false;scene.add(root);
   const cache=new Map();
+  const ridgeCache=new Map(),gateCache=new Map(),sharedLantern=lanternTexture(T);
   const assets=id=>{
     const key=palette[id]?id:'town';if(cache.has(key))return cache.get(key);
-    const p=palette[key]||palette.town,a={ridge:ridgeTexture(T,p.profile),gate:gateTexture(T,p.label),lantern:lanternTexture(T)};cache.set(key,a);return a;
+    const p=palette[key]||palette.town;
+    const ridge=ridgeCache.get(p.profile)||ridgeTexture(T,p.profile);ridgeCache.set(p.profile,ridge);
+    const gate=gateCache.get(p.label)||gateTexture(T,p.label);gateCache.set(p.label,gate);
+    const a={ridge,gate,lantern:sharedLantern};cache.set(key,a);return a;
   };
   const initial=assets('town');
   const farRidge=new T.Sprite(new T.SpriteMaterial({map:initial.ridge,transparent:true,opacity:.28,depthWrite:false,depthTest:true,fog:false}));
