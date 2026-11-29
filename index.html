@@ -224,6 +224,7 @@ body.en #cBody,body.en #cTitle{font-family:Georgia,serif}
     <span id="preludeRoute"></span>
     <em id="preludePhase"></em>
   </div>
+  <div id="entryCinematic" aria-hidden="true"></div>
   <div id="msg"></div>
   <aside id="templeTools" hidden aria-label="少林功课">
     <div id="merit"><span>香火<b id="mr">0</b></span><span>礼拜<b id="mb">0</b></span><span>念珠<b id="mk">0</b></span><span>静坐<b id="mt">0:00</b></span></div>
@@ -1265,6 +1266,13 @@ const sfx={
  step(){nz(.07,.07,'lowpass',mr(350,650));},land(){nz(.12,.18,'lowpass',260);},
  oar(gain=1,pan=0){nz(.27,.15*gain,'lowpass',mr(670,850),pan);nz(.18,.045*gain,'bandpass',mr(1250,1600),pan,0,.65,.10);},
  bell(v=.22,pan=0){[[98,.5,8],[196,.3,7],[247,.2,5.5],[294,.14,4.5],[412,.08,3],[590,.05,2]].forEach(([f,a,d])=>tone(f,a*v,d,0,0,'sine',1,pan));nz(.05,.2*v/.22,'lowpass',900,pan);},
+ entry(gain=.7,pan=-.12){
+  // A quiet three-note rise gives the brand/world stage a distinct sonic
+  // identity before the closer gate bell and the player's first objective.
+  tone(196,.045*gain,.34,0,220,'triangle',.22,pan-.05);
+  tone(294,.038*gain,.38,.13,330,'sine',.2,pan);
+  tone(392,.032*gain,.48,.28,494,'sine',.24,pan+.06);
+ },
  bowl(v=.16){[[392,.55,7],[393.4,.3,7],[1082,.22,4.5],[2118,.08,2.5]].forEach(([f,a,d])=>tone(f,a*v,d));},
  fish(v=1){tone(560,.45*v,.13,0,430,'sine',.2);tone(1130,.1*v,.05,0,900,'sine',0);nz(.025,.28*v,'bandpass',1300,0,0,3);},
  drum(){tone(96,.9,.7,0,42,'triangle',.6);nz(.22,.5,'lowpass',320,0,.5);},
@@ -2045,7 +2053,7 @@ function applyActionBeat(dt){
 }
 function finishEntryDirector(){
  if(!entryDirector)return;
- const director=entryDirector,old=director.old;entryDirector=null;P.view=old.view;P.yaw=old.yaw;P.pitch=old.pitch;if(director.blocksInput)P.vel.set(0,0,0);if(old.avatarVisible!==undefined)av.g.visible=old.avatarVisible;$('acts').style.visibility=old.acts;$('touch').style.display=old.touch;if(director.doneMessage)msg(director.doneMessage);
+ const director=entryDirector,old=director.old;entryDirector=null;document.body.dataset.cinematic='';$('entryCinematic').style.setProperty('--cine-bar','0vh');P.view=old.view;P.yaw=old.yaw;P.pitch=old.pitch;if(director.blocksInput)P.vel.set(0,0,0);if(old.avatarVisible!==undefined)av.g.visible=old.avatarVisible;$('acts').style.visibility=old.acts;$('touch').style.display=old.touch;if(director.doneMessage)msg(director.doneMessage);
 }
 const ENTRY_INTROS=Object.freeze({
  town:Object.freeze({title:'三四镇',message:'首个差事 · 南门找沈姨接赈茶单',duration:3}),
@@ -2058,7 +2066,7 @@ function beginEntryPrelude(route='town'){
  const intro=ENTRY_INTROS[route]||ENTRY_INTROS.town,traveller=travellers[P.style];
  window.entryPreludeStart?.({route,title:intro.title,role:traveller?.[1]||'行旅人',objective:intro.message});
  window.entryPreludePhase?.('world','正在把人物、地点和第一项承诺接在一起');
- initAudio();sfx.bell(.08,-.18);
+ initAudio();sfx.entry(.72,-.12);feedbackDiagnostics.recordAudioCue('entry-motif',{source:'entryPrelude',gain:.72,pan:-.12});sfx.bell(.08,-.18);
 }
 function startEntryDirector(route='town'){
  if(entryDirector||GS.state!=='play'||P.mode!=='walk')return;
@@ -2070,6 +2078,7 @@ function startEntryDirector(route='town'){
  // local terrain and first objective without inventing a waypoint.
  const fx=P.pos.x-Math.sin(P.yaw)*5.5,fz=P.pos.z-Math.cos(P.yaw)*5.5;
  entryDirector={kind:'entry',blocksInput:true,duration:intro.duration,time:0,startedAt:performance.now(),phase:'establish',focus:{x:fx,y:P.camY+1.1,z:fz},doneMessage:intro.message,old:{view:P.view,yaw:P.yaw,pitch:P.pitch,acts:$('acts').style.visibility,touch:$('touch').style.display,avatarVisible:av.g.visible}};directorRuns++;
+ document.body.dataset.cinematic='entry';$('entryCinematic').style.setProperty('--cine-bar','7vh');
  P.view='third';P.vel.set(0,0,0);av.g.visible=true;$('acts').style.visibility='hidden';$('touch').style.display='none';
  const traveller=travellers[P.style];
  banner(intro.title,`${traveller?.[1]||'行旅人'} · ${traveller?.[2]||'行旅人'}`);
@@ -2077,7 +2086,7 @@ function startEntryDirector(route='town'){
  // town gate, followed by a left-of-camera bird call from the river lane.
  // Both cues use the already-unlocked entry AudioContext and are guarded by
  // the live play state so skipping or pausing cannot leave a delayed sound.
- sfx.bell(.14,-.12);setTimeout(()=>{if(GS.state==='play'&&WORLD.id==='town')sfx.bird(.16,-.24);},620);
+ sfx.bell(.14,-.12);feedbackDiagnostics.recordAudioCue('entry-bell',{source:'entryDirector',gain:.14,pan:-.12});setTimeout(()=>{if(GS.state==='play'&&WORLD.id==='town'){sfx.bird(.16,-.24);feedbackDiagnostics.recordAudioCue('entry-bird',{source:'entryDirector',gain:.16,pan:-.24});}},620);
  msg('入场镜头 · 建立山河 · 按 Esc 跳过');
 }
 function startSettlementDirector(opts={}){
@@ -2106,6 +2115,10 @@ function startTaskHandoff(opts={}){
 function updateEntryDirector(dt){
  if(!entryDirector)return false;
  entryDirector.time=Math.max(entryDirector.time,(performance.now()-entryDirector.startedAt)/1000);const k=clamp(entryDirector.time/(entryDirector.duration||3),0,1),e=k*k*(3-2*k);
+ if(entryDirector.kind==='entry'){
+  const bar=k<.72?lerp(7,3,k/.72):lerp(3,0,(k-.72)/.28);
+  $('entryCinematic').style.setProperty('--cine-bar',`${bar.toFixed(2)}vh`);
+ }
  if(entryDirector.kind==='entry'){
   // Keep the stages explicit in runtime state so QA and accessibility tools
   // can tell which handoff beat is currently on screen.
@@ -2521,7 +2534,7 @@ try {
   saveJourney:j=>saveKV({journey:j})
  });
 } catch(error) {window.engineFail();throw error;}
-window.__g={WORLD,get avatar(){return av;},setSelf,mkAvatar,MP,tapWalk,get QL(){return QL;},get visualStyle(){return visualStyle;},setVisualStyle:value=>setVisualStyle(value),hd2dLandmarks:()=>hd2dLandmarks.snapshot(),runtimeMetrics,feedbackDiagnostics:()=>feedbackDiagnostics.snapshot({mix:MIX,buses:{fx:fxBus,amb:ambBus,chant:chantBus,master},touchEnabled:TOUCH}),get walking(){return !!walkF;},get entryPrelude(){return window.entryPreludeSnapshot?.()||null;},get directorKind(){return entryDirector?.kind||null;},get directorPhase(){return entryDirector?.phase||null;},get directorProgress(){return entryDirector?clamp(entryDirector.time/(entryDirector.duration||1),0,1):0;},get directorRuns(){return directorRuns;},get lastDirectorKind(){return lastDirectorKind;},get actionBeatActive(){return !!actionBeat;},get actionBeatRuns(){return actionBeatRuns;},startActionBeat,cancelActionBeat,GS,P,camera,scene,renderer,nextTod,interact,IA,tod,npcs,pois,bowKey,openBeads,toggleFish,greet,toggleView,knock,cushions,SP,cols,get navH(){return navH;},cellOf};
+window.__g={WORLD,get avatar(){return av;},setSelf,mkAvatar,MP,tapWalk,get QL(){return QL;},get visualStyle(){return visualStyle;},setVisualStyle:value=>setVisualStyle(value),hd2dLandmarks:()=>hd2dLandmarks.snapshot(),runtimeMetrics,feedbackDiagnostics:()=>feedbackDiagnostics.snapshot({mix:MIX,buses:{fx:fxBus,amb:ambBus,chant:chantBus,master},touchEnabled:TOUCH}),get walking(){return !!walkF;},get entryPrelude(){return window.entryPreludeSnapshot?.()||null;},get entryCinematic(){const el=$('entryCinematic');return {active:document.body.dataset.cinematic==='entry',bar:getComputedStyle(el).getPropertyValue('--cine-bar').trim()};},get directorKind(){return entryDirector?.kind||null;},get directorPhase(){return entryDirector?.phase||null;},get directorProgress(){return entryDirector?clamp(entryDirector.time/(entryDirector.duration||1),0,1):0;},get directorRuns(){return directorRuns;},get lastDirectorKind(){return lastDirectorKind;},get actionBeatActive(){return !!actionBeat;},get actionBeatRuns(){return actionBeatRuns;},startActionBeat,cancelActionBeat,GS,P,camera,scene,renderer,nextTod,interact,IA,tod,npcs,pois,bowKey,openBeads,toggleFish,greet,toggleView,knock,cushions,SP,cols,get navH(){return navH;},cellOf};
 window.engineProgress?.(90,'同步行旅状态');
 window.engineReady&&window.engineReady(WORLD.lastStopName?.());
 frame();
