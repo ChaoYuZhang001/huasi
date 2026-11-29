@@ -111,10 +111,11 @@ export function createHd2dLandmarks(T,scene,camera,{style=()=> '3d',state=()=> '
     const p=palette[key]||palette.town,a={ridge:ridgeTexture(T,p.profile),gate:gateTexture(T,p.label),lantern:lanternTexture(T)};cache.set(key,a);return a;
   };
   const initial=assets('town');
+  const farRidge=new T.Sprite(new T.SpriteMaterial({map:initial.ridge,transparent:true,opacity:.28,depthWrite:false,depthTest:true,fog:false}));
   const ridge=new T.Sprite(new T.SpriteMaterial({map:initial.ridge,transparent:true,opacity:.78,depthWrite:false,depthTest:true,fog:false}));
   const gate=new T.Sprite(new T.SpriteMaterial({map:initial.gate,transparent:true,opacity:.42,depthWrite:false,depthTest:true,fog:false}));
   const lanterns=[-1,0,1].map(()=>new T.Sprite(new T.SpriteMaterial({map:initial.lantern,transparent:true,opacity:.34,depthWrite:false,depthTest:true,fog:false})));
-  ridge.renderOrder=-12;gate.renderOrder=-11;lanterns.forEach(sprite=>{sprite.renderOrder=-10;root.add(sprite);});root.add(ridge,gate);
+  farRidge.renderOrder=-13;ridge.renderOrder=-12;gate.renderOrder=-11;lanterns.forEach(sprite=>{sprite.renderOrder=-10;root.add(sprite);});root.add(farRidge,ridge,gate);
   const forward=new T.Vector3(),horizontal=new T.Vector3();
   let lastStyle='3d',lastRegion='town',lastVisible=false;
   function update(){
@@ -127,14 +128,16 @@ export function createHd2dLandmarks(T,scene,camera,{style=()=> '3d',state=()=> '
     if(horizontal.lengthSq()<.001)horizontal.set(0,0,-1);else horizontal.normalize();
     root.position.copy(camera.position);
     const colors=palette[currentRegion]||palette.town,art=assets(currentRegion);
+    if(farRidge.material.map!==art.ridge)farRidge.material.map=art.ridge,farRidge.material.needsUpdate=true;
     if(ridge.material.map!==art.ridge)ridge.material.map=art.ridge,ridge.material.needsUpdate=true;
     if(gate.material.map!==art.gate)gate.material.map=art.gate,gate.material.needsUpdate=true;
     for(const sprite of lanterns)if(sprite.material.map!==art.lantern)sprite.material.map=art.lantern,sprite.material.needsUpdate=true;
+    farRidge.position.set(horizontal.x*730,58,horizontal.z*730);farRidge.scale.set(1160,330,1);farRidge.material.color.setHex(colors.ridge);
     ridge.position.set(horizontal.x*520,42,horizontal.z*520);ridge.scale.set(900,270,1);ridge.material.color.setHex(colors.ridge);
     gate.position.set(horizontal.x*270,3,horizontal.z*270);gate.scale.set(170,108,1);gate.material.color.setHex(colors.gate);
     const offsets=[-94,0,94];for(let i=0;i<lanterns.length;i++){const sprite=lanterns[i],side=new T.Vector3(-horizontal.z,0,horizontal.x);sprite.position.set(horizontal.x*218+side.x*offsets[i],15,horizontal.z*218+side.z*offsets[i]);sprite.scale.set(34,52,1);sprite.material.color.setHex(colors.lantern);}
   }
-  function snapshot(){const p=palette[lastRegion]||palette.town;return {visible:root.visible,style:lastStyle,region:lastRegion,profile:p.profile,label:p.label,count:5};}
-  function dispose(){root.removeFromParent();const maps=new Set();for(const a of cache.values())for(const map of Object.values(a))maps.add(map);for(const map of maps)map.dispose?.();for(const sprite of [ridge,gate,...lanterns])sprite.material.dispose();}
+  function snapshot(){const p=palette[lastRegion]||palette.town;return {visible:root.visible,style:lastStyle,region:lastRegion,profile:p.profile,label:p.label,count:6};}
+  function dispose(){root.removeFromParent();const maps=new Set();for(const a of cache.values())for(const map of Object.values(a))maps.add(map);for(const map of maps)map.dispose?.();for(const sprite of [farRidge,ridge,gate,...lanterns])sprite.material.dispose();}
   return{root,update,snapshot,dispose};
 }
