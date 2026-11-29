@@ -11,6 +11,16 @@ const AFTERMATH=Object.freeze({
     kind:'mooring-board',
     label:'高桩系泊牌',
     detail:'理缆水手把高桩系泊牌立在干岸，晚船会按这块牌子交接。'
+  }),
+  'town-lanterns':Object.freeze({
+    kind:'river-lantern',
+    label:'河灯留盏',
+    detail:'茶棚把一盏河灯留在临水席边，晚归的人可以沿灯影认回南门。'
+  }),
+  'road-caravan':Object.freeze({
+    kind:'hitching-bundle',
+    label:'换马草捆',
+    detail:'换马棚把草捆和缰绳留在驿道边，下一班车队可以直接接上。'
   })
 });
 
