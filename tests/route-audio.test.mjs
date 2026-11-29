@@ -31,6 +31,16 @@ test('changing transport profile resets the layer clock',()=>{
   assert.deepEqual(events,['oar','bell']);
 });
 
+test('long suspended frames never replay an ambience backlog',()=>{
+  const events=[];const audio=createRouteAudio(name=>events.push(name));
+  audio.tick({regionId:'town',dt:95});
+  assert.deepEqual(events,['bird']);
+  audio.tick({regionId:'town',dt:9.4});
+  assert.deepEqual(events,['bird']);
+  audio.tick({regionId:'town',dt:.1});
+  assert.deepEqual(events,['bird','bird']);
+});
+
 test('target cues expose bounded distance falloff and stereo position',()=>{
   assert.deepEqual(routeAudioCue(0,-2),{distance:0,pan:-1,gain:1});
   assert.deepEqual(routeAudioCue(8,.5),{distance:8,pan:.5,gain:.61});

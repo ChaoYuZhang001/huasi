@@ -33,6 +33,18 @@ const REACTIONS = Object.freeze({
   'wudang-cloud-hands': Object.freeze({
     '传习道人': Object.freeze({text:'松风起势，传习道人把云手的第一拍放慢，给后来者留出跟拍位置。',focus:[0,3.6,-1.3],delay:0}),
     '习拳弟子': Object.freeze({text:'演式庭开拍，习拳弟子退到线外，让出一整块转身的石坪。',focus:[0,3.6,-1.3],delay:.28})
+  }),
+  // Kunlun's clock used to be a HUD-only beat: the thaw message fired, but
+  // neither of the nearby people acknowledged it.  Keep the response local
+  // to the authored court so a return visit has a visible, deterministic
+  // reaction without creating another quest or moving a landmark.
+  'kunlun-snow-melt': Object.freeze({
+    '守琴人': Object.freeze({text:'琴院水槽开始回响，守琴人把第一拍放慢，等你听清雪水从石槽里回来。',focus:[-14,2.88,-20.3],delay:0}),
+    '看山人': Object.freeze({text:'雪水沿石槽解冻，看山人朝琴院回望一眼，提醒晚到的人沿干阶走。',focus:[-14,2.88,-20.3],delay:.28})
+  }),
+  'kunlun-listening-snow': Object.freeze({
+    '煨茶客': Object.freeze({text:'听雪入夜，煨茶客把热水移到檐下，给晚行人留一盏认路的灯。',focus:[-23,2.4,-5],delay:0}),
+    '看山人': Object.freeze({text:'茶亭只留一壶热水，看山人沿回廊看过灯号，确认下山石阶没有积雪。',focus:[-23,2.4,-5],delay:.28})
   })
 });
 

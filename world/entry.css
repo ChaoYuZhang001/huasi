@@ -132,13 +132,19 @@ body[data-visual-style="hd2d"][data-cinematic="entry"] #entryCinematic::after{bo
 #caseCompass[hidden] {display:none}
 @media(max-width:650px){#caseCompass{left:16px;top:120px;max-width:calc(100vw - 98px);font-size:12px}}
 
-#travelStatus{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:min(340px,78vw);padding:16px 20px;background:rgba(12,18,16,.92);border:1px solid rgba(232,196,90,.7);border-radius:8px;box-shadow:0 10px 36px rgba(0,0,0,.45);text-align:center;opacity:1;transition:opacity .25s;pointer-events:none}
+#travelStatus{position:fixed;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);min-width:min(360px,78vw);padding:18px 22px 16px;background:linear-gradient(180deg,rgba(22,31,27,.97),rgba(8,13,12,.96));border:1px solid rgba(232,196,90,.7);border-radius:8px;box-shadow:0 10px 36px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.05) inset;text-align:center;opacity:1;transition:opacity .25s;pointer-events:none;overflow:hidden}
 #travelStatus[hidden]{display:none}
+#travelStatus::before{content:"";position:absolute;left:12%;right:12%;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);transform:scaleX(0);transform-origin:left;transition:transform .35s ease}
+#travelStatus[data-phase="preparing"]::before{transform:scaleX(.18)}#travelStatus[data-phase="loading"]::before{transform:scaleX(.42)}#travelStatus[data-phase="building"]::before{transform:scaleX(.66)}#travelStatus[data-phase="activating"]::before{transform:scaleX(.84)}#travelStatus[data-phase="ready"]::before{transform:scaleX(1)}
+#travelRoute{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px;color:#e8d7a6;font-size:13px;letter-spacing:2px}
+#travelRoute span{max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#travelRoute i{color:var(--gold);font-style:normal;font-size:16px;opacity:.9}
 #travelStatus strong{display:block;color:var(--gold);font:500 18px/1.4 "Kaiti SC","STKaiti","KaiTi",serif;letter-spacing:4px}
 #travelStatus span{display:block;margin-top:3px;font-size:13px;letter-spacing:2px}
 #travelStatus small{display:block;margin-top:9px;min-height:1.3em;color:rgba(255,255,255,.7);font-size:11px;letter-spacing:1px}
 #travelProgress{display:block;width:100%;height:5px;margin-top:12px;accent-color:var(--gold)}
-@media(max-width:650px){#travelStatus{top:45%;min-width:0;width:calc(100vw - 56px);padding:13px 16px}#travelStatus strong{font-size:16px}}
+body[data-visual-style="hd2d"] #travelStatus{background:linear-gradient(180deg,rgba(46,50,39,.97),rgba(18,24,19,.97));border-color:rgba(238,210,145,.78)}
+@media(max-width:650px){#travelStatus{top:45%;min-width:0;width:calc(100vw - 56px);padding:13px 16px}#travelStatus strong{font-size:16px}#travelRoute{font-size:12px;gap:7px}}
 #ov .entry-mast .entry-premise{color:#f1e7d3;font:400 clamp(13px,1.15vw,17px)/1.8 "Songti SC",serif;letter-spacing:.045em;max-width:28em;margin:10px 0 0;text-wrap:pretty;text-shadow:0 1px 6px #14120fbf}
 #ov:not([data-entry-state=paused]) .entry-mast #sub{font:500 clamp(24px,3vw,46px)/1.3 "Songti SC",serif;letter-spacing:.2em;color:#f0d49c;margin:0;text-shadow:0 2px 8px #251b0e90}
 #ov .entry-route{display:flex;align-items:center;gap:14px;color:#ded5c1;font:13px/1.5 "PingFang SC",sans-serif;margin:0 0 9px}

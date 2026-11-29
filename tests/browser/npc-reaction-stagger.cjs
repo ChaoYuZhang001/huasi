@@ -11,6 +11,7 @@ const {chromium}=require('playwright-core');
   await page.goto(url);await page.evaluate(()=>localStorage.clear());await page.reload();
   await page.locator('[data-entry=free]:enabled').click({timeout:120000});
   await page.waitForFunction(()=>__g.GS.state==='play'&&__g.WORLD.id==='town');
+  await page.evaluate(()=>{__g.tod.i=1;__g.tod.k=1;__g.WORLD.tick(.016);});
   await page.waitForFunction(()=>__g.npcs.filter(q=>q.schedule&&q.reactionKey==='town:day:town-market').length>=3,{timeout:10000});
   const waits=await page.evaluate(()=>Object.fromEntries(__g.npcs.filter(q=>q.schedule&&q.reactionKey==='town:day:town-market').map(q=>[q.schedule.name,q.reactionDelay])));
   assert.ok(waits['行旅货郎']<waits['南门脚夫'],JSON.stringify(waits));

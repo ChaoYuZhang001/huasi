@@ -215,7 +215,7 @@ body.en #cBody,body.en #cTitle{font-family:Georgia,serif}
   <div id="loc"><b id="tod" class="kai" data-keep>晨</b><span id="locn">三四镇 · 南门</span><span id="mpN" style="display:none;font-size:12px;letter-spacing:2px;opacity:.8"></span></div>
   <div id="guide"><div id="localGuide"></div><div id="walkGuide" hidden><small id="travelGuideTitle">步行指引</small><span id="walkStep"></span><em id="walkCue" hidden></em></div></div>
   <div id="caseCompass" hidden><small id="caseTitle">天衡之局</small><small id="caseProgress" aria-live="polite"></small><span id="caseTask"></span><b id="caseDirection"></b></div>
-  <div id="travelStatus" hidden aria-live="polite"><strong id="travelStage"></strong><span id="travelRegion"></span><progress id="travelProgress" max="4" value="0" aria-label="区域载入进度"></progress><small id="travelDetail"></small></div>
+  <div id="travelStatus" hidden aria-live="polite"><div id="travelRoute" aria-label="行旅路线"><span id="travelFrom"></span><i aria-hidden="true">→</i><span id="travelRegion"></span></div><strong id="travelStage"></strong><progress id="travelProgress" max="4" value="0" aria-label="区域载入进度"></progress><small id="travelDetail"></small></div>
   <div id="prompt"><kbd>E</kbd><span id="pl"></span></div>
   <div id="banner" class="kai"></div>
   <div id="entryPrelude" hidden aria-live="polite">
@@ -1399,14 +1399,18 @@ let bowT=0,bowB=null,bowYaw=0,bowK=0,seat=null,sitT=0,rise=null,breaths=0,hudHid
 function banner(t,sub=''){t=tr(t);sub=tr(sub);$('banner').innerHTML=t+(sub?`<small>${sub}</small>`:'');$('banner').style.opacity=1;bannerT=4.5;}
 function msg(t){$('msg').textContent=tr(t);$('msg').style.opacity=1;msgT=2.6;}
 const travelStageLabels={preparing:'准备行旅',loading:'载入地形',building:'构建地标',activating:'同步行旅状态',ready:'已抵达',failed:'区域载入失败'};
+const travelRegionLabels=Object.freeze({temple:'少林寺',town:'三四镇',roads:'山间驿道',wudang:'武当',emei:'峨眉',huashan:'华山',kunlun:'昆仑',kongtong:'崆峒',ming:'明教 · 石灯院',beggar:'丐帮 · 河岸会所',escort:'平川镖局',sanjiang:'双溪渡',wushan:'峡口山寨',fivephoenix:'竹溪铁铺',fist:'柳巷拳馆',eagle:'芦湾水驿',sand:'盐湾集',whale:'海门船行',islands:'海岛远行',persia:'西域织市',vajra:'石关驿'});
+const travelRegionName=id=>tr(travelRegionLabels[id]||id||'');
 let travelStatusTimer=0;
 function travelProgress(status){
  const panel=$('travelStatus');if(!panel||!status)return;
  const phase=status.phase,step={preparing:0,loading:1,building:2,activating:3,ready:4,failed:4}[phase];
  $('travelStage').textContent=tr(travelStageLabels[phase]||phase);
- $('travelRegion').textContent=status.id?tr(status.id):'';
+ $('travelFrom').textContent=travelRegionName(status.from||'');
+ $('travelRegion').textContent=travelRegionName(status.id);
  $('travelProgress').value=Number.isFinite(step)?step:0;
  $('travelDetail').textContent=status.error?String(status.error):phase==='ready'?tr('行旅已接上当前位置'):'';
+ panel.dataset.phase=phase||'idle';panel.dataset.route=status.from&&status.id?`${status.from}>${status.id}`:'';
  window.entryPreludePhase?.(phase,status.error||travelStageLabels[phase]||phase);
  panel.hidden=false;clearTimeout(travelStatusTimer);
  if(phase==='ready'||phase==='failed')travelStatusTimer=setTimeout(()=>{panel.hidden=true;},1300);

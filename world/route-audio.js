@@ -36,7 +36,10 @@ export function createRouteAudio(sound=()=>{}) {
       if(regionId!==nextRegion){regionId=nextRegion;elapsed=0;nearTarget=false;}
       const profile=profileFor(regionId,mode);
       elapsed+=Math.max(0,Number(dt)||0);
-      while(elapsed>=profile.period){elapsed-=profile.period;emit(profile.cue,'ambience');}
+      // A hidden tab or a long frame can advance the clock by many periods.
+      // Keep the world feeling alive without replaying a backlog of identical
+      // cues when the player returns; preserve the remainder for the next beat.
+      if(elapsed>=profile.period){elapsed%=profile.period;emit(profile.cue,'ambience');}
       if(Number.isFinite(distance)&&distance<=8&&!nearTarget){nearTarget=true;emit('greet','target',distance,pan);}
       if(!Number.isFinite(distance)||distance>10)nearTarget=false;
     },
