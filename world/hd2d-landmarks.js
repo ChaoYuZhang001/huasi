@@ -186,13 +186,25 @@ const palette={
 export function createHd2dLandmarks(T,scene,camera,{style=()=> '3d',state=()=> 'menu',region=()=> 'town'}={}){
   const root=new T.Group();root.name='sansi-hd2d-landmarks';root.visible=false;scene.add(root);
   const cache=new Map();
-  const ridgeCache=new Map(),gateCache=new Map(),sharedLantern=lanternTexture(T);
+  const ridgeCache=new Map(),gateCache=new Map(),gateUse=new Map(),sharedLantern=lanternTexture(T);
+  const maxGateTextures=6;let gateClock=0;
+  const trimGateCache=keep=>{
+    while(gateCache.size>maxGateTextures){
+      let victim=null,oldest=Infinity;
+      for(const [label,stamp] of gateUse)if(label!==keep&&stamp<oldest){victim=label;oldest=stamp;}
+      if(!victim)break;
+      const map=gateCache.get(victim);gateCache.delete(victim);gateUse.delete(victim);
+      for(const [id,a] of cache)if(a.gate===map)cache.delete(id);
+      map?.dispose?.();
+    }
+  };
   const assets=id=>{
-    const key=palette[id]?id:'town';if(cache.has(key))return cache.get(key);
-    const p=palette[key]||palette.town;
+    const key=palette[id]?id:'town',p=palette[key]||palette.town,cached=cache.get(key);
+    if(cached){gateUse.set(p.label,++gateClock);return cached;}
     const ridge=ridgeCache.get(p.profile)||ridgeTexture(T,p.profile);ridgeCache.set(p.profile,ridge);
     const gate=gateCache.get(p.label)||gateTexture(T,p.label);gateCache.set(p.label,gate);
-    const a={ridge,gate,lantern:sharedLantern};cache.set(key,a);return a;
+    gateUse.set(p.label,++gateClock);
+    const a={ridge,gate,lantern:sharedLantern};cache.set(key,a);trimGateCache(p.label);return a;
   };
   const initial=assets('town');
   const farRidge=new T.Sprite(new T.SpriteMaterial({map:initial.ridge,transparent:true,opacity:.28,depthWrite:false,depthTest:true,fog:false}));
@@ -222,6 +234,6 @@ export function createHd2dLandmarks(T,scene,camera,{style=()=> '3d',state=()=> '
     const offsets=[-94,0,94];for(let i=0;i<lanterns.length;i++){const sprite=lanterns[i],side=new T.Vector3(-horizontal.z,0,horizontal.x);sprite.position.set(horizontal.x*218+side.x*offsets[i],15,horizontal.z*218+side.z*offsets[i]);sprite.scale.set(34,52,1);sprite.material.color.setHex(colors.lantern);}
   }
   function snapshot(){const p=palette[lastRegion]||palette.town;return {visible:root.visible,style:lastStyle,region:lastRegion,profile:p.profile,label:p.label,count:6};}
-  function dispose(){root.removeFromParent();const maps=new Set();for(const a of cache.values())for(const map of Object.values(a))maps.add(map);for(const map of maps)map.dispose?.();for(const sprite of [farRidge,ridge,gate,...lanterns])sprite.material.dispose();}
+  function dispose(){root.removeFromParent();const maps=new Set([sharedLantern,...ridgeCache.values(),...gateCache.values()]);for(const a of cache.values())for(const map of Object.values(a))maps.add(map);for(const map of maps)map.dispose?.();for(const sprite of [farRidge,ridge,gate,...lanterns])sprite.material.dispose();}
   return{root,update,snapshot,dispose};
 }
