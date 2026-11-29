@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {openRiverCase,riverObjective,riverProgress,riverJournal,riverRouteReview,riverAftercareReview,riverOutcomeSnapshot,riverOutcomeDiff} from '../world/river-case.js';
+import {openRiverCase,riverObjective,riverProgress,riverJournal,riverRouteReview,riverAftercareReview,riverAftercareGoods,riverOutcomeSnapshot,riverOutcomeDiff} from '../world/river-case.js';
 import {openLedger} from '../world/trade.js';
 
 function play(saved={}) {
@@ -158,6 +158,14 @@ test('a completed route exposes one persisted, route-specific aftermath follow-u
     assert.equal(persisted.cash,before+3);
     assert.equal(persisted.game.aftercareLabel(),null);
   }
+});
+
+test('archived route exposes a physical handoff item only after aftercare',()=>{
+  assert.equal(riverAftercareGoods({route:'detour',aftercare:'pending'}),null);
+  assert.deepEqual(riverAftercareGoods({route:'detour',aftercare:'done'}),{
+    title:'北门路牌 · 备用绳',description:'北门旧道的拓记和备用绳放在台边。绕行的茶箱到了岔口，可以照新刻线接着走。'
+  });
+  assert.equal(riverAftercareGoods({route:'negotiated',aftercare:'done'}).title,'空舱牌 · 交接绳');
 });
 
 test('a short purse leaves the ferry choice recoverable and stale payment cannot ship cargo',()=>{
