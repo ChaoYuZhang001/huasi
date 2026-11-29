@@ -29,6 +29,8 @@ import {createAmbientEventClock,AMBIENT_FOCI} from './ambient-events.js';
 import {ambientAftermathSpec} from './ambient-aftermath.js';
 import {createTrafficProximity} from './traffic-proximity.js';
 import {createPlayerProximity} from './player-proximity.js';
+import {createNpcSocialScenes} from './npc-social-scenes.js';
+import {travelVeilFor} from './travel-veil.js';
 
 import {waystopBuilders} from './waystops.js';
 
@@ -108,6 +110,7 @@ export function installWorld(h) {
   });
   const trafficProximity=createTrafficProximity();
   const playerProximity=createPlayerProximity();
+  const npcSocialScenes=createNpcSocialScenes();
   const npcReactions=createNpcReactionStore(journey.npcReactions,state=>{
     journey.npcReactions={...state};
     h.saveJourney(journey);
@@ -150,6 +153,7 @@ export function installWorld(h) {
   const transport=WORLD.transport=createTransport({THREE,P,journey,avatar:h.avatar,message:h.message,controls:h.travelControls,sound:h.sound,boardingBeat:h.boardingBeat,bridgeClosed:riverCase.bridgeClosed,lamp:h.lamp,save,
     reset(){h.stopWalk();h.resetInput();},canStand:(x,y,z)=>h.safePose({p:[x,y,z]}),arrive:()=>WORLD.saveLocation()});
   let regions;
+  const travelVeilLog=[];
   let ambientMarker=null;
   let ambientMarkerKey='';
   let ambientFollowup=null;
@@ -278,13 +282,14 @@ export function installWorld(h) {
     const addNpc=(name,p,yaw,look={},talk)=>{
       const school=look.school??(['wudang','emei','huashan','kunlun','kongtong','ming','beggar'].includes(id)&&!look.visitor?id:undefined);const f=h.figure({...look,school,role:name});nextRoot.add(f.g);h.tag(f,name);
       let prompt=null;
-      const q={f,p:new THREE.Vector3(...p),ci:-1,tx:-1,poi:null,st:'fixed',fixed:true,t:0,dur:1e9,yaw,y0:yaw,ox:0,oz:0,gd:0,greetT:0,gy:0,trafficReaction:null,trafficKey:'',playerReaction:null,playerKey:'',
+      const q={f,p:new THREE.Vector3(...p),ci:-1,tx:-1,poi:null,st:'fixed',fixed:true,t:0,dur:1e9,yaw,y0:yaw,ox:0,oz:0,gd:0,greetT:0,gy:0,trafficReaction:null,trafficKey:'',playerReaction:null,playerKey:'',socialReaction:null,socialKey:'',socialScene:'',
         reactionT:0,reactionWait:0,reactionDelay:0,reactionKey:'',reactionYaw:yaw,crowdReactionKey:'',crowdReactionIndex:look.visitor?crowdOrdinal++:0,
         schedule:createNpcSchedule(id,name,p,journey.npcSchedules?.[id]?.[name]),
         reactEvent(dt){
           const reaction=npcReactions.peek(name);
           const traffic=q.trafficReaction;
           const player=q.playerReaction;
+          const social=q.socialReaction;
           const crowd=!reaction&&!q.schedule&&!q.fixed?crowdReactionFor(ambientEvents.state,q.crowdReactionIndex):null;
           if(traffic&&traffic.key!==q.trafficKey){
             q.trafficKey=traffic.key;q.trafficReaction=null;q.reactionT=1.15;q.reactionDelay=Math.max(0,traffic.delay||0);q.reactionWait=q.reactionDelay;
@@ -292,6 +297,9 @@ export function installWorld(h) {
           }else if(player&&player.key!==q.playerKey){
             q.playerKey=player.key;q.playerReaction=null;q.reactionT=.9;q.reactionDelay=Math.max(0,player.delay||0);q.reactionWait=q.reactionDelay;
             q.reactionYaw=Math.atan2(player.focus[0]-q.p.x,player.focus[2]-q.p.z);
+          }else if(social&&social.key!==q.socialKey){
+            q.socialKey=social.key;q.socialScene=social.scene||'';q.socialReaction=null;q.reactionT=1.25;q.reactionDelay=Math.max(0,social.delay||0);q.reactionWait=q.reactionDelay;
+            q.reactionYaw=Math.atan2(social.focus[0]-q.p.x,social.focus[2]-q.p.z);
           }else if(reaction&&reaction.key!==q.reactionKey){
             q.reactionKey=reaction.key;q.reactionT=2.4;q.reactionDelay=Math.max(0,reaction.delay||0);q.reactionWait=q.reactionDelay;
             q.reactionYaw=Math.atan2(reaction.focus[0]-q.p.x,reaction.focus[2]-q.p.z);
@@ -471,9 +479,15 @@ export function installWorld(h) {
     remember(region,visit){journey.places[region.id]=visit.returnPose;rememberState(region);if(!journey.visited.includes(region.id))journey.visited.push(region.id);},
     rollback(region,arrival){alignBasin(region.id);WORLD.id=region.id;WORLD.active=region;P.pos.fromArray(arrival.p);P.camY=P.pos.y;P.yaw=arrival.yaw;P.pitch=arrival.pitch;h.switchPresence(region.id);},
     canTravel:()=>GS.state==='play'&&P.mode==='walk'&&!h.modal(),
-    beginTravel(){h.stopWalk();h.resetInput();P.mode='travel';P.vel.set(0,0,0);h.fade(1);},
+    // Keep a dim view of the departure scene under the staged travel card.
+    // A full black veil made a streamed region feel like a hard page load;
+    // the small continuity veil lets the player retain place and direction
+    // while the destination builds, then briefly deepens only for the handoff.
+    beginTravel(){h.stopWalk();h.resetInput();P.mode='travel';P.vel.set(0,0,0);h.fade(.16);},
     travelProgress(status){
       const stage={preparing:'准备行旅',loading:'载入地形',building:'构建地标',activating:'同步行旅状态'}[status.phase];
+      const veil=travelVeilFor(status);
+      if(veil!==null){h.fade(veil);travelVeilLog.push({phase:status.phase,cached:!!status.cached,opacity:veil});if(travelVeilLog.length>32)travelVeilLog.shift();}
       if(stage)h.message(status.phase==='preparing'&&status.cached?'已预热 · 快速接入':stage+' · '+status.id);
       h.travelProgressUI?.(status);
       if(status.phase==='failed')h.message('区域载入失败 · 已保留当前位置');
@@ -489,6 +503,7 @@ export function installWorld(h) {
     endTravel(){P.mode='walk';h.fade(0);}
   },{limit:4});
   WORLD.travelStatus=()=>regions.travelStatus;
+  WORLD.travelVeilSnapshot=()=>travelVeilLog.map(entry=>({...entry}));
   WORLD.streamSnapshot=()=>({
     candidate:warming?.id||null,
     state:warming?.result?(warming.pending?.length?'previewing':'ready'):warming?'building':'idle',
@@ -626,7 +641,8 @@ export function installWorld(h) {
   };
 
   WORLD.locate=p=>regions.current.locate?.(p)||regions.current.name;
-  WORLD.tick=dt=>{if(WORLD.id!=='roads'&&transport.mounted)transport.dismount(false);transport.attachGear();regions.current.carriers?.tick(dt);const trafficWaves=trafficProximity.tick({regionId:WORLD.id,traffic:regions.current.carriers?.traffic?.(),npcs,dt});for(const wave of trafficWaves)wave.npc.trafficReaction=wave;const playerWaves=playerProximity.tick({regionId:WORLD.id,player:P.pos,npcs});for(const wave of playerWaves)wave.npc.playerReaction=wave;streamApproach();practice.tick(dt);qin.tick(dt);syncNpcRelationships(journey,save);const r=regions.current;const taskTarget=WORLD.id==='town'&&!riverCase.state.returned?riverStations[riverObjective(riverCase.state)[0]]:null;const target=destination?station(destination):taskTarget;const dx=target?target.x-P.pos.x:0,dz=target?target.z-P.pos.z:0;const bearing=target?Math.atan2(dx,-dz):0;const relative=target?Math.atan2(Math.sin(bearing-P.yaw),Math.cos(bearing-P.yaw)):0;routeAudio.tick({regionId:WORLD.id,mode:transport.travelMode,phase:h.evening()?'evening':'day',distance:target?Math.hypot(dx,dz):Infinity,pan:Math.sin(relative),dt});ambientEvents.tick({regionId:WORLD.id,phase:h.evening()?'evening':'day'});updateAmbientVisual(dt);updateLights(r,dt);if(r.id==='temple')return;
+  WORLD.npcSocial=()=>npcSocialScenes.snapshot();
+  WORLD.tick=dt=>{if(WORLD.id!=='roads'&&transport.mounted)transport.dismount(false);transport.attachGear();regions.current.carriers?.tick(dt);const trafficWaves=trafficProximity.tick({regionId:WORLD.id,traffic:regions.current.carriers?.traffic?.(),npcs,dt});for(const wave of trafficWaves)wave.npc.trafficReaction=wave;const playerWaves=playerProximity.tick({regionId:WORLD.id,player:P.pos,npcs});for(const wave of playerWaves)wave.npc.playerReaction=wave;const socialWaves=npcSocialScenes.tick({regionId:WORLD.id,phase:h.evening()?'evening':'day',npcs,dt});for(const wave of socialWaves)wave.npc.socialReaction=wave;streamApproach();practice.tick(dt);qin.tick(dt);syncNpcRelationships(journey,save);const r=regions.current;const taskTarget=WORLD.id==='town'&&!riverCase.state.returned?riverStations[riverObjective(riverCase.state)[0]]:null;const target=destination?station(destination):taskTarget;const dx=target?target.x-P.pos.x:0,dz=target?target.z-P.pos.z:0;const bearing=target?Math.atan2(dx,-dz):0;const relative=target?Math.atan2(Math.sin(bearing-P.yaw),Math.cos(bearing-P.yaw)):0;routeAudio.tick({regionId:WORLD.id,mode:transport.travelMode,phase:h.evening()?'evening':'day',distance:target?Math.hypot(dx,dz):Infinity,pan:Math.sin(relative),dt});ambientEvents.tick({regionId:WORLD.id,phase:h.evening()?'evening':'day'});updateAmbientVisual(dt);updateLights(r,dt);if(r.id==='temple')return;
     if(r.roomLight){
       let closest=null,minDistance=18*18;
       for(const lamp of r.roomLamps){
