@@ -72,6 +72,7 @@ const {chromium}=require('playwright-core');
     assert.equal(waterReactions['双溪船娘'],.28,JSON.stringify(waterReactions));
     await page.evaluate(()=>__g.WORLD.go('town'));
     await page.waitForFunction(()=>__g.WORLD.id==='town'&&__g.P.mode==='walk',{timeout:120000});
+    await page.waitForFunction(()=>__g.WORLD.active.root.getObjectByName('ambient-aftermath:town-market')?.name==='ambient-aftermath:town-market',{timeout:3000});
     const rebuilt=await page.evaluate(()=>({prop:__g.WORLD.active.root.getObjectByName('ambient-aftermath:town-market')?.name,label:__g.IA.find(a=>a.id==='ambient-followup:town-market')?.label?.()}));
     assert.deepEqual(rebuilt,{prop:'ambient-aftermath:town-market',label:'查看 · 南门搬货绳'},JSON.stringify(rebuilt));
     assert.equal(await page.evaluate(()=>__g.WORLD.go('wudang')),true);
