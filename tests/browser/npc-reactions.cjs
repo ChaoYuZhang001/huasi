@@ -19,6 +19,7 @@ const {visit}=require('./walk.cjs');
   await page.locator('[data-entry=free]:enabled').click({timeout:120000});
   await page.waitForFunction(()=>__g.GS.state==='play');
   await page.waitForFunction(()=>__g.WORLD.id==='town'&&(!__g.WORLD.travelStatus||!__g.WORLD.travelStatus().busy),{timeout:120000});
+  await page.evaluate(()=>{__g.tod.i=1;__g.tod.k=1;__g.WORLD.tick(.016);});
   await page.waitForTimeout(3500);
   const event=await page.evaluate(()=>__g.WORLD.journey.npcReactions);
   assert.equal(event.eventId,'town-market',JSON.stringify(event));
