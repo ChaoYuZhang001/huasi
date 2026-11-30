@@ -2,11 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../three.module.min.js';
 
-import { createSweptRoofGeometry, classifyHallStyle } from '../world/openworld-architecture.js';
+import { createSweptRoofGeometry, classifyHallStyle, isRoofedHall } from '../world/openworld-architecture.js';
 import { resolveLocomotionState, createLocomotionMachine } from '../characters/full-skeleton.js';
 import { applyPropImpulse, stepPropPhysics, evaluateSwimming } from '../world/openworld-physics.js';
 import { checkTrafficYield, createReputationSystem, ROADSIDE_ENCOUNTERS } from '../world/openworld-ai.js';
 import { projectSunToScreen } from '../world/cinematic-pipeline.js';
+import { projectRadarPoint } from '../world/openworld-hud.js';
 
 test('swept Chinese roof geometry lifts corners above mid-eave and classifies sect roof styles', () => {
   const g = createSweptRoofGeometry(THREE, 16, 10, 3.2, 0.85);
@@ -110,4 +111,25 @@ test('sun screen-space projection reports visible alignment when camera faces su
 
   const sunBehind = new THREE.Vector3(0, 0.25, 1).normalize();
   assert.equal(projectSunToScreen(THREE, cam, sunBehind).visible, false);
+});
+
+test('open-air piers, pools and cliff terraces are excluded from roof generation while halls pass', () => {
+  assert.equal(isRoofedHall({ path: '河岸埠头-body/building-河岸埠头/town-campus', x0: 0, x1: 12, y0: -4, y1: -1.5, z0: 0, z1: 8 }), false);
+  assert.equal(isRoofedHall({ path: '静池-body/building-静池/kunlun-campus', x0: 0, x1: 10, y0: 70, y1: 73, z0: 0, z1: 10 }), false);
+  assert.equal(isRoofedHall({ path: '雪崖台-body/building-雪崖台/kunlun-campus', x0: 0, x1: 12, y0: 70, y1: 74, z0: 0, z1: 10 }), false);
+  assert.equal(isRoofedHall({ path: '风口栈道-body/building-风口栈道/kunlun-campus', x0: 0, x1: 12, y0: 70, y1: 74, z0: 0, z1: 6 }), false);
+  assert.equal(isRoofedHall({ path: '大雄宝殿-body/building-大雄宝殿/temple-campus', x0: 0, x1: 18, y0: 20, y1: 28, z0: 0, z1: 14 }), true);
+});
+
+test('circular radar projection maps ahead targets to negative Y and clamps distant targets cleanly', () => {
+  const ahead = projectRadarPoint(0, -100, 0, 0, 0, 340, 120);
+  assert.ok(ahead.y < -20 && Math.abs(ahead.x) < 1e-6);
+  assert.equal(ahead.clamped, false);
+
+  const right = projectRadarPoint(100, 0, 0, 0, 0, 340, 120);
+  assert.ok(right.x > 20 && Math.abs(right.y) < 1e-6);
+
+  const far = projectRadarPoint(0, -900, 0, 0, 0, 340, 120);
+  assert.equal(far.clamped, true);
+  assert.ok(Math.abs(Math.hypot(far.x, far.y) - 120) < 0.01);
 });

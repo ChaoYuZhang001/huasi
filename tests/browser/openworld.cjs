@@ -18,7 +18,7 @@ async function verify() {
     await page.locator('[data-entry="openworld"]').click();
     await page.waitForFunction(() => __g.GS.state === 'play' && __g.WORLD.id === 'openworld', null, { timeout: 120000 });
     await page.waitForFunction(() => !document.body.dataset.cinematic, null, { timeout: 15000 }).catch(() => {});
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(1900);
 
     const startState = await page.evaluate(() => ({
       id: __g.WORLD.id,
@@ -28,6 +28,7 @@ async function verify() {
       hasSweptArch: Boolean(__g.WORLD.active?.root?.getObjectByName('openworld-swept-architecture')),
       hasForest: Boolean(__g.WORLD.active?.root?.getObjectByName('openworld-instanced-forest')),
       hasGrass: Boolean(__g.WORLD.active?.root?.getObjectByName('openworld-grass-carpet')),
+      radarVisible: !document.getElementById('owRadarWrap')?.hidden,
       spawns: Object.keys(__g.WORLD.active?.settlementSpawns || {}).length,
       arch: __g.openWorldArch(),
       life: __g.openWorldLife(),
@@ -41,19 +42,33 @@ async function verify() {
     assert.equal(startState.hasSweptArch, true);
     assert.equal(startState.hasForest, true);
     assert.equal(startState.hasGrass, true);
+    assert.equal(startState.radarVisible, true, 'expected circular GTA-style radar minimap visible');
     assert.equal(startState.spawns, 20);
-    assert.ok(startState.arch && startState.arch.buildingsUpgraded >= 70, `expected >=70 swept roofs, got ${JSON.stringify(startState.arch)}`);
-    assert.ok(startState.arch.trees >= 800, `expected >=800 instanced trees, got ${startState.arch.trees}`);
+    assert.ok(startState.arch && startState.arch.buildingsUpgraded >= 55, `expected >=55 swept halls, got ${JSON.stringify(startState.arch)}`);
+    assert.ok(startState.arch.trees >= 1800, `expected >=1800 dense instanced trees, got ${startState.arch.trees}`);
     assert.ok(startState.props && startState.props.total >= 30, `expected interactive physics props, got ${JSON.stringify(startState.props)}`);
-    assert.ok(startState.life && startState.life.residents >= 15 && startState.life.encounters >= 2);
+    assert.ok(startState.life && startState.life.residents >= 15 && startState.life.crowdStrollers >= 10 && startState.life.encounters >= 2);
     assert.equal(startState.pipeline.active, true);
     assert.ok(startState.pos.every(Number.isFinite));
 
     if (shotDir) {
-      await page.evaluate(() => { __g.P.pitch = -0.09; __g.P.view = 'third'; });
+      await page.evaluate(() => { __g.P.pitch = -0.05; __g.P.view = 'third'; });
       await page.waitForTimeout(450);
       await page.screenshot({ path: path.join(shotDir, '01-ow-valley-lush.png') });
     }
+
+    // 1b. Verify free-roam wuxia sword/qi slash combo (F) & wind-step dash (Q) VFX!
+    const slashOk = await page.evaluate(() => __g.triggerFreeSlash());
+    assert.equal(slashOk, true);
+    const vfxSnap = await page.evaluate(() => __g.openWorldVfx());
+    assert.ok(vfxSnap.activeEffects >= 1 && vfxSnap.sparks >= 8, `expected active slash VFX, got ${JSON.stringify(vfxSnap)}`);
+    if (shotDir) {
+      await page.waitForTimeout(35);
+      await page.screenshot({ path: path.join(shotDir, '07-ow-action-slash.png') });
+    }
+    const dashOk = await page.evaluate(() => __g.triggerWindDash());
+    assert.equal(dashOk, true);
+    await page.waitForTimeout(350);
 
     // 2. Summon personal horse (X) & gallop across the lush valley toward the stone bridge with live water reflections!
     await page.keyboard.press('KeyX');
@@ -113,16 +128,18 @@ async function verify() {
       __g.P.pos.set(40, 82, 130);
       __g.P.camY = 82;
       __g.P.yaw = -0.15;
-      __g.P.pitch = -0.34;
+      __g.P.pitch = -0.32;
     });
-    await page.waitForTimeout(550);
+    await page.keyboard.down('KeyW');
+    await page.waitForTimeout(650);
+    await page.keyboard.up('KeyW');
     if (shotDir) {
       await page.screenshot({ path: path.join(shotDir, '04-ow-soar-continent.png') });
     }
 
     // 5. Land directly at Shaolin mountain temple & verify swept crimson double-eave roofs + colonnades!
     await page.evaluate(() => __g.WORLD.openWorld('temple'));
-    await page.waitForTimeout(650);
+    await page.waitForTimeout(1900);
     const shaolinState = await page.evaluate(() => ({
       pos: __g.P.pos.toArray(),
       glide: __g.P.glide,
@@ -139,9 +156,9 @@ async function verify() {
       await page.screenshot({ path: path.join(shotDir, '05-ow-shaolin-scenic.png') });
     }
 
-    // 6. Jump to Kunlun snow peaks & verify swept roofs + auto-snowfall + SSAO grounding!
+    // 6. Jump to Kunlun snow peaks & verify snow-dusted courtyard + swept roofs + auto-snowfall!
     await page.evaluate(() => __g.WORLD.openWorld('kunlun'));
-    await page.waitForTimeout(1300);
+    await page.waitForTimeout(1900);
     const kunlunState = await page.evaluate(() => ({
       pos: __g.P.pos.toArray(),
       loc: __g.WORLD.locate(__g.P.pos),

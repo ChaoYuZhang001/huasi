@@ -1,20 +1,28 @@
 // Seamless 1:1 playable 3D open main world built directly on the continuous
 // 1758m x 960m full-world GLB (models/terrain/sansi-world-whitebox-current.glb).
-// Provides:
-// - O(1) spatial-grid barycentric triangle heightfield across terrain, pads,
-//   bridges, roads and building foundations
-// - World-space triplanar Chinese architecture, terrain biome, & animated jade water shaders
-//   (100% immune to missing/stretched whitebox UVs, weather-reactive wet/snow surfaces)
-// - Streaming near-player swaying grass/wildflower carpet + handcrafted settlement groves
-// - All 20 scenic, collision-free settlement spawns + carved steles + detail-interior portals
-// - Living open-world ecosystem: patrolling residents, sparring masters, road caravans,
-//   river boats, soaring cranes, and personal summonable steed (H) + wind-glide (G)
+// Features:
+// - O(1) spatial-grid barycentric triangle heightfield across terrain, pads, bridges & roads
+// - Domain-warped world-space PBR terrain shader with procedural bump normals (ZERO cliff banding!)
+// - Imperial Chinese architecture shader with deep Forbidden-City vermilion, snow-dusted Kunlun
+//   flagstones, carved timber friezes, and warm glowing shoji paper windows at dusk & night
+// - Anti-aliased 5-tap HDR planar mirror reflection water with Gerstner sparkle glints
+// - 6,500-instance (~58,500 curved 3D tapered blades!) rolling wind-wave meadow grass ocean
+//   with interactive player & horse hoof trampling
+// - 3,000+ painted alpha-cutout botanical trees, 900 shrubs, 260 craggy boulders, market stalls,
+//   GPU wind-fluttering silk banners, bridge lanterns, interactive rigid-body props & living crowds
 
 import {classifyWorldPart} from './relief-atlas.js';
 import {whiteboxAnchor} from './whitebox-world-manifest.js';
 import {PLACES} from './atlas-data.js';
 import {buildOpenWorldLife} from './openworld-life.js';
-import {buildSweptChineseArchitecture, extractForestAnchors, buildInstancedForestAndRocks} from './openworld-architecture.js';
+import {
+  NON_ROOFED_STRUCT_RE,
+  isRoofedHall,
+  buildSweptChineseArchitecture,
+  extractForestAnchors,
+  buildInstancedForestAndRocks,
+  buildSettlementStreetscape
+} from './openworld-architecture.js';
 import {buildOpenWorldProps} from './openworld-physics.js';
 import {createReputationSystem} from './openworld-ai.js';
 
@@ -22,8 +30,6 @@ const OPENWORLD_GLB = '../models/terrain/sansi-world-whitebox-current.glb';
 const WATER_SURFACE_Y = -3.5;
 const WALKABLE_WATER_FLOOR = -3.28;
 
-// Fast 2D uniform-grid triangle bucket accelerator for exact barycentric height
-// sampling across the entire 1758m x 960m open world (O(1) per query).
 export class SpatialTerrainIndex {
   constructor({ xMin = -960, xMax = 1080, zMin = -580, zMax = 620, cellSize = 16 } = {}) {
     this.xMin = xMin;
@@ -162,8 +168,16 @@ float owHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float owNoise(vec2 p){
   vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
   return mix(mix(owHash(i),owHash(i+vec2(1.,0.)),f.x),mix(owHash(i+vec2(0.,1.)),owHash(i+vec2(1.,1.)),f.x),f.y);
+}
+float owFbm(vec2 p){
+  float v=0.0, a=0.52;
+  mat2 m=mat2(0.8,-0.6,0.6,0.8);
+  for(int i=0;i<3;i++){v+=a*owNoise(p);p=m*p*2.07+vec2(11.3,7.1);a*=0.48;}
+  return v;
 }`;
 
+// Next-gen PBR world-space terrain material with domain-warped granite crags,
+// emerald mossy meadow turf & screen-space derivative micro-normal mapping (ZERO zebra stripes!)
 function makeOpenWorldTerrainMaterial(THREE, weatherUniforms, { isPad = false } = {}) {
   const mat = new THREE.MeshStandardMaterial({
     color: 0xffffff, roughness: 0.90, metalness: 0.02, side: THREE.DoubleSide
@@ -182,88 +196,108 @@ function makeOpenWorldTerrainMaterial(THREE, weatherUniforms, { isPad = false } 
         float h = owPos.y;
         ${isPad ? 'if (h < -2.42) discard;' : ''}
         float up = clamp(abs(owNrm.y), 0.0, 1.0);
-        float slope = 1.0 - smoothstep(0.56, 0.91, up);
+        float slope = 1.0 - smoothstep(0.54, 0.90, up);
 
-        // Multi-scale world noise: valley patchwork, grass clumps, & close-up soil/turf texture
-        float macro = owNoise(owPos.xz * 0.012);
-        float mid   = owNoise(owPos.xz * 0.075 + vec2(3.7, 1.9));
-        float turf  = owNoise(owPos.xz * 0.55 + vec2(11.3, 5.1));
-        float micro = owNoise(owPos.xz * 2.8 + vec2(4.2, 8.7));
-        float blade = owNoise(owPos.xz * 9.5);
-        float detail = macro * 0.34 + mid * 0.28 + turf * 0.20 + micro * 0.12 + blade * 0.06;
+        // Domain-warped organic multi-octave ground noise (ZERO horizontal contour striping!)
+        float macro = owFbm(owPos.xz * 0.011);
+        float mid   = owFbm(owPos.xz * 0.068 + vec2(macro * 2.4, -macro * 1.9));
+        float turf  = owNoise(owPos.xz * 0.62 + vec2(11.3, 5.1));
+        float micro = owNoise(owPos.xz * 3.4 + vec2(4.2, 8.7));
+        float fine  = owNoise(owPos.xz * 12.5);
+        float detail = macro * 0.30 + mid * 0.28 + turf * 0.22 + micro * 0.13 + fine * 0.07;
 
-        // Richer, deeper sunlit Chinese landscape palette with textured organic turf & moss variation
-        vec3 riverBank   = vec3(0.42, 0.38, 0.27);
-        vec3 deepMeadow  = vec3(0.16, 0.33, 0.14);
-        vec3 sunlitGrass = vec3(0.28, 0.44, 0.19);
-        vec3 warmEarth   = vec3(0.36, 0.35, 0.20);
-        vec3 teaTerrace  = vec3(0.22, 0.38, 0.19);
-        vec3 foothill    = vec3(0.15, 0.30, 0.18);
-        vec3 highland    = vec3(0.18, 0.29, 0.25);
-        vec3 silkSand    = vec3(0.55, 0.44, 0.29);
-        vec3 cliffRock   = vec3(0.40, 0.37, 0.31);
-        vec3 snow        = vec3(0.90, 0.94, 0.97);
+        // Lush vibrant Chinese mountain & river valley palette matching grass ocean roots!
+        vec3 riverSand   = vec3(0.36, 0.33, 0.23);
+        vec3 deepMeadow  = vec3(0.09, 0.24, 0.08);
+        vec3 sunlitGrass = vec3(0.22, 0.40, 0.12);
+        vec3 mossClover  = vec3(0.15, 0.33, 0.13);
+        vec3 soilPatch   = vec3(0.24, 0.22, 0.13);
+        vec3 foothill    = vec3(0.10, 0.25, 0.13);
+        vec3 highland    = vec3(0.13, 0.23, 0.19);
+        vec3 silkSand    = vec3(0.52, 0.41, 0.26);
+        vec3 graniteDark = vec3(0.21, 0.21, 0.20);
+        vec3 graniteLite = vec3(0.42, 0.40, 0.36);
+        vec3 rockMoss    = vec3(0.15, 0.27, 0.13);
+        vec3 snow        = vec3(0.92, 0.95, 0.98);
 
-        // Organic dappled meadow + warm earth/clover patches so 1:1 ground feels alive & richly textured
-        float fieldBand = smoothstep(0.32, 0.68, sin(owPos.x * 0.065 + macro * 2.8) * cos(owPos.z * 0.055 - macro * 2.2) * 0.5 + 0.5);
-        float earthPatch = smoothstep(0.62, 0.88, mid * 0.6 + turf * 0.4);
-        vec3 valley = mix(deepMeadow, sunlitGrass, smoothstep(0.20, 0.80, mid * 0.55 + turf * 0.45));
-        valley = mix(valley, teaTerrace, fieldBand * 0.38);
-        valley = mix(valley, warmEarth, earthPatch * 0.36);
-        // Fine blade-scale mottling breaks up flat color right under the character's shoes
-        valley *= 0.78 + 0.38 * (micro * 0.62 + blade * 0.38);
+        float meadowMix = smoothstep(0.22, 0.78, mid * 0.58 + turf * 0.42);
+        vec3 valley = mix(deepMeadow, sunlitGrass, meadowMix);
+        valley = mix(valley, mossClover, smoothstep(0.38, 0.74, macro) * 0.45);
+        valley = mix(valley, soilPatch, smoothstep(0.74, 0.92, mid * 0.55 + micro * 0.45) * 0.38);
+        valley *= 0.80 + 0.38 * (micro * 0.58 + fine * 0.42);
 
-        // Crisp narrow wet riverbank right along water (-3.38..-1.65), then lush green plains!
-        vec3 col = mix(riverBank, valley, smoothstep(-3.38, -1.65, h));
-        col = mix(col, foothill, smoothstep(10.0, 42.0, h));
-        col = mix(col, highland, smoothstep(42.0, 92.0, h));
+        vec3 col = mix(riverSand, valley, smoothstep(-3.36, -1.55, h));
+        col = mix(col, foothill, smoothstep(12.0, 46.0, h));
+        col = mix(col, highland, smoothstep(46.0, 96.0, h));
 
-        // Western Silk Road ochre dry steppes around Persia oasis (far southwest)
-        float westSteppe = smoothstep(-460.0, -760.0, owPos.x) * smoothstep(280.0, 60.0, -owPos.z) * (1.0 - smoothstep(22.0, 46.0, h));
-        col = mix(col, silkSand, westSteppe * 0.55);
+        // Western Silk Road ochre dry steppes around Persia oasis (valid edge0 < edge1 smoothstep!)
+        float westSteppe = (1.0 - smoothstep(-760.0, -460.0, owPos.x)) * (1.0 - smoothstep(60.0, 280.0, -owPos.z)) * (1.0 - smoothstep(22.0, 46.0, h));
+        col = mix(col, silkSand * (0.84 + 0.32 * detail), westSteppe * 0.58);
 
-        // Layered mineral cliff strata on mountain faces
-        float strata = 0.80 + 0.18 * sin(h * 1.45 + macro * 6.0) + (micro - 0.5) * 0.18;
-        col = mix(col, cliffRock * strata, slope * 0.84);
+        // Organic fractured granite cliff rock with moss crevices (NO zebra stripes!)
+        float cragA = owFbm(vec2(owPos.x * 0.055 + owPos.z * 0.045, h * 0.075 + macro * 2.2));
+        float cragB = owNoise(vec2(owPos.x * 0.28 - owPos.z * 0.22, h * 0.32));
+        float crack = smoothstep(0.22, 0.62, abs(cragB - 0.5) * 2.0);
+        vec3 cliffCol = mix(graniteDark, graniteLite, smoothstep(0.25, 0.78, cragA)) * (0.72 + 0.36 * crack);
+        cliffCol = mix(cliffCol, rockMoss, smoothstep(0.55, 0.85, mid) * (1.0 - smoothstep(32.0, 75.0, h)) * 0.42);
+        col = mix(col, cliffCol, slope * 0.90);
 
-        // Western Kunlun permanent snowfield + global weather snowfall dusting
-        float westSnow = smoothstep(-360.0, -640.0, owPos.x) * smoothstep(42.0, 82.0, h + macro * 15.0);
-        float highSnow = smoothstep(102.0, 138.0, h + macro * 12.0);
-        float weatherDust = uWeatherSnow * smoothstep(0.28, 0.72, up) * (0.58 + 0.32 * mid);
-        col = mix(col, snow, clamp(max(max(westSnow, highSnow) * smoothstep(0.44, 0.82, up), weatherDust), 0.0, 0.94));
+        // Western Kunlun permanent alpine snowfield + global weather snow (valid edge0 < edge1!)
+        float westSnow = (1.0 - smoothstep(-580.0, -340.0, owPos.x)) * smoothstep(34.0, 70.0, h + macro * 14.0);
+        float highSnow = smoothstep(96.0, 132.0, h + macro * 12.0);
+        float weatherDust = uWeatherSnow * smoothstep(0.26, 0.72, up) * (0.60 + 0.32 * mid);
+        float snowAmt = clamp(max(max(westSnow, highSnow) * smoothstep(0.35, 0.78, up), weatherDust), 0.0, 0.95);
+        col = mix(col, snow, snowAmt);
 
-        // River shoreline dampness + rain darkening
-        float damp = max(1.0 - smoothstep(-3.35, -1.75, h), uWeatherWet * 0.45);
-        col *= mix(1.0, 0.76, damp);
-        col *= 0.78 + 0.40 * detail;
+        float damp = max(1.0 - smoothstep(-3.35, -1.75, h), uWeatherWet * 0.48);
+        col *= mix(1.0, 0.74, damp);
+        col *= 0.80 + 0.36 * detail;
 
-        // Round offshore island coast cleanly around (960, 480)
         float onIslandPad = step(885.0, owPos.x) * step(385.0, owPos.z);
         if (onIslandPad > 0.5) {
           float idist = length(owPos.xz - vec2(960.0, 480.0)) + (macro - 0.5) * 20.0;
           if (idist > 64.0) discard;
         }
         diffuseColor.rgb = col;`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        {
+          // Pure smooth analytical world-space gradient bump (ZERO 2x2 dFdx/dFdy pixel blocks!)
+          float camDist = length(cameraPosition - owPos);
+          float distFade = 1.0 - smoothstep(18.0, 95.0, camDist);
+          if (distFade > 0.01) {
+            float e = 0.24;
+            float hC = owNoise(owPos.xz * 0.42) * 0.62 + owNoise(owPos.xz * 1.85) * 0.38;
+            float hX = owNoise((owPos.xz + vec2(e, 0.0)) * 0.42) * 0.62 + owNoise((owPos.xz + vec2(e, 0.0)) * 1.85) * 0.38;
+            float hZ = owNoise((owPos.xz + vec2(0.0, e)) * 0.42) * 0.62 + owNoise((owPos.xz + vec2(0.0, e)) * 1.85) * 0.38;
+            float bStr = mix(0.10, 0.34, 1.0 - smoothstep(0.55, 0.90, abs(owNrm.y))) * distFade;
+            vec3 wPerturb = vec3((hC - hX) * bStr / e, 0.0, (hC - hZ) * bStr / e);
+            normal = normalize(normal + (viewMatrix * vec4(wPerturb, 0.0)).xyz);
+          }
+        }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        float wetPuddle = uWeatherWet * smoothstep(0.45, 0.78, owNoise(owPos.xz * 0.18)) * smoothstep(0.82, 0.98, abs(owNrm.y));
-        roughnessFactor = mix(roughnessFactor, 0.16, clamp(wetPuddle + uWeatherWet * 0.35, 0.0, 0.82));`);
+        float wetPuddle = uWeatherWet * smoothstep(0.44, 0.76, owNoise(owPos.xz * 0.18)) * smoothstep(0.82, 0.98, abs(owNrm.y));
+        roughnessFactor = mix(roughnessFactor, 0.14, clamp(wetPuddle + uWeatherWet * 0.38, 0.0, 0.84));`);
   };
-  mat.customProgramCacheKey = () => isPad ? 'sansi-openworld-pad-v2' : 'sansi-openworld-terrain-v2';
+  mat.customProgramCacheKey = () => isPad ? 'sansi-openworld-pad-v4' : 'sansi-openworld-terrain-v4';
   return mat;
 }
 
-// Triplanar world-space architectural shaders — ZERO stretched GLB UVs, ZERO blank white walls!
+// Photoreal triplanar Chinese architectural shader:
+// - Deep Forbidden-City vermilion & aged Suzhou plaster (ZERO pastel pink!)
+// - Warm illuminated amber paper lattice windows glowing automatically at dusk & night!
+// - Weathered irregular stone flagstones with alpine snow-drift accumulation on Kunlun!
+// - Analytical micro-bump normals on masonry, carved wood & barrel roof tiles!
 function makeOpenWorldArchMaterial(THREE, variant, weatherUniforms) {
   const defaults = {
     stone:      { rough: 0.86, metal: 0.03 },
     plaster:    { rough: 0.88, metal: 0.01 },
     temple:     { rough: 0.82, metal: 0.03 },
-    roofSlate:  { rough: 0.62, metal: 0.10 },
-    roofTemple: { rough: 0.56, metal: 0.14 },
-    roofJade:   { rough: 0.52, metal: 0.16 },
-    roofGold:   { rough: 0.34, metal: 0.62 },
+    roofSlate:  { rough: 0.58, metal: 0.12 },
+    roofTemple: { rough: 0.50, metal: 0.18 },
+    roofJade:   { rough: 0.46, metal: 0.20 },
+    roofGold:   { rough: 0.30, metal: 0.68 },
     timber:     { rough: 0.78, metal: 0.04 },
-    road:       { rough: 0.88, metal: 0.02 }
+    road:       { rough: 0.86, metal: 0.02 }
   }[variant] || { rough: 0.85, metal: 0.02 };
 
   const mat = new THREE.MeshStandardMaterial({
@@ -278,134 +312,166 @@ function makeOpenWorldArchMaterial(THREE, variant, weatherUniforms) {
   mat.onBeforeCompile = shader => {
     shader.uniforms.uWeatherWet = weatherUniforms.uWeatherWet;
     shader.uniforms.uWeatherSnow = weatherUniforms.uWeatherSnow;
+    shader.uniforms.uLamp = weatherUniforms.uLamp || { value: 0.6 };
     shader.vertexShader = `varying vec3 oaPos; varying vec3 oaNrm;\n` + shader.vertexShader
       .replace('#include <project_vertex>', `#include <project_vertex>
         oaPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
         oaNrm = normalize(mat3(modelMatrix) * objectNormal);`);
 
     let body = '';
+    let emissiveHook = '';
     if (variant === 'stone') {
       body = `
-        // World-space ashlar granite masonry courses (immune to stretched whitebox UVs)
         float horiz = abs(oaNrm.x) > abs(oaNrm.z) ? oaPos.z : oaPos.x;
         float row = floor(oaPos.y * 2.1);
         float uBrick = horiz * 0.92 + mod(row, 2.0) * 0.5;
         float vBrick = oaPos.y * 2.1;
         float fx = fract(uBrick), fy = fract(vBrick);
         float mortar = step(0.055, fx) * step(0.08, fy);
-        float blockTint = 0.84 + 0.24 * owHash(vec2(floor(uBrick), row));
+        float blockTint = 0.80 + 0.28 * owHash(vec2(floor(uBrick), row));
         float topSlab = smoothstep(0.65, 0.92, abs(oaNrm.y));
-        // Top paving flagstones
-        vec2 puv = oaPos.xz * 0.78;
-        float pMortar = step(0.05, fract(puv.x)) * step(0.05, fract(puv.y));
-        float pTint = 0.88 + 0.20 * owHash(floor(puv));
-        vec3 wallStone = mix(vec3(0.32, 0.30, 0.27), vec3(0.62, 0.59, 0.53) * blockTint, mortar);
-        vec3 topStone  = mix(vec3(0.36, 0.34, 0.30), vec3(0.67, 0.64, 0.58) * pTint, pMortar);
+        // Irregular weathered granite flagstone paving
+        vec2 puv = oaPos.xz * 0.56;
+        float pRow = floor(puv.y);
+        float px = puv.x + mod(pRow, 2.0) * 0.45 + (owHash(vec2(pRow, 3.1)) - 0.5) * 0.25;
+        float pMortar = step(0.045, fract(px)) * step(0.045, fract(puv.y));
+        float pTint = 0.82 + 0.28 * owHash(vec2(floor(px), pRow));
+        vec3 wallStone = mix(vec3(0.24, 0.23, 0.21), vec3(0.54, 0.52, 0.47) * blockTint, mortar);
+        vec3 topStone  = mix(vec3(0.28, 0.27, 0.25), vec3(0.58, 0.56, 0.51) * pTint, pMortar);
         vec3 col = mix(wallStone, topStone, topSlab);
-        // Subtle moss on weathered tops & dampness along seams
-        float moss = topSlab * smoothstep(0.54, 0.82, owNoise(oaPos.xz * 0.38));
-        col = mix(col, vec3(0.30, 0.41, 0.24), moss * 0.38);
-        col *= 0.88 + 0.22 * owNoise(oaPos.xz * 1.9 + oaPos.y);
+        float moss = topSlab * smoothstep(0.50, 0.80, owFbm(oaPos.xz * 0.24));
+        col = mix(col, vec3(0.22, 0.34, 0.18), moss * 0.42);
+        // Sparkling alpine snow drifts across Kunlun stone terraces & seams (valid edge0 < edge1!)
+        float alpineSnow = (1.0 - smoothstep(-560.0, -340.0, oaPos.x)) * smoothstep(38.0, 70.0, oaPos.y);
+        float snowDrift = max(uWeatherSnow * 0.82, alpineSnow * 0.94) * topSlab;
+        float seamSnow = clamp(snowDrift * (1.28 - pMortar * 0.42) * (0.58 + 0.62 * owFbm(oaPos.xz * 0.14)), 0.0, 0.92);
+        col = mix(col, vec3(0.91, 0.95, 0.99), seamSnow);
+        col *= 0.86 + 0.24 * owNoise(oaPos.xz * 2.1 + oaPos.y);
       `;
     } else if (variant === 'plaster' || variant === 'temple') {
       const isTemple = variant === 'temple';
       body = `
         float horiz = abs(oaNrm.x) > abs(oaNrm.z) ? oaPos.z : oaPos.x;
         float up = clamp(abs(oaNrm.y), 0.0, 1.0);
-        float grain = owNoise(vec2(horiz, oaPos.y) * 1.8) * 0.65 + owNoise(vec2(horiz, oaPos.y) * 7.5) * 0.35;
-        // Local repeating architectural elevation rhythm (base plinth -> bay -> lattice window -> eave frieze)
+        float grain = owNoise(vec2(horiz, oaPos.y) * 1.9) * 0.62 + owNoise(vec2(horiz, oaPos.y) * 8.2) * 0.38;
         float storey = mod(oaPos.y, 4.4);
-        float isPlinth = 1.0 - smoothstep(0.65, 0.95, storey);
-        float isFrieze = smoothstep(3.65, 4.05, storey);
-        // Timber bay pilasters every 3.2 metres
+        float isPlinth = 1.0 - smoothstep(0.62, 0.92, storey);
+        float isFrieze = smoothstep(3.55, 3.98, storey);
+        float bayIdx = floor(horiz / 3.2);
         float bayPhase = fract(horiz / 3.2);
-        float isPillar = (1.0 - smoothstep(0.04, 0.085, bayPhase)) + smoothstep(0.915, 0.96, bayPhase);
+        float isPillar = (1.0 - smoothstep(0.04, 0.09, bayPhase)) + smoothstep(0.91, 0.96, bayPhase);
         isPillar = clamp(isPillar, 0.0, 1.0) * (1.0 - up);
-        // Carved wooden lattice window bay in middle of each bay
         float inWinX = smoothstep(0.24, 0.27, bayPhase) * (1.0 - smoothstep(0.73, 0.76, bayPhase));
-        float inWinY = smoothstep(1.35, 1.48, storey) * (1.0 - smoothstep(2.95, 3.08, storey));
+        float inWinY = smoothstep(1.38, 1.50, storey) * (1.0 - smoothstep(2.92, 3.04, storey));
         float isWin = inWinX * inWinY * (1.0 - up);
-        float gridX = smoothstep(0.16, 0.24, abs(fract(bayPhase * 10.0) - 0.5));
-        float gridY = smoothstep(0.16, 0.24, abs(fract(storey * 3.8) - 0.5));
+        float gridX = smoothstep(0.14, 0.23, abs(fract(bayPhase * 10.0) - 0.5));
+        float gridY = smoothstep(0.14, 0.23, abs(fract(storey * 3.8) - 0.5));
         float lattice = gridX * gridY;
 
-        vec3 baseWall = ${isTemple ? 'vec3(0.56, 0.20, 0.15)' : 'vec3(0.84, 0.80, 0.72)'} * (0.86 + 0.24 * grain);
-        vec3 plinthCol = ${isTemple ? 'vec3(0.54, 0.51, 0.45)' : 'vec3(0.46, 0.47, 0.45)'} * (0.88 + 0.20 * grain);
-        vec3 pillarCol = ${isTemple ? 'vec3(0.44, 0.13, 0.10)' : 'vec3(0.30, 0.21, 0.14)'};
-        vec3 friezeCol = ${isTemple ? 'vec3(0.16, 0.34, 0.36)' : 'vec3(0.34, 0.25, 0.18)'};
-        vec3 winInner  = vec3(0.14, 0.11, 0.09);
-        vec3 winFrame  = ${isTemple ? 'vec3(0.56, 0.32, 0.16)' : 'vec3(0.36, 0.25, 0.15)'};
+        // Deep rich Forbidden-City vermilion & warm aged Suzhou plaster with ground damp weathering
+        vec3 baseWall = ${isTemple ? 'vec3(0.36, 0.072, 0.056)' : 'vec3(0.76, 0.72, 0.63)'} * (0.82 + 0.28 * grain);
+        float dampBase = 1.0 - smoothstep(0.85, 2.2, storey);
+        baseWall *= mix(1.0, 0.84, dampBase * (1.0 - up));
+        vec3 plinthCol = ${isTemple ? 'vec3(0.45, 0.43, 0.39)' : 'vec3(0.38, 0.39, 0.38)'} * (0.86 + 0.22 * grain);
+        vec3 pillarCol = ${isTemple ? 'vec3(0.28, 0.058, 0.045)' : 'vec3(0.24, 0.16, 0.10)'};
+        // Polychrome Suzhou/Imperial painted wood frieze (彩画)
+        float friezePat = 0.78 + 0.22 * sin(horiz * 7.5);
+        vec3 friezeCol = ${isTemple ? 'vec3(0.08, 0.26, 0.30)' : 'vec3(0.26, 0.19, 0.13)'} * friezePat;
+        vec3 winPaper  = mix(vec3(0.16, 0.13, 0.10), vec3(0.78, 0.58, 0.32), clamp(uLamp * 0.65, 0.0, 1.0));
+        vec3 winFrame  = ${isTemple ? 'vec3(0.40, 0.18, 0.10)' : 'vec3(0.28, 0.19, 0.11)'};
 
         vec3 col = mix(baseWall, plinthCol, isPlinth * (1.0 - up));
-        col = mix(col, friezeCol, isFrieze * (1.0 - up) * 0.72);
-        col = mix(col, mix(winFrame, winInner, lattice), isWin * 0.92);
-        col = mix(col, pillarCol, isPillar * 0.95);
-        // Darken undersides & soften top cap
-        col *= mix(1.0, 0.68, clamp(-oaNrm.y, 0.0, 1.0));
+        col = mix(col, friezeCol, isFrieze * (1.0 - up) * 0.82);
+        col = mix(col, mix(winFrame, winPaper, lattice), isWin * 0.94);
+        col = mix(col, pillarCol, isPillar * 0.96);
+        col *= mix(1.0, 0.62, clamp(-oaNrm.y, 0.0, 1.0));
       `;
+      // Warm amber interior lantern glow shining through paper lattice windows at dusk & night!
+      emissiveHook = `
+        {
+          float horizE = abs(oaNrm.x) > abs(oaNrm.z) ? oaPos.z : oaPos.x;
+          float upE = clamp(abs(oaNrm.y), 0.0, 1.0);
+          float stE = mod(oaPos.y, 4.4);
+          float bayId = floor(horizE / 3.2) + floor(oaPos.y / 4.4) * 13.0;
+          float bayPh = fract(horizE / 3.2);
+          float wX = smoothstep(0.25, 0.28, bayPh) * (1.0 - smoothstep(0.72, 0.75, bayPh));
+          float wY = smoothstep(1.40, 1.52, stE) * (1.0 - smoothstep(2.90, 3.02, stE));
+          float gX = smoothstep(0.16, 0.25, abs(fract(bayPh * 10.0) - 0.5));
+          float gY = smoothstep(0.16, 0.25, abs(fract(stE * 3.8) - 0.5));
+          float litChance = step(0.28, owHash(vec2(bayId, floor(oaPos.x * 0.1 + oaPos.z * 0.1))));
+          float glowAmt = wX * wY * gX * gY * (1.0 - upE) * litChance * clamp(uLamp, 0.0, 2.2);
+          totalEmissiveRadiance += vec3(1.18, 0.62, 0.18) * glowAmt * 0.85;
+        }`;
     } else if (variant.startsWith('roof')) {
       const palette = variant === 'roofTemple'
-        ? 'vec3(0.46, 0.17, 0.12)'
+        ? 'vec3(0.42, 0.13, 0.09)'
         : variant === 'roofJade'
-          ? 'vec3(0.14, 0.31, 0.33)'
+          ? 'vec3(0.10, 0.28, 0.30)'
           : variant === 'roofGold'
-            ? 'vec3(0.78, 0.60, 0.24)'
-            : 'vec3(0.19, 0.24, 0.27)';
+            ? 'vec3(0.82, 0.62, 0.22)'
+            : 'vec3(0.14, 0.19, 0.23)';
       body = `
-        // Fluted Chinese barrel-tile ribs & overlapping tile courses in world space
         float ribCoord = abs(oaNrm.x) > abs(oaNrm.z) ? oaPos.z : oaPos.x;
         float slopeCoord = abs(oaNrm.x) > abs(oaNrm.z) ? oaPos.x : oaPos.z;
-        float flute = 0.78 + 0.22 * sin(ribCoord * 13.5);
-        float course = 0.86 + 0.14 * smoothstep(0.0, 0.22, fract(slopeCoord * 2.4 + oaPos.y * 2.2));
-        float weather = 0.88 + 0.22 * owNoise(oaPos.xz * 0.45);
+        float flute = 0.72 + 0.28 * sin(ribCoord * 14.5);
+        float course = 0.82 + 0.18 * smoothstep(0.0, 0.24, fract(slopeCoord * 2.5 + oaPos.y * 2.3));
+        float weather = 0.86 + 0.24 * owNoise(oaPos.xz * 0.45);
         vec3 col = ${palette} * flute * course * weather;
-        // Subtle moss / dust along roof valleys + snowfall accumulation on roof slopes
         float up = clamp(oaNrm.y, 0.0, 1.0);
-        col = mix(col, vec3(0.90, 0.94, 0.97), uWeatherSnow * smoothstep(0.25, 0.75, up) * 0.82);
+        float alpineSnow = (1.0 - smoothstep(-560.0, -340.0, oaPos.x)) * smoothstep(38.0, 70.0, oaPos.y);
+        float snowCap = clamp(max(uWeatherSnow * 0.84, alpineSnow * 0.92) * smoothstep(0.22, 0.72, up), 0.0, 0.92);
+        col = mix(col, vec3(0.92, 0.95, 0.98), snowCap);
       `;
     } else if (variant === 'road') {
       body = `
-        // Flagstone & packed-earth ancient imperial post road
-        vec2 ruv = oaPos.xz * 0.62;
-        float noise = owNoise(oaPos.xz * 0.28) * 0.55 + owNoise(oaPos.xz * 2.4) * 0.45;
-        float slabX = step(0.06, fract(ruv.x + floor(ruv.y) * 0.45));
-        float slabY = step(0.07, fract(ruv.y));
+        // Weathered ancient stone flagstone imperial road with mossy crevices & alpine snow!
+        vec2 ruv = oaPos.xz * 0.55;
+        float rRow = floor(ruv.y);
+        float rx = ruv.x + mod(rRow, 2.0) * 0.45;
+        float noise = owFbm(oaPos.xz * 0.24) * 0.55 + owNoise(oaPos.xz * 2.8) * 0.45;
+        float slabX = step(0.055, fract(rx));
+        float slabY = step(0.065, fract(ruv.y));
         float seam = slabX * slabY;
-        vec3 earth = vec3(0.56, 0.49, 0.38);
-        vec3 stone = vec3(0.68, 0.63, 0.53) * (0.86 + 0.22 * owHash(floor(ruv)));
-        vec3 col = mix(earth * 0.74, mix(earth, stone, 0.58), seam) * (0.86 + 0.24 * noise);
+        vec3 earth = vec3(0.36, 0.33, 0.27);
+        vec3 stone = vec3(0.56, 0.53, 0.47) * (0.82 + 0.28 * owHash(vec2(floor(rx), rRow)));
+        vec3 col = mix(earth * 0.72, mix(earth, stone, 0.68), seam) * (0.84 + 0.28 * noise);
+        float alpineSnow = (1.0 - smoothstep(-560.0, -340.0, oaPos.x)) * smoothstep(38.0, 70.0, oaPos.y);
+        float snowAmt = clamp(max(uWeatherSnow * 0.78, alpineSnow * 0.92) * (1.22 - seam * 0.38) * (0.55 + 0.62 * owFbm(oaPos.xz * 0.16)), 0.0, 0.92);
+        col = mix(col, vec3(0.91, 0.95, 0.98), snowAmt);
       `;
     } else {
       body = `
-        float grain = 0.86 + 0.22 * owNoise(vec2(oaPos.x + oaPos.z, oaPos.y * 3.5) * 2.2);
-        vec3 col = vec3(0.36, 0.23, 0.14) * grain;
+        float grain = 0.82 + 0.26 * owNoise(vec2(oaPos.x + oaPos.z, oaPos.y * 3.8) * 2.4);
+        vec3 col = vec3(0.30, 0.18, 0.11) * grain;
       `;
     }
 
-    shader.fragmentShader = `uniform float uWeatherWet; uniform float uWeatherSnow;
+    shader.fragmentShader = `uniform float uWeatherWet; uniform float uWeatherSnow; uniform float uLamp;
       varying vec3 oaPos; varying vec3 oaNrm;
       ${GLSL_NOISE_HELPERS}\n` + shader.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
         {
           ${body}
-          col *= mix(1.0, 0.80, uWeatherWet * 0.52);
+          col *= mix(1.0, 0.78, uWeatherWet * 0.52);
           diffuseColor.rgb = col;
         }`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        ${emissiveHook}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        roughnessFactor = mix(roughnessFactor, 0.18, uWeatherWet * 0.62 * smoothstep(0.1, 0.9, abs(oaNrm.y) + 0.3));`);
+        roughnessFactor = mix(roughnessFactor, 0.16, uWeatherWet * 0.64 * smoothstep(0.1, 0.9, abs(oaNrm.y) + 0.3));`);
   };
-  mat.customProgramCacheKey = () => `sansi-openworld-arch-${variant}-v2`;
+  mat.customProgramCacheKey = () => `sansi-openworld-arch-${variant}-v4`;
   return mat;
 }
 
-// Seamless world-space animated jade-turquoise river & sea shader with REAL planar mirror reflections!
+// AAA world-space animated jade-turquoise river & sea shader with 5-tap softened HDR planar reflections!
 function makeOpenWorldWaterMaterial(THREE, waterUniforms, reflectUniforms = null) {
   const mat = new THREE.MeshStandardMaterial({
-    color: 0x1e5556,
-    roughness: 0.14,
-    metalness: 0.24,
+    color: 0x134448,
+    roughness: 0.10,
+    metalness: 0.28,
     transparent: true,
-    opacity: 0.91
+    opacity: 0.93
   });
   mat.onBeforeCompile = shader => {
     shader.uniforms.uWaterTime = waterUniforms.uWaterTime;
@@ -428,49 +494,57 @@ function makeOpenWorldWaterMaterial(THREE, waterUniforms, reflectUniforms = null
       .replace('#include <color_fragment>', `#include <color_fragment>
         float t = uWaterTime;
         float flowA = owNoise(owWatPos.xz * 0.055 + vec2(t * 0.24, t * 0.08));
-        float flowB = owNoise(owWatPos.xz * 0.19 - vec2(t * 0.36, -t * 0.19));
-        float fineR = owNoise(owWatPos.xz * 0.85 + vec2(t * 0.72, t * 0.41));
-        float wave = flowA * 0.48 + flowB * 0.34 + fineR * 0.18;
+        float flowB = owNoise(owWatPos.xz * 0.20 - vec2(t * 0.36, -t * 0.19));
+        float fineR = owNoise(owWatPos.xz * 0.92 + vec2(t * 0.74, t * 0.42));
+        float wave = flowA * 0.46 + flowB * 0.34 + fineR * 0.20;
 
-        float openSea = smoothstep(740.0, 960.0, owWatPos.x);
-        vec3 riverDeep = vec3(0.07, 0.24, 0.26);
-        vec3 riverJade = vec3(0.14, 0.39, 0.38);
-        vec3 seaDeep   = vec3(0.06, 0.20, 0.31);
-        vec3 seaMid    = vec3(0.12, 0.33, 0.43);
+        float openSea = smoothstep(720.0, 960.0, owWatPos.x);
+        vec3 riverDeep = vec3(0.04, 0.18, 0.22);
+        vec3 riverJade = vec3(0.10, 0.34, 0.34);
+        vec3 seaDeep   = vec3(0.03, 0.14, 0.26);
+        vec3 seaMid    = vec3(0.08, 0.28, 0.40);
         vec3 baseDeep = mix(riverDeep, seaDeep, openSea);
         vec3 baseMid  = mix(riverJade, seaMid, openSea);
-        vec3 col = mix(baseDeep, baseMid, smoothstep(0.25, 0.78, wave));
+        vec3 col = mix(baseDeep, baseMid, smoothstep(0.24, 0.78, wave));
 
-        float crest = smoothstep(0.68, 0.90, wave);
-        col = mix(col, vec3(0.68, 0.84, 0.83), crest * 0.22);
+        float crest = smoothstep(0.70, 0.92, wave);
+        col = mix(col, vec3(0.72, 0.88, 0.90), crest * 0.26);
         diffuseColor.rgb = col;`)
       .replace('#include <tonemapping_fragment>', `{
         vec3 wV = normalize(cameraPosition - owWatPos);
         float t = uWaterTime;
-        float nx = (owNoise(owWatPos.xz * 0.28 + vec2(t * 0.45, 0.0)) - 0.5) * 0.20
-                 + (owNoise(owWatPos.xz * 1.15 - vec2(0.0, t * 0.8)) - 0.5) * 0.09;
-        float nz = (owNoise(owWatPos.xz * 0.28 + vec2(3.7, t * 0.38)) - 0.5) * 0.20
-                 + (owNoise(owWatPos.xz * 1.15 + vec2(t * 0.65, 5.1)) - 0.5) * 0.09;
+        float nx = (owNoise(owWatPos.xz * 0.26 + vec2(t * 0.42, 0.0)) - 0.5) * 0.18
+                 + (owNoise(owWatPos.xz * 1.18 - vec2(0.0, t * 0.78)) - 0.5) * 0.085
+                 + (owNoise(owWatPos.xz * 3.1 + vec2(t * 1.1, -t * 0.7)) - 0.5) * 0.04;
+        float nz = (owNoise(owWatPos.xz * 0.26 + vec2(3.7, t * 0.35)) - 0.5) * 0.18
+                 + (owNoise(owWatPos.xz * 1.18 + vec2(t * 0.62, 5.1)) - 0.5) * 0.085
+                 + (owNoise(owWatPos.xz * 3.1 + vec2(-t * 0.85, t * 1.05)) - 0.5) * 0.04;
         vec3 wN = normalize(vec3(nx, 1.0, nz));
-        float fres = pow(1.0 - clamp(dot(wN, wV), 0.0, 1.0), 2.8);
-        vec3 skyRefl = mix(uWaterSky * 0.38, uWaterSky * 0.86, fres);
+        float fres = pow(1.0 - clamp(dot(wN, wV), 0.0, 1.0), 3.0);
+        vec3 skyRefl = mix(uWaterSky * 0.32, uWaterSky * 0.92, fres);
 
-        // Live Planar Mirror Reflection of mountains, bridges & swept-eave temples distorted by ripples!
+        // 5-tap softened HDR planar mirror reflection (smooth, anti-aliased ripples!)
         if (uReflectStrength > 0.01 && owRefUv.w > 0.01) {
-          vec2 rUv = owRefUv.xy / owRefUv.w + vec2(nx, nz) * 0.14;
-          vec3 planarCol = texture2D(uReflectTex, clamp(rUv, vec2(0.01), vec2(0.99))).rgb;
-          skyRefl = mix(skyRefl, planarCol, clamp(uReflectStrength, 0.0, 0.85));
+          vec2 baseUv = owRefUv.xy / owRefUv.w + vec2(nx, nz) * 0.11;
+          vec2 eps = vec2(0.0022, 0.0042);
+          vec3 p0 = texture2D(uReflectTex, clamp(baseUv, vec2(0.01), vec2(0.99))).rgb;
+          vec3 p1 = texture2D(uReflectTex, clamp(baseUv + vec2(eps.x, 0.0), vec2(0.01), vec2(0.99))).rgb;
+          vec3 p2 = texture2D(uReflectTex, clamp(baseUv - vec2(eps.x, 0.0), vec2(0.01), vec2(0.99))).rgb;
+          vec3 p3 = texture2D(uReflectTex, clamp(baseUv + vec2(0.0, eps.y), vec2(0.01), vec2(0.99))).rgb;
+          vec3 p4 = texture2D(uReflectTex, clamp(baseUv - vec2(0.0, eps.y), vec2(0.01), vec2(0.99))).rgb;
+          vec3 planarCol = p0 * 0.36 + (p1 + p2 + p3 + p4) * 0.16;
+          skyRefl = mix(skyRefl, planarCol, clamp(uReflectStrength, 0.0, 0.88));
         }
 
         vec3 wH = normalize(normalize(uWaterSun) + wV);
-        float spec = pow(max(dot(wN, wH), 0.0), 86.0) * max(uWaterSun.y, 0.06);
-        float sheen = pow(max(dot(wN, wH), 0.0), 14.0) * 0.16 * max(uWaterSun.y, 0.06);
-        gl_FragColor.rgb = mix(gl_FragColor.rgb, skyRefl, clamp(fres * 0.58 + 0.16, 0.0, 0.72));
-        gl_FragColor.rgb += uWaterGlow * (spec * 1.55 + sheen);
+        float spec = pow(max(dot(wN, wH), 0.0), 110.0) * max(uWaterSun.y, 0.08);
+        float sheen = pow(max(dot(wN, wH), 0.0), 16.0) * 0.22 * max(uWaterSun.y, 0.08);
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, skyRefl, clamp(fres * 0.64 + 0.18, 0.0, 0.78));
+        gl_FragColor.rgb += uWaterGlow * (spec * 2.2 + sheen);
       }
       #include <tonemapping_fragment>`);
   };
-  mat.customProgramCacheKey = () => 'sansi-openworld-water-reflect-v3';
+  mat.customProgramCacheKey = () => 'sansi-openworld-water-reflect-v5';
   return mat;
 }
 
@@ -489,87 +563,70 @@ function makeOpenWorldFerryMaterial(THREE, weatherUniforms) {
       .replace('#include <color_fragment>', `#include <color_fragment>
         float h = ofPos.y;
         float up = clamp(abs(ofNrm.y), 0.0, 1.0);
-        float grain = 0.88 + 0.22 * owNoise(ofPos.xz * 1.4 + h);
-        vec3 stone = vec3(0.56, 0.53, 0.47);
-        vec3 plaster = vec3(0.84, 0.80, 0.72);
-        vec3 timber = vec3(0.34, 0.23, 0.15);
-        vec3 slateRoof = vec3(0.19, 0.26, 0.29);
+        float grain = 0.86 + 0.24 * owNoise(ofPos.xz * 1.5 + h);
+        vec3 stone = vec3(0.48, 0.46, 0.41);
+        vec3 plaster = vec3(0.76, 0.72, 0.64);
+        vec3 timber = vec3(0.28, 0.18, 0.11);
+        vec3 slateRoof = vec3(0.14, 0.20, 0.24);
         vec3 col = mix(stone, plaster, smoothstep(0.4, 1.5, h));
         float bay = fract((ofPos.x + ofPos.z) / 3.0);
         float timberTrim = (1.0 - smoothstep(0.05, 0.10, bay)) * (1.0 - up);
         col = mix(col, timber, clamp(smoothstep(2.2, 3.1, h) * (1.0 - up) * 0.45 + timberTrim * 0.65, 0.0, 0.85));
         float isRoof = smoothstep(3.2, 4.6, h) * smoothstep(0.30, 0.75, up);
-        float flute = 0.82 + 0.18 * sin((ofPos.x + ofPos.z) * 11.0);
+        float flute = 0.78 + 0.22 * sin((ofPos.x + ofPos.z) * 12.0);
         col = mix(col, slateRoof * flute, isRoof);
         col = mix(col, vec3(0.90, 0.94, 0.97), uWeatherSnow * isRoof * 0.78);
-        diffuseColor.rgb = col * grain * mix(1.0, 0.82, uWeatherWet * 0.45);`);
+        diffuseColor.rgb = col * grain * mix(1.0, 0.80, uWeatherWet * 0.45);`);
   };
-  mat.customProgramCacheKey = () => 'sansi-openworld-ferry-v2';
+  mat.customProgramCacheKey = () => 'sansi-openworld-ferry-v3';
   return mat;
 }
 
-function makeOpenWorldForestMaterial(THREE, hex, weatherUniforms) {
-  const mat = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.88, metalness: 0.0 });
-  mat.onBeforeCompile = shader => {
-    shader.uniforms.uWeatherSnow = weatherUniforms.uWeatherSnow;
-    shader.vertexShader = `varying vec3 ofWPos; varying vec3 ofWNrm;\n` + shader.vertexShader
-      .replace('#include <project_vertex>', `#include <project_vertex>
-        ofWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
-        ofWNrm = normalize(mat3(modelMatrix) * objectNormal);`);
-    shader.fragmentShader = `uniform float uWeatherSnow; varying vec3 ofWPos; varying vec3 ofWNrm;
-      ${GLSL_NOISE_HELPERS}\n` + shader.fragmentShader
-      .replace('#include <color_fragment>', `#include <color_fragment>
-        float leaf = 0.76 + 0.42 * owNoise(ofWPos.xz * 0.55 + ofWPos.y * 0.35);
-        float crown = smoothstep(-0.2, 0.85, ofWNrm.y);
-        vec3 col = diffuseColor.rgb * leaf * (0.72 + 0.42 * crown);
-        float snowCap = max(uWeatherSnow * 0.75, smoothstep(-380.0, -640.0, ofWPos.x) * smoothstep(42.0, 82.0, ofWPos.y));
-        col = mix(col, vec3(0.90, 0.94, 0.97), clamp(snowCap * smoothstep(0.35, 0.82, ofWNrm.y), 0.0, 0.86));
-        diffuseColor.rgb = col;`);
-  };
-  mat.customProgramCacheKey = () => 'sansi-openworld-forest-v2';
-  return mat;
-}
+// TRUE OCEAN OF 6,500 GPU-INSTANCED CURVED 3D TAPERED GRASS BLADE CLUSTERS (~58,500 BLADES in 1 draw call!)
+// Features rolling Ghost-of-Tsushima wind waves, sunlit golden tips, scattered wildflowers,
+// seamless outer radial taper, AND interactive player & horse hoof trampling!
+function createStreamingGrassCarpet(THREE, root, heightfield, weatherUniforms, { count = 6500, radius = 46 } = {}) {
+  // Build a genuine 3D curved multi-blade tuft geometry (9 arched tapered blades per instance!)
+  const positions = [];
+  const normals = [];
+  const uvs = [];
+  const indices = [];
+  const bladesPerTuft = 9;
+  let vBase = 0;
 
-// Dynamic near-player swaying meadow grass & wildflower carpet (strictly on natural meadow terrain ONLY — never on stone bridges/plazas!)
-function createStreamingGrassCarpet(THREE, root, heightfield, weatherUniforms, { count = 560, radius = 38 } = {}) {
-  let tex = null;
-  if (typeof document !== 'undefined') {
-    const c = document.createElement('canvas');
-    c.width = c.height = 128;
-    const g = c.getContext('2d');
-    g.clearRect(0, 0, 128, 128);
-    for (let i = 0; i < 16; i++) {
-      const bx = 12 + ((i + 0.5) / 16) * 104;
-      const h = 54 + (i % 4) * 17;
-      const lean = (i % 2 ? 1 : -1) * (10 + (i % 3) * 7);
-      const grad = g.createLinearGradient(bx, 128, bx + lean, 128 - h);
-      grad.addColorStop(0, '#2a4421');
-      grad.addColorStop(0.55, '#4c7036');
-      grad.addColorStop(1, '#8aa555');
-      g.strokeStyle = grad;
-      g.lineWidth = 3.6;
-      g.lineCap = 'round';
-      g.beginPath();
-      g.moveTo(bx, 128);
-      g.quadraticCurveTo(bx + lean * 0.45, 128 - h * 0.55, bx + lean, 128 - h);
-      g.stroke();
-    }
-    tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
+  for (let b = 0; b < bladesPerTuft; b++) {
+    const ang = (b / bladesPerTuft) * Math.PI * 2 + (b % 3) * 0.31;
+    const radial = 0.08 + (b % 3) * 0.16;
+    const ox = Math.cos(ang) * radial;
+    const oz = Math.sin(ang) * radial;
+    const bh = 0.36 + ((b * 37) % 10) * 0.038;
+    const bw = 0.048 + (b % 2) * 0.014;
+    const lean = 0.10 + (b % 4) * 0.055;
+    const cs = Math.cos(ang), sn = Math.sin(ang);
+    const tx = -sn, tz = cs;
+
+    // 3-tier curved tapered blade: base -> mid -> pointed tip (5 verts, 3 tris per blade)
+    const x0 = ox, z0 = oz;
+    const x1 = ox + cs * lean * 0.42, y1 = bh * 0.52, z1 = oz + sn * lean * 0.42;
+    const x2 = ox + cs * lean,        y2 = bh,        z2 = oz + sn * lean;
+
+    positions.push(
+      x0 - tx * bw, 0,  z0 - tz * bw,
+      x0 + tx * bw, 0,  z0 + tz * bw,
+      x1 - tx * bw * 0.55, y1, z1 - tz * bw * 0.55,
+      x1 + tx * bw * 0.55, y1, z1 + tz * bw * 0.55,
+      x2, y2, z2
+    );
+    for (let k = 0; k < 5; k++) normals.push(cs * 0.18, 0.96, sn * 0.18);
+    uvs.push(0, 0, 1, 0, 0, 0.52, 1, 0.52, 0.5, 1.0);
+    indices.push(
+      vBase, vBase + 1, vBase + 2,
+      vBase + 1, vBase + 3, vBase + 2,
+      vBase + 2, vBase + 3, vBase + 4
+    );
+    vBase += 5;
   }
 
-  const positions = [], normals = [], uvs = [], indices = [];
-  const width = 0.84, height = 0.50;
-  for (let p = 0; p < 3; p++) {
-    const a = p * (Math.PI / 3);
-    const cs = Math.cos(a), sn = Math.sin(a), hw = width * 0.5;
-    const base = p * 4;
-    positions.push(-hw * cs, 0, -hw * sn, hw * cs, 0, hw * sn, -hw * cs, height, -hw * sn, hw * cs, height, hw * sn);
-    for (let k = 0; k < 4; k++) normals.push(0, 1, 0);
-    uvs.push(0, 0, 1, 0, 0, 1, 1, 1);
-    indices.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
-  }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
@@ -577,30 +634,59 @@ function createStreamingGrassCarpet(THREE, root, heightfield, weatherUniforms, {
   geo.setIndex(indices);
 
   const timeU = { value: 0 };
+  const actorPosU = { value: new THREE.Vector3(0, -999, 0) };
   const mat = new THREE.MeshStandardMaterial({
-    map: tex,
-    color: 0xd8e8c2,
-    alphaTest: 0.30,
-    roughness: 0.86,
-    metalness: 0,
+    color: 0xffffff,
+    roughness: 0.78,
+    metalness: 0.0,
     side: THREE.DoubleSide
   });
   mat.onBeforeCompile = shader => {
     shader.uniforms.uGrassTime = timeU;
     shader.uniforms.uWindSpeed = weatherUniforms.uWindSpeed;
+    shader.uniforms.uActorPos = actorPosU;
+    shader.uniforms.uSunDir = weatherUniforms.uSunDir || { value: new THREE.Vector3(0.6, 0.4, -0.4).normalize() };
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform float uGrassTime; uniform float uWindSpeed;')
+      .replace('#include <common>', '#include <common>\nuniform float uGrassTime; uniform float uWindSpeed; uniform vec3 uActorPos;\nvarying float vBladeH; varying float vWindWave; varying vec3 vGrWPos;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vBladeH = uv.y;
         vec4 grWp = modelMatrix * instanceMatrix * vec4(transformed, 1.0);
-        float grSway = (sin(uGrassTime * 2.1 + grWp.x * 0.45 + grWp.z * 0.38) * 0.085
-                      + cos(uGrassTime * 3.4 + grWp.z * 0.8) * 0.03) * uWindSpeed;
-        transformed.x += grSway * uv.y * uv.y;
-        transformed.z += grSway * 0.65 * uv.y * uv.y;`);
+        // Rolling wind wave rippling organically across the meadow!
+        float macroWave = sin(uGrassTime * 2.0 + grWp.x * 0.17 + grWp.z * 0.13) * 0.65
+                        + cos(uGrassTime * 3.1 + grWp.x * 0.34 - grWp.z * 0.29) * 0.35;
+        vWindWave = macroWave * 0.5 + 0.5;
+        float sway = (macroWave * 0.16 + 0.04) * uWindSpeed * uv.y * uv.y;
+        transformed.x += sway;
+        transformed.z += sway * 0.62;
+        transformed.y -= abs(sway) * 0.28;
+
+        // Interactive player & horse hoof trampling (bends grass cleanly outward underfoot!)
+        vec2 toBlade = grWp.xz - uActorPos.xz;
+        float distA = length(toBlade);
+        float push = (1.0 - smoothstep(0.25, 1.95, distA)) * step(abs(grWp.y - uActorPos.y), 2.4);
+        if (push > 0.001) {
+          vec2 dir = toBlade / max(distA, 0.05);
+          transformed.x += dir.x * push * 0.42 * uv.y;
+          transformed.z += dir.y * push * 0.42 * uv.y;
+          transformed.y -= push * 0.24 * uv.y;
+        }
+        vGrWPos = grWp.xyz;`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal *= faceDirection;')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * 0.22;');
+      .replace('#include <common>', '#include <common>\nuniform vec3 uSunDir;\nvarying float vBladeH; varying float vWindWave; varying vec3 vGrWPos;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        // Rich soil-matched root -> vibrant emerald mid -> sunlit golden-jade wind-rippled tip!
+        vec3 rootC = vec3(0.08, 0.18, 0.06);
+        vec3 midC  = vec3(0.18, 0.38, 0.11);
+        vec3 tipC  = mix(vec3(0.34, 0.54, 0.18), vec3(0.56, 0.62, 0.24), vWindWave * 0.65);
+        vec3 grad = mix(rootC, midC, smoothstep(0.0, 0.52, vBladeH));
+        grad = mix(grad, tipC, smoothstep(0.45, 1.0, vBladeH));
+        diffuseColor.rgb *= grad;`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        vec3 grV = normalize(cameraPosition - vGrWPos);
+        float backlit = pow(clamp(dot(-normalize(uSunDir), grV), 0.0, 1.0), 3.0) * vBladeH;
+        totalEmissiveRadiance += diffuseColor.rgb * (0.14 * vBladeH + 0.38 * backlit);`);
   };
-  mat.customProgramCacheKey = () => 'sansi-ow-grass-v1';
+  mat.customProgramCacheKey = () => 'sansi-ow-grass-ocean-v3';
 
   const mesh = new THREE.InstancedMesh(geo, mat, count);
   mesh.name = 'openworld-grass-carpet';
@@ -613,30 +699,30 @@ function createStreamingGrassCarpet(THREE, root, heightfield, weatherUniforms, {
   const col = new THREE.Color();
   const offsets = [];
   for (let i = 0; i < count; i++) {
-    // Organic clumped wildgrass distribution (denser near camera, clustered in natural drifts)
-    const cluster = Math.floor(i / 4);
-    const phi = cluster * 2.3999632;
-    const baseR = Math.pow((cluster + 0.5) / (count / 4), 0.62) * radius;
+    // Golden-angle Vogel disk distribution: ultra-dense lush carpet near camera, smooth fade to 46m!
+    const phi = i * 2.3999632;
+    const norm = (i + 0.5) / count;
+    const baseR = Math.pow(norm, 0.56) * radius;
     const h1 = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1;
     const h2 = Math.abs(Math.sin(i * 78.233 + 1.3) * 43758.5453) % 1;
-    const jitterAng = h1 * Math.PI * 2;
-    const jitterR = 0.4 + h2 * 2.2;
+    const fadeRim = 1.0 - Math.max(0, (baseR - radius * 0.78) / (radius * 0.22)) * 0.62;
     offsets.push({
-      dx: Math.cos(phi) * baseR + Math.cos(jitterAng) * jitterR,
-      dz: Math.sin(phi) * baseR + Math.sin(jitterAng) * jitterR,
-      scale: 0.65 + h1 * 0.92,
+      dx: Math.cos(phi) * baseR + (h1 - 0.5) * 0.85,
+      dz: Math.sin(phi) * baseR + (h2 - 0.5) * 0.85,
+      scale: (0.72 + h1 * 0.78) * fadeRim,
       yaw: (i * 1.73) % (Math.PI * 2),
-      flower: h2 > 0.88,
-      tint: 0.78 + ((i * 7) % 11) * 0.032
+      flower: h2 > 0.94,
+      flowerKind: i % 3,
+      tint: 0.82 + ((i * 7) % 11) * 0.032
     });
   }
 
   let anchorX = Infinity, anchorZ = Infinity;
 
   function snapAround(px, pz, boxes) {
-    const gx = Math.round(px / 4) * 4;
-    const gz = Math.round(pz / 4) * 4;
-    if (Math.hypot(gx - anchorX, gz - anchorZ) < 3.8) return;
+    const gx = Math.round(px / 3.5) * 3.5;
+    const gz = Math.round(pz / 3.5) * 3.5;
+    if (Math.hypot(gx - anchorX, gz - anchorZ) < 3.4) return;
     anchorX = gx; anchorZ = gz;
 
     for (let i = 0; i < count; i++) {
@@ -645,28 +731,32 @@ function createStreamingGrassCarpet(THREE, root, heightfield, weatherUniforms, {
       const z = gz + o.dz;
       const hit = heightfield.sampleSurface(x, z, 200);
       const y = hit.y;
-      // STRICTLY natural meadow terrain (priority === 0): NEVER sprout grass on stone bridges, plazas, or roads!
       const isNaturalMeadow = hit.priority === 0;
-      const inSnow = x < -420 && y > 46;
-      const valid = isNaturalMeadow && Number.isFinite(y) && y >= -1.55 && y < 95 && !inSnow && isClearOfBoxes(x, z, boxes, 2.2);
+      const inSnow = x < -360 && y > 44;
+      const valid = isNaturalMeadow && Number.isFinite(y) && y >= -1.55 && y < 88 && !inSnow && isClearOfBoxes(x, z, boxes, 2.0);
       if (!valid) {
         dummy.position.set(x, -999, z);
         dummy.scale.set(0.001, 0.001, 0.001);
       } else {
-        const y2 = heightfield.sampleFloor(x + 1.2, z + 1.2, y + 4);
-        if (!Number.isFinite(y2) || Math.abs(y2 - y) > 0.78) {
+        const y2 = heightfield.sampleFloor(x + 1.0, z + 1.0, y + 4);
+        if (!Number.isFinite(y2) || Math.abs(y2 - y) > 0.82) {
           dummy.position.set(x, -999, z);
           dummy.scale.set(0.001, 0.001, 0.001);
         } else {
-          dummy.position.set(x, y - 0.02, z);
+          dummy.position.set(x, y - 0.03, z);
           dummy.rotation.set(0, o.yaw, 0);
           dummy.scale.set(o.scale, o.scale * (0.82 + (i % 3) * 0.16), o.scale);
         }
       }
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
-      if (o.flower) col.setRGB(1.06 * o.tint, 1.00 * o.tint, 0.76 * o.tint);
-      else col.setRGB(0.84 * o.tint, 0.96 * o.tint, 0.78 * o.tint);
+      if (o.flower) {
+        if (o.flowerKind === 0) col.setRGB(1.45, 1.32, 0.72);
+        else if (o.flowerKind === 1) col.setRGB(1.38, 1.36, 1.28);
+        else col.setRGB(1.22, 0.96, 1.34);
+      } else {
+        col.setRGB(0.88 * o.tint, 1.02 * o.tint, 0.84 * o.tint);
+      }
       mesh.setColorAt(i, col);
     }
     mesh.instanceMatrix.needsUpdate = true;
@@ -675,9 +765,12 @@ function createStreamingGrassCarpet(THREE, root, heightfield, weatherUniforms, {
 
   return {
     mesh,
-    update(dt, px, pz, boxes) {
+    update(dt, px, pz, boxes, py = 0) {
       timeU.value += Math.min(0.06, Math.max(0, dt || 0));
-      if (Number.isFinite(px) && Number.isFinite(pz)) snapAround(px, pz, boxes);
+      if (Number.isFinite(px) && Number.isFinite(pz)) {
+        actorPosU.value.set(px, py || 0, pz);
+        snapAround(px, pz, boxes);
+      }
     }
   };
 }
@@ -696,6 +789,7 @@ export async function preloadOpenWorldAsset(THREE) {
       const heightfield = new SpatialTerrainIndex();
       const bodyBoxes = [];
       const buildingSpecs = [];
+      const openTerraceSpecs = [];
       const forestMeshes = [];
       const box = new THREE.Box3();
 
@@ -730,23 +824,31 @@ export async function preloadOpenWorldAsset(THREE) {
         } else if (role === 'wall' && /body/.test(path)) {
           box.setFromObject(o);
           const dx = box.max.x - box.min.x, dy = box.max.y - box.min.y, dz = box.max.z - box.min.z;
-          if (dx > 2.2 && dz > 2.2 && dy > 1.8 && dx < 65 && dz < 65) {
+          const spec = {
+            path,
+            x0: box.min.x, x1: box.max.x,
+            y0: box.min.y, y1: box.max.y,
+            z0: box.min.z, z1: box.max.z
+          };
+          if (NON_ROOFED_STRUCT_RE.test(path)) {
+            openTerraceSpecs.push(spec);
+          } else if (dx > 2.2 && dz > 2.2 && dy > 1.8 && dx < 65 && dz < 65) {
             bodyBoxes.push({
               x0: box.min.x + 0.35, x1: box.max.x - 0.35,
               y0: box.min.y, y1: box.max.y,
               z0: box.min.z + 0.35, z1: box.max.z - 0.35
             });
-            buildingSpecs.push({
-              path,
-              x0: box.min.x, x1: box.max.x,
-              y0: box.min.y, y1: box.max.y,
-              z0: box.min.z, z1: box.max.z
-            });
+            buildingSpecs.push(spec);
           }
         }
       });
-      const forestAnchors = extractForestAnchors(THREE, forestMeshes, heightfield, { cell: 15, maxTrees: 1550 });
-      return { gltfScene: scene, heightfield, bodyBoxes, buildingSpecs, forestAnchors };
+
+      const forestAnchors = extractForestAnchors(THREE, forestMeshes, heightfield, {
+        cell: 13,
+        maxTrees: 3200,
+        bodyBoxes
+      });
+      return { gltfScene: scene, heightfield, bodyBoxes, buildingSpecs, openTerraceSpecs, forestAnchors };
     }).catch(err => {
       cachedAssetPromise = null;
       throw err;
@@ -759,7 +861,7 @@ export function createOpenWorldBuilder(asset) {
   return function buildOpenWorld(b, a) {
     const { THREE, M, at, B, C, plaque, lantern, pine, ginkgo, boulder, waterUniforms, weatherUniforms, waterReflectUniforms, soundscape } = b;
     const root = a.root;
-    const { gltfScene, heightfield, bodyBoxes, buildingSpecs = [], forestAnchors = [] } = asset;
+    const { gltfScene, heightfield, bodyBoxes, buildingSpecs = [], openTerraceSpecs = [], forestAnchors = [] } = asset;
 
     const wU = weatherUniforms || {
       uWeatherWet: { value: 0 },
@@ -768,6 +870,10 @@ export function createOpenWorldBuilder(asset) {
       uRainIntensity: { value: 0 },
       uWindSpeed: { value: 1.0 }
     };
+    if (!wU.uWindTime) wU.uWindTime = { value: 0 };
+    if (!wU.uLamp) wU.uLamp = { value: 0.6 };
+    if (!wU.uSunDir) wU.uSunDir = waterUniforms?.uWaterSun || { value: new THREE.Vector3(0.6, 0.4, -0.4).normalize() };
+
     const watU = waterUniforms || {
       uWaterTime: { value: 0 },
       uWaterSun: { value: new THREE.Vector3(0.5, 0.7, 0.5).normalize() },
@@ -800,12 +906,18 @@ export function createOpenWorldBuilder(asset) {
       const path = o.userData.__owPath || ancestryOf(o);
       const role = o.userData.__owRole || classifyWorldPart(path, '');
       const hadNoNormals = Boolean(o.userData.__owHadNoNormals);
-      // Hide raw low-poly cone forest massing & boxy whitebox flat roofs (replaced by swept Chinese roofs & instanced forests!)
+
+      // Hide raw low-poly cone forest massing, boxy whitebox roofs & stray roofs on docks/pools/terraces!
       if (role === 'review' || role === 'section' || (role === 'forest' && forestAnchors.length > 0)) {
         o.visible = false;
         return;
       }
-      if (role === 'roof' && /building-/.test(path) && /坡屋面|屋脊/.test(path)) {
+      if (role === 'roof' && (/坡屋面|屋脊|前檐|门楼檐|脊饰/.test(path) || NON_ROOFED_STRUCT_RE.test(path))) {
+        o.visible = false;
+        return;
+      }
+      // Hide un-textured overhanging raw whitebox cloister slabs & legacy eaves across sects
+      if (/前院[东西]廊|紫霄宫[东西]廊|峨眉[东西]廊|玉泉院西廊|前檐|门楼檐|脊饰/.test(path)) {
         o.visible = false;
         return;
       }
@@ -845,7 +957,8 @@ export function createOpenWorldBuilder(asset) {
     });
     root.add(worldModel);
 
-    // Upgrade all 79 authored halls with authentic curved Chinese swept-eave roofs, colonnades & glowing lanterns!
+    // Upgrade true enclosed halls with swept Chinese roofs, ridges, colonnades & iron-rod lanterns,
+    // and dress docks/terraces with pilings & dock lanterns (ZERO sunken river roofs!)
     const archStats = buildSweptChineseArchitecture(THREE, root, buildingSpecs, {
       temple: matRoofTemple,
       jade: matRoofJade,
@@ -853,12 +966,11 @@ export function createOpenWorldBuilder(asset) {
       ridge: matRoofGold,
       timber: matTimber,
       stone: matStone
-    });
+    }, openTerraceSpecs);
 
-    // Replace raw cone forest massing with ~1,550 multi-tier GPU-instanced Chinese trees & 280 cliff boulders!
+    // Replace raw cone forests with 3,000+ painted alpha-cutout trees, 900 shrubs & 260 craggy boulders!
     const forestStats = buildInstancedForestAndRocks(THREE, root, forestAnchors, heightfield, wU, M);
 
-    // Expansive surrounding sea horizon with real-time planar mirror reflection water shader
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(5200, 3800).rotateX(-Math.PI / 2), matWater);
     sea.name = 'openworld-sea';
     sea.position.set(160, WATER_SURFACE_Y - 0.12, 80);
@@ -882,8 +994,6 @@ export function createOpenWorldBuilder(asset) {
       return y;
     };
 
-    // Scenic dry-land & building-clear spawn search: starts 18m south/approach side so arrival
-    // always frames the full settlement facade & skyline instead of standing pressed into a wall!
     const safeGroundAt = (anchorX, anchorZ, { preferSouth = true } = {}) => {
       const rings = preferSouth ? [18, 24, 32, 12, 42, 56, 74, 96] : [0, 14, 24, 36, 52, 74, 96];
       const baseAngles = [
@@ -906,7 +1016,6 @@ export function createOpenWorldBuilder(asset) {
           if (solid) return [cx, cy, cz];
         }
       }
-      // Fallback with relaxed clearance if perched on a tight mountain ledge
       for (const r of [14, 24, 38, 60]) {
         for (let k = 0; k < 12; k++) {
           const ang = (k / 12) * Math.PI * 2;
@@ -923,7 +1032,7 @@ export function createOpenWorldBuilder(asset) {
     };
 
     const lanternGlowM = new THREE.MeshStandardMaterial({
-      color: 0xffe4a4, emissive: 0xffa73b, emissiveIntensity: 1.0, roughness: 0.32
+      color: 0xffe4a4, emissive: 0xffa73b, emissiveIntensity: 1.5, roughness: 0.32
     });
     const settlementSpawns = {};
     const settlementYaws = {};
@@ -939,13 +1048,12 @@ export function createOpenWorldBuilder(asset) {
       const [sx, sy, sz] = safeGroundAt(probeX, probeZ, { preferSouth: !isTown });
       settlementSpawns[place.region] = [sx, sy, sz];
 
-      // Aim camera naturally toward the settlement's architectural landmark center
       const lookX = isTown ? 12 : anchor[0];
       const lookZ = isTown ? 178 : anchor[1];
       const yawToLandmark = Math.atan2(-(lookX - sx), -(lookZ - sz));
       settlementYaws[place.region] = yawToLandmark;
 
-      // Carved stone courtyard stele with dark slate roof cap + warm stone lantern (NO flat yellow neon ring!)
+      // Carved stone courtyard stele + warm stone lantern
       const stX = sx + 4.4, stZ = sz - 2.6;
       const stY = floorAt(stX, stZ, sy + 3);
       const baseSteleY = Number.isFinite(stY) && Math.abs(stY - sy) < 2.0 ? stY : sy;
@@ -965,7 +1073,6 @@ export function createOpenWorldBuilder(asset) {
       glowBulb.position.set(lanX, baseLanY + 2.15, lanZ);
       root.add(glowBulb);
 
-      // Plant handcrafted 1:1 landmark trees & natural boulders around every settlement plaza
       if (typeof pine === 'function') {
         const tx1 = sx - 8.2, tz1 = sz - 5.4;
         const ty1 = floorAt(tx1, tz1, sy + 4);
@@ -988,7 +1095,6 @@ export function createOpenWorldBuilder(asset) {
         }
       }
 
-      // Walk up to any settlement stele and press E to step into its full handcrafted detail interior!
       a.on(
         'openworld:enter:' + place.region,
         new THREE.Vector3(stX, baseSteleY + 1.5, stZ),
@@ -998,10 +1104,15 @@ export function createOpenWorldBuilder(asset) {
       );
     }
 
-    // Streaming 560-tuft organic clumped swaying meadow grass carpet strictly off bridges & stone plazas
-    const grassCarpet = createStreamingGrassCarpet(THREE, root, heightfield, wU, { count: 560, radius: 38 });
+    // Bustling market stalls, GPU fluttering silk banners & bridge lamp posts!
+    const streetStats = buildSettlementStreetscape(THREE, root, settlementSpawns, floorAt, wU, {
+      timber: matTimber,
+      stone: matStone
+    });
 
-    // Systemic chivalry / reputation & interactive pushable/destructible props
+    // True ocean of 6,500 GPU-instanced curved 3D grass clusters (~58,500 tapered wind-rippling blades!)
+    const grassCarpet = createStreamingGrassCarpet(THREE, root, heightfield, wU, { count: 6500, radius: 46 });
+
     const reputation = createReputationSystem({
       onEvent(ev) {
         a.stageLine?.({ speaker: ev.speaker, text: ev.text, duration: 4.5 });
@@ -1023,7 +1134,6 @@ export function createOpenWorldBuilder(asset) {
       }
     });
 
-    // Living open-world ecosystem: residents, sparring masters, bandit encounters, traffic AI, cranes & personal steed
     const life = buildOpenWorldLife({
       THREE,
       root,
@@ -1034,10 +1144,9 @@ export function createOpenWorldBuilder(asset) {
       reputation
     });
 
-    // Default spawn on the broad lush 三四镇 riverfront looking east across the grand bridge & northern mountains
     const townAnchor = settlementSpawns.town || [-62, -0.5, 174];
     const spawnPose = { p: [townAnchor[0], townAnchor[1], townAnchor[2]], yaw: settlementYaws.town ?? -1.12 };
-    grassCarpet.update(0, townAnchor[0], townAnchor[2], bodyBoxes);
+    grassCarpet.update(0, townAnchor[0], townAnchor[2], bodyBoxes, townAnchor[1]);
 
     let lastZoneId = 'town';
 
@@ -1053,9 +1162,11 @@ export function createOpenWorldBuilder(asset) {
       waterReflectionHidden: [...waterMeshes, grassCarpet.mesh],
       archStats: {
         buildingsUpgraded: archStats.buildingsUpgraded,
-        lanterns: archStats.lanterns,
+        lanterns: archStats.lanterns + streetStats.streetLanterns,
         trees: forestStats.trees,
-        boulders: forestStats.boulders
+        shrubs: forestStats.shrubs,
+        boulders: forestStats.boulders,
+        stalls: streetStats.stalls
       },
       settlementSpawns,
       settlementYaws,
@@ -1063,10 +1174,10 @@ export function createOpenWorldBuilder(asset) {
       life,
       props,
       reputation,
-      guide: 'WASD 漫游全境 · Shift 疾行 · X 唤马 · G 御风 · R 烟雨晴雪 · 入江可游渡 · 靠近驻地碑按 E 进详图',
+      guide: 'WASD 漫游 · F 剑气斩 · Q 瞬步 · X 唤马 · G 御风 · R 烟雨晴雪 · 入江游渡 · E 进详图',
       guideText() {
         const rep = reputation.snapshot();
-        return `全境山河（${discovered.size}/20 境 · ${rep.rank}）· X 唤马 · G 御风 · R 天时 · 入水可游 · E 进详图`;
+        return `全境山河（${discovered.size}/20 境 · ${rep.rank}）· F 剑气 · Q 瞬步 · X 唤马 · G 御风 · R 天时`;
       },
       locate(p) {
         const hit = nearestOpenWorldPlace(p.x, p.z);
@@ -1075,11 +1186,12 @@ export function createOpenWorldBuilder(asset) {
         return `全境山河 · 距${hit.place.name} ${Math.round(hit.dist)} 米`;
       },
       tick(dt) {
+        wU.uWindTime.value += Math.min(0.06, Math.max(0, dt || 0));
         const visitor = a.visitor?.();
         const pos = visitor?.pos;
         reputation.tick(dt);
         if (pos) {
-          grassCarpet.update(dt, pos.x, pos.z, bodyBoxes);
+          grassCarpet.update(dt, pos.x, pos.z, bodyBoxes, pos.y);
           props.tick(dt, pos, visitor.vel, { mounted: Boolean(visitor.steed) });
           const near = nearestOpenWorldPlace(pos.x, pos.z);
           if (near && near.dist < 62 && near.place.region !== lastZoneId) {

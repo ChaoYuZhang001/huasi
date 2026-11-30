@@ -285,6 +285,156 @@ export function buildOpenWorldLife({
     }
   }
 
+  // --- 1b. Bustling Reactive Crowd Strollers (town streets, stone bridge, Shaolin, Wudang, Kunlun!) ---
+  const crowdDefs = [
+    // 三四镇河滨长街与石桥行人
+    { region: 'town', role: '赶集镇民', robe: 2, speed: 1.55, phase: 0.05, pts: [[-68, 178], [-44, 174], [-18, 174], [8, 174], [-22, 180], [-56, 182]] },
+    { region: 'town', role: '茶帮伙计', robe: 4, hat: true, speed: 1.72, phase: 0.28, pts: [[-58, 166], [-32, 172], [-6, 173], [14, 176], [-14, 168], [-48, 162]] },
+    { region: 'town', role: '游方书生', robe: 7, speed: 1.38, phase: 0.52, pts: [[-74, 172], [-50, 170], [-28, 176], [-4, 175], [-36, 184]] },
+    { region: 'town', role: '采买妇人', robe: 6, long: true, speed: 1.30, phase: 0.76, pts: [[-66, 180], [-40, 176], [-16, 175], [-38, 166], [-62, 169]] },
+    { region: 'town', role: '江北货郎', robe: 1, hat: true, speed: 1.62, phase: 0.14, pts: [[-45, 173], [-15, 173], [18, 174], [2, 180], [-30, 179]] },
+    { region: 'town', role: '行脚僧', robe: 0, bald: true, speed: 1.44, phase: 0.64, pts: [[-52, 175], [-20, 174], [10, 175], [-18, 169]] },
+    // 少林寺山门巡寺武僧与香客
+    { region: 'temple', role: '巡寺武僧', robe: 0, bald: true, speed: 1.55, phase: 0.1, localLoop: [[-10, -4], [10, -4], [12, 8], [-12, 8]] },
+    { region: 'temple', role: '挑水沙弥', robe: 4, bald: true, speed: 1.48, phase: 0.45, localLoop: [[-8, 6], [8, 6], [10, -8], [-8, -8]] },
+    { region: 'temple', role: '上香居士', robe: 2, speed: 1.28, phase: 0.78, localLoop: [[-14, 2], [2, 10], [14, 2], [0, -6]] },
+    // 武当与昆仑弟子
+    { region: 'wudang', role: '巡山道童', robe: 2, dao: true, speed: 1.50, phase: 0.2, localLoop: [[-9, -5], [9, -5], [9, 7], [-9, 7]] },
+    { region: 'wudang', role: '炼丹道士', robe: 7, dao: true, speed: 1.32, phase: 0.65, localLoop: [[-6, 8], [10, 4], [6, -7], [-10, -3]] },
+    { region: 'kunlun', role: '雪顶守卫', robe: 4, hat: true, speed: 1.42, phase: 0.15, localLoop: [[-10, -4], [10, -4], [10, 6], [-10, 6]] },
+    { region: 'kunlun', role: '采雪药童', robe: 9, speed: 1.35, phase: 0.60, localLoop: [[-6, 6], [8, 6], [8, -6], [-6, -6]] },
+    // 峨眉、华山、双溪渡、西域
+    { region: 'emei', role: '峨眉女弟子', robe: 7, long: true, speed: 1.45, phase: 0.25, localLoop: [[-8, -4], [8, -4], [8, 6], [-8, 6]] },
+    { region: 'huashan', role: '华山剑童', robe: 5, bun: true, speed: 1.58, phase: 0.35, localLoop: [[-8, -5], [8, -5], [8, 5], [-8, 5]] },
+    { region: 'sanjiang', role: '渡口脚夫', robe: 3, hat: true, speed: 1.60, phase: 0.40, localLoop: [[-9, -4], [9, -4], [9, 6], [-9, 6]] },
+    { region: 'persia', role: '西域商旅', robe: 8, hat: true, speed: 1.48, phase: 0.50, localLoop: [[-10, -4], [10, -4], [10, 6], [-10, 6]] },
+    { region: 'escort', role: '镖局趟子手', robe: 3, hat: true, speed: 1.64, phase: 0.30, localLoop: [[-9, -5], [9, -5], [9, 5], [-9, 5]] }
+  ];
+
+  const crowdActors = [];
+  let lastCrowdReactAt = -20;
+
+  for (let cIdx = 0; cIdx < crowdDefs.length; cIdx++) {
+    const def = crowdDefs[cIdx];
+    const sp = settlementSpawns?.[def.region];
+    if (!sp) continue;
+    const [sx, sy, sz] = sp;
+    const pts = def.pts || def.localLoop.map(([dx, dz]) => [sx + dx, sz + dz]);
+    const loopLen = computeLoopLength(pts);
+    const startPt = sampleClosedLoop(pts, def.phase);
+    const startY = floorAt(startPt.x, startPt.z, sy + 6);
+    if (!Number.isFinite(startY) || startY < waterY + 0.6) continue;
+
+    const fig = a.figure?.({
+      robe: def.robe,
+      hat: Boolean(def.hat),
+      bald: Boolean(def.bald),
+      dao: Boolean(def.dao),
+      long: Boolean(def.long),
+      bun: Boolean(def.bun),
+      role: def.role
+    });
+    if (!fig) continue;
+    fig.g.position.set(startPt.x, startY, startPt.z);
+    fig.g.rotation.y = startPt.yaw;
+    lifeRoot.add(fig.g);
+
+    const stroller = {
+      f: fig,
+      p: new THREE.Vector3(startPt.x, startY, startPt.z),
+      ci: -1,
+      tx: -1,
+      fixed: true,
+      t: cIdx * 0.9,
+      dur: Infinity,
+      yaw: startPt.yaw,
+      y0: startPt.yaw,
+      gd: 0,
+      greetT: 0,
+      gy: 0,
+      u: def.phase,
+      fleeT: 0,
+      fleeVx: 0,
+      fleeVz: 0,
+      upd(actor, dt) {
+        const visitor = a.visitor?.();
+        const pp = visitor?.pos;
+        const pvel = visitor?.vel;
+        if (actor.fleeT > 0) {
+          actor.fleeT = Math.max(0, actor.fleeT - dt);
+          const nx = actor.p.x + actor.fleeVx * dt;
+          const nz = actor.p.z + actor.fleeVz * dt;
+          const ny = floorAt(nx, nz, actor.p.y + 3);
+          if (Number.isFinite(ny) && ny > waterY + 0.6 && Math.abs(ny - actor.p.y) < 1.8) {
+            actor.p.set(nx, actor.p.y + (ny - actor.p.y) * Math.min(1, dt * 8), nz);
+            actor.yaw = Math.atan2(actor.fleeVx, actor.fleeVz);
+            return [0, 0, true];
+          }
+          actor.fleeT = 0;
+        }
+        // Automatically sidestep fast galloping horses or sprinting players!
+        if (pp && pvel) {
+          const dx = actor.p.x - pp.x, dz = actor.p.z - pp.z;
+          const dist = Math.hypot(dx, dz);
+          const pSpeed = Math.hypot(pvel.x, pvel.z);
+          if (dist < 4.2 && pSpeed > 9.5 && dist > 0.05) {
+            actor.fleeT = 1.6;
+            actor.fleeVx = (dx / dist) * 3.8;
+            actor.fleeVz = (dz / dist) * 3.8;
+            if (clock - lastCrowdReactAt > 8) {
+              lastCrowdReactAt = clock;
+              a.stageLine?.({ speaker: def.role, text: '哎呀！慢些跑马，险些撞上！', duration: 2.8 });
+            }
+            return [0, 0, true];
+          }
+        }
+        // Advance smoothly along street / bridge / courtyard loop
+        actor.u = (actor.u + (def.speed * dt) / loopLen) % 1;
+        const sample = sampleClosedLoop(pts, actor.u);
+        const ny = floorAt(sample.x, sample.z, actor.p.y + 4);
+        if (Number.isFinite(ny) && ny > waterY + 0.6 && Math.abs(ny - actor.p.y) < 2.6) {
+          const mx = sample.x - actor.p.x, mz = sample.z - actor.p.z;
+          actor.p.x += mx * Math.min(1, dt * 4.5);
+          actor.p.z += mz * Math.min(1, dt * 4.5);
+          actor.p.y += (ny - actor.p.y) * Math.min(1, dt * 8);
+          const walkYaw = Math.atan2(mx, mz);
+          let diff = walkYaw - actor.yaw;
+          while (diff > Math.PI) diff -= TAU;
+          while (diff < -Math.PI) diff += TAU;
+          actor.yaw += diff * Math.min(1, dt * 5.0);
+          return [0, 0, true];
+        }
+        return [0, 0, false];
+      }
+    };
+    a.pushNpc?.(stroller);
+    crowdActors.push(stroller);
+  }
+
+  function triggerCrowdReaction(origin, kind = 'slash') {
+    if (!origin) return 0;
+    let reacted = 0;
+    for (const actor of crowdActors) {
+      const dx = actor.p.x - origin.x, dz = actor.p.z - origin.z;
+      const d = Math.hypot(dx, dz);
+      if (d < 10.5 && d > 0.05) {
+        actor.fleeT = 2.0;
+        actor.fleeVx = (dx / d) * 3.6;
+        actor.fleeVz = (dz / d) * 3.6;
+        reacted++;
+      }
+    }
+    if (reacted > 0 && clock - lastCrowdReactAt > 7) {
+      lastCrowdReactAt = clock;
+      a.stageLine?.({
+        speaker: '街坊行人',
+        text: kind === 'slash' ? '哇——好凌厉的剑气，快让开些！' : '大侠身法好快！',
+        duration: 2.8
+      });
+    }
+    return reacted;
+  }
+
   // --- 2. Continental River Traffic & Road Caravans ---
   const movers = [];
 
@@ -512,9 +662,12 @@ export function buildOpenWorldLife({
   return {
     tick,
     ensureMountModel,
+    triggerCrowdReaction,
+    encounters,
     snapshot() {
       return {
         residents: residents.length,
+        crowdStrollers: crowdActors.length,
         sparringMasters: residents.filter(r => r.spec.spar).length,
         encounters: encounters.length,
         boats: movers.filter(m => m.kind === 'boat').length,

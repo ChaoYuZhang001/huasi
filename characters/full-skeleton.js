@@ -49,6 +49,13 @@ export function createLocomotionMachine() {
   let smoothSpeed = 0;
   let smoothTurn = 0;
   let swimPhase = 0;
+  let slashTimer = 0;
+  let slashCombo = 0;
+
+  function triggerSlash(combo = 0) {
+    slashTimer = 0.32;
+    slashCombo = combo % 3;
+  }
 
   function step({
     dt = 0.016,
@@ -89,6 +96,7 @@ export function createLocomotionMachine() {
     if (swimming) {
       swimPhase += h * (state === 'swim_stroke' ? 5.6 : 2.2);
     }
+    if (slashTimer > 0) slashTimer = Math.max(0, slashTimer - h);
 
     return {
       state,
@@ -108,6 +116,37 @@ export function createLocomotionMachine() {
     if (state === 'combat') return;
 
     const k = blend * blend * (3 - 2 * blend);
+
+    // 0. Heroic Free-Roam Wuxia Slash Combo (F key)
+    if (slashTimer > 0 && !state.startsWith('swim') && state !== 'glide_soar') {
+      const p = 1 - slashTimer / 0.32;
+      const swing = Math.sin(p * Math.PI);
+      const dir = slashCombo === 1 ? -1 : 1;
+      f.upper.rotation.y = lerp(f.upper.rotation.y, dir * (-0.65 + p * 1.45), swing);
+      f.upper.rotation.x += 0.18 * swing;
+      f.armR.rotation.set(-1.35 * swing, dir * 0.55 * swing, 0.65 + 0.55 * swing);
+      f.armL.rotation.set(-0.45 * swing, 0, -0.52 * swing);
+      if (f.elbR) f.elbR.rotation.x = -0.35;
+      return;
+    }
+
+    // 0b. Heroic Wuxia Wind-Glide Soaring Posture (forward dive lean, arms swept back, banking!)
+    if (state === 'glide_soar') {
+      const bank = clamp(-smoothTurn * 0.14, -0.38, 0.38);
+      const hoverBob = Math.sin(time * 3.8) * 0.055;
+      const speedLean = clamp(smoothSpeed / 36, 0.35, 1.0);
+      f.upper.position.y = 0.96 + hoverBob;
+      f.upper.rotation.x = lerp(f.upper.rotation.x, 0.42 * speedLean, k);
+      f.upper.rotation.z = lerp(f.upper.rotation.z, bank, k);
+      f.head.rotation.x = lerp(f.head.rotation.x, -0.34 * speedLean, k);
+      f.armR.rotation.set(0.68 * speedLean + Math.sin(time * 4.2) * 0.06, 0, 0.72 + Math.cos(time * 3.5) * 0.08);
+      f.armL.rotation.set(0.68 * speedLean - Math.sin(time * 4.2) * 0.06, 0, -0.72 - Math.cos(time * 3.5) * 0.08);
+      if (f.elbR) { f.elbR.rotation.x = -0.22; f.elbL.rotation.x = -0.22; }
+      if (f.ponytail?.morphTargetInfluences) {
+        f.ponytail.morphTargetInfluences[0] = clamp(0.88 + Math.sin(time * 12) * 0.12, 0, 1);
+      }
+      return;
+    }
 
     // 1. Landing compression spring (squash & recover)
     if (landImpulse > 0.01 && state !== 'glide_soar' && !state.startsWith('swim')) {
@@ -187,6 +226,7 @@ export function createLocomotionMachine() {
 
   return {
     step,
+    triggerSlash,
     applyToFigure,
     snapshot: () => ({
       state,

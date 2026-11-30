@@ -51,6 +51,9 @@ uniform float uBloomStrength;
 uniform vec2 uSunScreen;
 uniform float uSunRayStrength;
 uniform vec3 uSunGlow;
+uniform vec3 uHazeColor;
+uniform vec3 uZenithColor;
+uniform float uHazeDensity;
 uniform float uExposure;
 varying vec2 vUv;
 
@@ -95,6 +98,14 @@ void main() {
   }
   col *= ao;
 
+  // 1b. Physical Layered Aerial Perspective (Rayleigh/Mie mountain depth separation)
+  if (uHazeDensity > 0.0001 && centerD < uFar * 0.72) {
+    float distFactor = 1.0 - exp(-max(0.0, centerD - 45.0) * uHazeDensity);
+    float rayScatter = pow(clamp(1.0 - length(uSunScreen - vUv) * 0.82, 0.0, 1.0), 2.4);
+    vec3 mistCol = mix(mix(uHazeColor, uZenithColor * 1.45 + vec3(0.06, 0.09, 0.14), clamp(vUv.y * 0.65, 0.0, 0.55)), uSunGlow * 0.92 + uHazeColor * 0.25, rayScatter * 0.42);
+    col = mix(col, mistCol, clamp(distFactor * 0.72, 0.0, 0.76));
+  }
+
   // 2. Real-Time Screen-Space Volumetric Sun God-Rays (radial sky-occlusion march)
   if (uSunRayStrength > 0.005) {
     vec2 ray = (uSunScreen - vUv);
@@ -121,10 +132,17 @@ void main() {
   vec3 bloom = texture2D(tBloom, vUv).rgb;
   col += bloom * uBloomStrength;
 
-  // 4. Filmic ACES Tone Mapping (calibrated to Three.js r160 luminous exposure) + Subtle Cinema Vignette
-  col = acesFilm(col * (uExposure * 1.32));
+  // 4. Filmic ACES Tone Mapping + Cinema Color Grading (warm sunlight / cool shadow split + rich vibrance)
+  col = acesFilm(col * (uExposure * 1.24));
+  // Subtle cinematic vibrance & S-curve micro-contrast
+  float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+  col = mix(vec3(luma), col, 1.14);
+  // Warm golden highlights + cool slate-blue shadows split-tone
+  col += vec3(-0.012, -0.002, 0.018) * (1.0 - smoothstep(0.0, 0.38, luma));
+  col += vec3(0.018, 0.008, -0.010) * smoothstep(0.52, 0.95, luma);
+  col = clamp(col, 0.0, 1.0);
   vec2 centered = vUv - 0.5;
-  float vig = 1.0 - dot(centered, centered) * 0.14;
+  float vig = 1.0 - dot(centered, centered) * 0.16;
   col *= vig;
   col = pow(col, vec3(1.0 / 2.2));
   gl_FragColor = vec4(col, 1.0);
@@ -215,6 +233,9 @@ export function createCinematicPipeline(THREE, renderer, { enabled = true } = {}
       uSunScreen: { value: new THREE.Vector2(0.5, 0.7) },
       uSunRayStrength: { value: 0.16 },
       uSunGlow: { value: new THREE.Color(1.0, 0.84, 0.58) },
+      uHazeColor: { value: new THREE.Color(0.58, 0.68, 0.80) },
+      uZenithColor: { value: new THREE.Color(0.10, 0.22, 0.48) },
+      uHazeDensity: { value: 0.0014 },
       uExposure: { value: 1.05 }
     }
   });
@@ -239,6 +260,9 @@ export function createCinematicPipeline(THREE, renderer, { enabled = true } = {}
   function render(scene, camera, {
     sunDir = null,
     sunGlow = null,
+    hazeColor = null,
+    zenithColor = null,
+    hazeDensity = 0.0,
     cloudCover = 0.34,
     exposure = 1.05,
     lamp = 0.2,
@@ -295,6 +319,9 @@ export function createCinematicPipeline(THREE, renderer, { enabled = true } = {}
       compMat.uniforms.uSunRayStrength.value = 0;
     }
     if (sunGlow?.isColor) compMat.uniforms.uSunGlow.value.copy(sunGlow);
+    if (hazeColor?.isColor) compMat.uniforms.uHazeColor.value.copy(hazeColor);
+    if (zenithColor?.isColor) compMat.uniforms.uZenithColor.value.copy(zenithColor);
+    compMat.uniforms.uHazeDensity.value = Math.max(0, Number(hazeDensity) || 0);
 
     quad.material = compMat;
     renderer.setRenderTarget(null);
@@ -312,8 +339,9 @@ export function createCinematicPipeline(THREE, renderer, { enabled = true } = {}
 }
 
 // Real-time planar mirror reflection camera for open-world rivers & coastal bays.
-export function createWaterReflectionRig(THREE, { width = 512, height = 256, waterY = -3.5 } = {}) {
+export function createWaterReflectionRig(THREE, { width = 768, height = 384, waterY = -3.5 } = {}) {
   const rt = new THREE.WebGLRenderTarget(width, height, {
+    type: THREE.HalfFloatType,
     minFilter: THREE.LinearFilter,
     magFilter: THREE.LinearFilter,
     depthBuffer: true,
