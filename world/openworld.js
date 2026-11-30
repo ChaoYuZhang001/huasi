@@ -27,6 +27,8 @@ import {buildOpenWorldProps} from './openworld-physics.js';
 import {createReputationSystem} from './openworld-ai.js';
 import {buildSculptedOpenWorldLandmarks} from './openworld-landmarks.js';
 import {createOpenWorldQuestSystem} from './openworld-quests.js';
+import {repairBuildingSites} from './openworld-site-repair.js';
+export {repairBuildingSites} from './openworld-site-repair.js';
 
 const OPENWORLD_GLB = '../models/terrain/sansi-world-whitebox-current.glb';
 const WATER_SURFACE_Y = -3.5;
@@ -849,11 +851,13 @@ export async function preloadOpenWorldAsset(THREE) {
         } else if (role === 'wall' && /body/.test(path)) {
           box.setFromObject(o);
           const dx = box.max.x - box.min.x, dy = box.max.y - box.min.y, dz = box.max.z - box.min.z;
+          const buildingRoot = o.parent?.name?.startsWith('building-') ? o.parent : null;
           const spec = {
             path,
             x0: box.min.x, x1: box.max.x,
             y0: box.min.y, y1: box.max.y,
-            z0: box.min.z, z1: box.max.z
+            z0: box.min.z, z1: box.max.z,
+            root: buildingRoot
           };
           if (NON_ROOFED_STRUCT_RE.test(path)) {
             openTerraceSpecs.push(spec);
@@ -861,20 +865,32 @@ export async function preloadOpenWorldAsset(THREE) {
             bodyBoxes.push({
               x0: box.min.x + 0.35, x1: box.max.x - 0.35,
               y0: box.min.y, y1: box.max.y,
-              z0: box.min.z + 0.35, z1: box.max.z - 0.35
+              z0: box.min.z + 0.35, z1: box.max.z - 0.35,
+              root: buildingRoot
             });
             buildingSpecs.push(spec);
           }
         }
       });
 
+      // Reconcile whole building groups against the final terrain index after
+      // all terrain/pad/road meshes have been registered.  Invalid submerged
+      // halls are hidden and removed from collision; stable sites are shifted
+      // as one group so walls, eaves, thresholds and foundations stay together.
+      const siteRepair = repairBuildingSites(buildingSpecs, bodyBoxes, heightfield, {waterY: WATER_SURFACE_Y});
+      for (const spec of buildingSpecs) {
+        if (!spec.__siteInvalid) continue;
+        spec.root.visible = false;
+      }
+      const liveBodyBoxes = bodyBoxes.filter(box => box.root?.visible !== false);
+
       const forestAnchors = extractForestAnchors(THREE, forestMeshes, heightfield, {
         cell: 13,
         maxTrees: 3200,
-        bodyBoxes,
+        bodyBoxes: liveBodyBoxes,
         terraceSlabBoxes
       });
-      return { gltfScene: scene, heightfield, bodyBoxes, buildingSpecs, openTerraceSpecs, terraceSlabBoxes, forestAnchors };
+      return { gltfScene: scene, heightfield, bodyBoxes: liveBodyBoxes, buildingSpecs, openTerraceSpecs, terraceSlabBoxes, forestAnchors, siteRepair };
     }).catch(err => {
       cachedAssetPromise = null;
       throw err;
@@ -887,7 +903,7 @@ export function createOpenWorldBuilder(asset) {
   return function buildOpenWorld(b, a) {
     const { THREE, M, at, B, C, plaque, lantern, pine, ginkgo, boulder, waterUniforms, weatherUniforms, waterReflectUniforms, soundscape } = b;
     const root = a.root;
-    const { gltfScene, heightfield, bodyBoxes, buildingSpecs = [], openTerraceSpecs = [], terraceSlabBoxes = [], forestAnchors = [] } = asset;
+    const { gltfScene, heightfield, bodyBoxes, buildingSpecs = [], openTerraceSpecs = [], terraceSlabBoxes = [], forestAnchors = [], siteRepair = {shifted: 0, submerged: 0, validBuildings: buildingSpecs.length} } = asset;
 
     const wU = weatherUniforms || {
       uWeatherWet: { value: 0 },
@@ -985,7 +1001,8 @@ export function createOpenWorldBuilder(asset) {
 
     // Upgrade true enclosed halls with swept Chinese roofs, ridges, Dougong brackets, palace portals,
     // deep bedrock retaining podiums, and carved mountain terrace retaining walls (ZERO floating slabs or flooded homes!)
-    const archStats = buildSweptChineseArchitecture(THREE, root, buildingSpecs, {
+    const liveBuildingSpecs = buildingSpecs.filter(spec => !spec.__siteInvalid);
+    const archStats = buildSweptChineseArchitecture(THREE, root, liveBuildingSpecs, {
       temple: matRoofTemple,
       jade: matRoofJade,
       slate: matRoofSlate,
@@ -1205,6 +1222,9 @@ export function createOpenWorldBuilder(asset) {
       waterReflectionHidden: [...waterMeshes, grassCarpet.mesh],
       archStats: {
         buildingsUpgraded: archStats.buildingsUpgraded,
+        buildingSiteShifted: siteRepair.shifted,
+        buildingSitesSubmerged: siteRepair.submerged,
+        buildingSitesValid: siteRepair.validBuildings,
         lanterns: archStats.lanterns + streetStats.streetLanterns,
         trees: forestStats.trees,
         shrubs: forestStats.shrubs,
