@@ -25,7 +25,13 @@ const {chromium}=require('playwright-core');
     await page.waitForFunction(()=>__g.npcSocial?.().scene==='water-check',{timeout:5000});
     const water=await page.evaluate(()=>__g.npcSocial());
     assert.deepEqual(water.people,['理缆水手','双溪船娘']);
+    await page.evaluate(()=>__g.WORLD.go('wudang'));
+    await page.waitForFunction(()=>__g.WORLD.id==='wudang'&&__g.P.mode==='walk',{timeout:120000});
+    await page.waitForFunction(()=>__g.npcSocial?.().scene==='cloud-hands',{timeout:5000});
+    const mountain=await page.evaluate(()=>({social:__g.npcSocial(),people:__g.npcs.filter(n=>['传习道人','习拳弟子'].includes(n.schedule?.name)).map(n=>({name:n.schedule.name,scene:n.socialScene,key:n.socialKey}))}));
+    assert.deepEqual(mountain.social.people,['传习道人','习拳弟子']);
+    assert.ok(mountain.people.every(person=>person.scene==='cloud-hands'&&person.key.includes('cloud-hands')),JSON.stringify(mountain));
     assert.deepEqual(errors,[]);
-    console.log('Passed: authored NPC pair scenes fire and reset across streamed regions.',JSON.stringify({town:town.social,water}));
+    console.log('Passed: authored NPC pair scenes fire and reset across streamed regions.',JSON.stringify({town:town.social,water,mountain:mountain.social}));
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
