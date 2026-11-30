@@ -318,13 +318,27 @@ export function buildOpenWorldLife({
     }
     if (actor.hpBar) actor.hpBar.visible = false;
     if (actor.telegraphRing) actor.telegraphRing.material.opacity = 0;
-    actor.greetT = 2.4;
+    // Combat resolution is not a social greeting.  The previous code reused
+    // greetT here, which drove the generic NPC palms-together pose immediately
+    // after the foe's HP reached zero.  Clear every greeting/ritual pose so a
+    // defeated fighter visibly returns to a guarded recovery stance instead.
+    actor.greetT = 0;
+    actor.gy = actor.yaw;
+    actor.combatResolution = viaRealtime ? 'subdued' : 'negotiated';
+    if (actor.f) {
+      actor.f.palms = 0;
+      actor.f.bow = 0;
+      actor.f.swing = 0;
+    }
 
     if (actor.isBandit && !actor.defeated) {
       actor.defeated = true;
       a.ledger?.earn?.(`江湖行侠 · ${actor.spec.name}`, actor.spec.reward || 20, actor.spec.reward || 20);
       reputation?.recordHeroicDeed?.(`实战击退「${actor.spec.title || '拦路山匪'}」${actor.spec.name}，获赏四方钱 ${actor.spec.reward || 20}`);
     } else if (actor.isEnforcer) {
+      // A law-enforcement defeat is a surrender/recovery state.  Keep the
+      // patrol present, but prevent heat-driven re-engagement every frame.
+      actor.surrendered = true;
       a.stageLine?.({ speaker: actor.displayName, text: '少侠武艺高强，但切记不可在门派辖境伤及无辜！', duration: 3.8 });
     } else {
       a.stageLine?.({
@@ -559,6 +573,7 @@ export function buildOpenWorldLife({
       duel: { active: false, hp: 120, maxHp: 120, cooldown: 0.7, telegraph: 0, lungeT: 0, hitStun: 0, kbX: 0, kbZ: 0 },
       ci: -1, tx: -1, fixed: true, t: ei * 2.3, dur: Infinity, yaw: 0, y0: 0,
       gd: 0, greetT: 0, gy: 0, warnCd: 0,
+      surrendered: false,
       upd(actor, dt) {
         actor.promptPos.set(actor.p.x, actor.p.y + 1.4, actor.p.z);
         const visitor = a.visitor?.();
@@ -570,7 +585,11 @@ export function buildOpenWorldLife({
         const dist = Math.hypot(pp.x - actor.p.x, pp.z - actor.p.z);
 
         // Automatically pursue & engage wanted players who disturbed public order in this sect's jurisdiction!
-        if (heat > 0 && dist < 48 && !actor.duel.active) {
+        if (actor.surrendered) {
+          actor.duel.active = false;
+          if (actor.hpBar) actor.hpBar.visible = false;
+          if (actor.telegraphRing) actor.telegraphRing.material.opacity = 0;
+        } else if (heat > 0 && dist < 48 && !actor.duel.active) {
           actor.duel.active = true;
           actor.duel.hp = actor.duel.maxHp;
           actor.warnCd = 12;
@@ -917,7 +936,7 @@ export function buildOpenWorldLife({
     const fx = forward ? forward.x : 0, fz = forward ? forward.z : 1;
 
     for (const actor of fighters) {
-      if (actor.defeated) continue;
+      if (actor.defeated || actor.surrendered) continue;
       const dx = actor.p.x - origin.x, dz = actor.p.z - origin.z;
       const dist = Math.hypot(dx, dz);
       if (dist > 5.4) continue;
@@ -1129,6 +1148,15 @@ export function buildOpenWorldLife({
         crowdStrollers: crowdActors.length,
         sparringMasters: residents.filter(r => r.spec.spar).length,
         activeDuels: fighters.filter(f => f.duel?.active).length,
+        fighterStates: fighters.map(f => ({
+          name: f.displayName,
+          defeated: Boolean(f.defeated),
+          surrendered: Boolean(f.surrendered),
+          resolution: f.combatResolution || '',
+          active: Boolean(f.duel?.active),
+          hp: Number(f.duel?.hp ?? 0),
+          palms: Number(f.f?.palms ?? 0)
+        })),
         encounters: encounters.length,
         boats: movers.filter(m => m.kind === 'boat').length,
         caravans: movers.filter(m => m.kind === 'caravan').length,

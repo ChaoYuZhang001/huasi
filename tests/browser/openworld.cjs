@@ -142,6 +142,9 @@ async function verify() {
     }
     const afterQuest = await page.evaluate(() => __g.openWorldQuests());
     assert.ok(afterQuest && afterQuest.completedCount >= 1 && afterQuest.activeId === 'highway-bandit', `expected town-spar quest completed & advanced, got ${JSON.stringify(afterQuest)}`);
+    const resolvedFighters = await page.evaluate(() => (__g.openWorldLife()?.fighterStates || []).filter(f => f.resolution));
+    assert.ok(resolvedFighters.length >= 1, `expected a resolved fighter state, got ${JSON.stringify(resolvedFighters)}`);
+    assert.ok(resolvedFighters.every(f => f.active === false && f.palms < 0.08), `resolved fighters must leave combat without palms-together pose: ${JSON.stringify(resolvedFighters)}`);
     // Return to town start before horse gallop check
     await page.evaluate(([x, y, z]) => { __g.P.pos.set(x, y, z); __g.P.camY = y; __g.P.yaw = -1.12; __g.P.vel.set(0, 0, 0); }, startState.pos);
     const dashOk = await page.evaluate(() => __g.triggerWindDash());
