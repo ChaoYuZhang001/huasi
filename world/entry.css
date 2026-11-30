@@ -173,3 +173,24 @@ body[data-visual-style="hd2d"] #ov:not([data-entry-state="paused"]){background:
   linear-gradient(0deg,#17251ea8,transparent 42%),
   url('../tex/sansi-town-arrival.webp') 53% center/cover no-repeat,#253a31}
 body[data-visual-style="hd2d"] #ov:not([data-entry-state="paused"]) .entry-panel{border-color:#c9ac7285;border-top-color:#e0ba6d;background:#1a2a22f2}
+
+/* The character roster opens with a focused traveller preview. This borrows
+   the continuity of a character select scene while keeping the existing
+   eight radio inputs, save fields and 3D avatar handoff unchanged. */
+#entrySpotlight{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;align-items:center;margin:0 0 12px;padding:8px;border:1px solid rgba(224,190,119,.38);border-left:3px solid #d7ae67;background:linear-gradient(105deg,rgba(255,231,177,.12),rgba(38,53,43,.55));min-height:92px;overflow:hidden}
+#entrySpotlight.is-switching{animation:entrySpotlightIn .34s ease-out both}
+@keyframes entrySpotlightIn{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}
+.entry-spotlight-portrait{width:86px;height:76px;overflow:hidden;background:#e6e0d6;border:1px solid rgba(232,196,90,.38);box-shadow:0 4px 18px rgba(0,0,0,.28)}
+.entry-spotlight-portrait img{width:100%;height:100%;object-fit:cover;display:block}
+.entry-spotlight-copy{min-width:0;display:grid;gap:2px;text-align:left}
+#entrySpotlightEyebrow{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#e6c98d;opacity:.78}
+#entrySpotlightName{font:500 22px/1.2 "Songti SC","STSong","Noto Serif CJK SC",serif;letter-spacing:.12em;color:#f5e2b4}
+#entrySpotlightRole{font-size:11px;letter-spacing:.16em;color:#cfbd98}
+#entrySpotlightLine{margin:4px 0 0;color:#f0e8d8;font-size:11px;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#entryCharacter label[data-selected="true"]{border-color:#e9c78e;background:linear-gradient(180deg,#455044,#303a33);box-shadow:0 0 0 1px rgba(238,210,145,.25),0 6px 16px rgba(0,0,0,.2);transform:translateY(-1px)}
+#entryCharacter label[data-selected="true"] small{color:#ead29f}
+#entryCharacter label{transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease}
+body[data-visual-style="hd2d"] #entrySpotlight{border-color:rgba(239,210,145,.58);background:linear-gradient(105deg,rgba(250,226,166,.18),rgba(44,59,46,.72));box-shadow:0 8px 26px rgba(15,20,16,.25)}
+body[data-visual-style="hd2d"] #entrySpotlightName{color:#f8e7b4;text-shadow:0 2px 12px #000}
+@media(max-width:740px){#entrySpotlight{grid-template-columns:74px minmax(0,1fr);min-height:82px;padding:7px;gap:10px}.entry-spotlight-portrait{width:74px;height:66px}#entrySpotlightName{font-size:19px}#entrySpotlightLine{font-size:10px}}
+@media(prefers-reduced-motion:reduce){#entrySpotlight.is-switching{animation:none}#entryCharacter label{transition:none}}
