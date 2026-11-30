@@ -14,6 +14,9 @@ import {classifyWorldPart} from './relief-atlas.js';
 import {whiteboxAnchor} from './whitebox-world-manifest.js';
 import {PLACES} from './atlas-data.js';
 import {buildOpenWorldLife} from './openworld-life.js';
+import {buildSweptChineseArchitecture, extractForestAnchors, buildInstancedForestAndRocks} from './openworld-architecture.js';
+import {buildOpenWorldProps} from './openworld-physics.js';
+import {createReputationSystem} from './openworld-ai.js';
 
 const OPENWORLD_GLB = '../models/terrain/sansi-world-whitebox-current.glb';
 const WATER_SURFACE_Y = -3.5;
@@ -395,47 +398,51 @@ function makeOpenWorldArchMaterial(THREE, variant, weatherUniforms) {
   return mat;
 }
 
-// Seamless world-space animated jade-turquoise river & sea shader (ZERO checkerboard at any altitude!)
-function makeOpenWorldWaterMaterial(THREE, waterUniforms) {
+// Seamless world-space animated jade-turquoise river & sea shader with REAL planar mirror reflections!
+function makeOpenWorldWaterMaterial(THREE, waterUniforms, reflectUniforms = null) {
   const mat = new THREE.MeshStandardMaterial({
     color: 0x1e5556,
     roughness: 0.14,
     metalness: 0.24,
     transparent: true,
-    opacity: 0.90
+    opacity: 0.91
   });
   mat.onBeforeCompile = shader => {
     shader.uniforms.uWaterTime = waterUniforms.uWaterTime;
     shader.uniforms.uWaterSun = waterUniforms.uWaterSun;
     shader.uniforms.uWaterSky = waterUniforms.uWaterSky;
     shader.uniforms.uWaterGlow = waterUniforms.uWaterGlow;
-    shader.vertexShader = `varying vec3 owWatPos;\n` + shader.vertexShader
+    shader.uniforms.uReflectTex = reflectUniforms?.uReflectTex || { value: null };
+    shader.uniforms.uReflectMatrix = reflectUniforms?.uReflectMatrix || { value: new THREE.Matrix4() };
+    shader.uniforms.uReflectStrength = reflectUniforms?.uReflectStrength || { value: 0.0 };
+
+    shader.vertexShader = `uniform mat4 uReflectMatrix; varying vec3 owWatPos; varying vec4 owRefUv;\n` + shader.vertexShader
       .replace('#include <project_vertex>', `#include <project_vertex>
-        owWatPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
+        vec4 owWp4 = modelMatrix * vec4(transformed, 1.0);
+        owWatPos = owWp4.xyz;
+        owRefUv = uReflectMatrix * owWp4;`);
     shader.fragmentShader = `uniform float uWaterTime; uniform vec3 uWaterSun; uniform vec3 uWaterSky; uniform vec3 uWaterGlow;
-      varying vec3 owWatPos;
+      uniform sampler2D uReflectTex; uniform float uReflectStrength;
+      varying vec3 owWatPos; varying vec4 owRefUv;
       ${GLSL_NOISE_HELPERS}\n` + shader.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
-        // Multi-scale world-space flowing currents (zero repeating UV tile grid!)
         float t = uWaterTime;
         float flowA = owNoise(owWatPos.xz * 0.055 + vec2(t * 0.24, t * 0.08));
         float flowB = owNoise(owWatPos.xz * 0.19 - vec2(t * 0.36, -t * 0.19));
         float fineR = owNoise(owWatPos.xz * 0.85 + vec2(t * 0.72, t * 0.41));
         float wave = flowA * 0.48 + flowB * 0.34 + fineR * 0.18;
 
-        // Open ocean to the far east deepens to rich cerulean-jade; inland river is warm emerald-jade
         float openSea = smoothstep(740.0, 960.0, owWatPos.x);
-        vec3 riverDeep = vec3(0.08, 0.27, 0.29);
-        vec3 riverJade = vec3(0.16, 0.43, 0.41);
-        vec3 seaDeep   = vec3(0.07, 0.22, 0.34);
-        vec3 seaMid    = vec3(0.13, 0.36, 0.46);
+        vec3 riverDeep = vec3(0.07, 0.24, 0.26);
+        vec3 riverJade = vec3(0.14, 0.39, 0.38);
+        vec3 seaDeep   = vec3(0.06, 0.20, 0.31);
+        vec3 seaMid    = vec3(0.12, 0.33, 0.43);
         vec3 baseDeep = mix(riverDeep, seaDeep, openSea);
         vec3 baseMid  = mix(riverJade, seaMid, openSea);
         vec3 col = mix(baseDeep, baseMid, smoothstep(0.25, 0.78, wave));
 
-        // Soft sunlit foam wisps on wave crests
         float crest = smoothstep(0.68, 0.90, wave);
-        col = mix(col, vec3(0.68, 0.84, 0.83), crest * 0.24);
+        col = mix(col, vec3(0.68, 0.84, 0.83), crest * 0.22);
         diffuseColor.rgb = col;`)
       .replace('#include <tonemapping_fragment>', `{
         vec3 wV = normalize(cameraPosition - owWatPos);
@@ -445,17 +452,25 @@ function makeOpenWorldWaterMaterial(THREE, waterUniforms) {
         float nz = (owNoise(owWatPos.xz * 0.28 + vec2(3.7, t * 0.38)) - 0.5) * 0.20
                  + (owNoise(owWatPos.xz * 1.15 + vec2(t * 0.65, 5.1)) - 0.5) * 0.09;
         vec3 wN = normalize(vec3(nx, 1.0, nz));
-        float fres = pow(1.0 - clamp(dot(wN, wV), 0.0, 1.0), 3.2);
+        float fres = pow(1.0 - clamp(dot(wN, wV), 0.0, 1.0), 2.8);
         vec3 skyRefl = mix(uWaterSky * 0.38, uWaterSky * 0.86, fres);
+
+        // Live Planar Mirror Reflection of mountains, bridges & swept-eave temples distorted by ripples!
+        if (uReflectStrength > 0.01 && owRefUv.w > 0.01) {
+          vec2 rUv = owRefUv.xy / owRefUv.w + vec2(nx, nz) * 0.14;
+          vec3 planarCol = texture2D(uReflectTex, clamp(rUv, vec2(0.01), vec2(0.99))).rgb;
+          skyRefl = mix(skyRefl, planarCol, clamp(uReflectStrength, 0.0, 0.85));
+        }
+
         vec3 wH = normalize(normalize(uWaterSun) + wV);
         float spec = pow(max(dot(wN, wH), 0.0), 86.0) * max(uWaterSun.y, 0.06);
         float sheen = pow(max(dot(wN, wH), 0.0), 14.0) * 0.16 * max(uWaterSun.y, 0.06);
-        gl_FragColor.rgb = mix(gl_FragColor.rgb, skyRefl, clamp(fres * 0.48 + 0.06, 0.0, 0.56));
-        gl_FragColor.rgb += uWaterGlow * (spec * 1.45 + sheen);
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, skyRefl, clamp(fres * 0.58 + 0.16, 0.0, 0.72));
+        gl_FragColor.rgb += uWaterGlow * (spec * 1.55 + sheen);
       }
       #include <tonemapping_fragment>`);
   };
-  mat.customProgramCacheKey = () => 'sansi-openworld-water-v2';
+  mat.customProgramCacheKey = () => 'sansi-openworld-water-reflect-v3';
   return mat;
 }
 
@@ -659,6 +674,7 @@ function createStreamingGrassCarpet(THREE, root, heightfield, weatherUniforms, {
   }
 
   return {
+    mesh,
     update(dt, px, pz, boxes) {
       timeU.value += Math.min(0.06, Math.max(0, dt || 0));
       if (Number.isFinite(px) && Number.isFinite(pz)) snapAround(px, pz, boxes);
@@ -679,6 +695,8 @@ export async function preloadOpenWorldAsset(THREE) {
       scene.updateMatrixWorld(true);
       const heightfield = new SpatialTerrainIndex();
       const bodyBoxes = [];
+      const buildingSpecs = [];
+      const forestMeshes = [];
       const box = new THREE.Box3();
 
       scene.traverse(o => {
@@ -701,7 +719,9 @@ export async function preloadOpenWorldAsset(THREE) {
           o.visible = false;
           return;
         }
-        if (role === 'terrain' || role === 'pad') {
+        if (role === 'forest') {
+          forestMeshes.push(o);
+        } else if (role === 'terrain' || role === 'pad') {
           heightfield.addMesh(o, THREE, role === 'pad' ? 1 : 0);
         } else if (role === 'road' || role === 'stone' || /04_Bridges|05_Yanhui_Ferry/.test(path)) {
           heightfield.addMesh(o, THREE, /04_Bridges/.test(path) ? 3 : 2);
@@ -716,10 +736,17 @@ export async function preloadOpenWorldAsset(THREE) {
               y0: box.min.y, y1: box.max.y,
               z0: box.min.z + 0.35, z1: box.max.z - 0.35
             });
+            buildingSpecs.push({
+              path,
+              x0: box.min.x, x1: box.max.x,
+              y0: box.min.y, y1: box.max.y,
+              z0: box.min.z, z1: box.max.z
+            });
           }
         }
       });
-      return { gltfScene: scene, heightfield, bodyBoxes };
+      const forestAnchors = extractForestAnchors(THREE, forestMeshes, heightfield, { cell: 15, maxTrees: 1550 });
+      return { gltfScene: scene, heightfield, bodyBoxes, buildingSpecs, forestAnchors };
     }).catch(err => {
       cachedAssetPromise = null;
       throw err;
@@ -730,9 +757,9 @@ export async function preloadOpenWorldAsset(THREE) {
 
 export function createOpenWorldBuilder(asset) {
   return function buildOpenWorld(b, a) {
-    const { THREE, M, at, B, C, plaque, lantern, pine, ginkgo, boulder, waterUniforms, weatherUniforms } = b;
+    const { THREE, M, at, B, C, plaque, lantern, pine, ginkgo, boulder, waterUniforms, weatherUniforms, waterReflectUniforms, soundscape } = b;
     const root = a.root;
-    const { gltfScene, heightfield, bodyBoxes } = asset;
+    const { gltfScene, heightfield, bodyBoxes, buildingSpecs = [], forestAnchors = [] } = asset;
 
     const wU = weatherUniforms || {
       uWeatherWet: { value: 0 },
@@ -754,12 +781,7 @@ export function createOpenWorldBuilder(asset) {
     const matTerrain = makeOpenWorldTerrainMaterial(THREE, wU, { isPad: false });
     const matPad     = makeOpenWorldTerrainMaterial(THREE, wU, { isPad: true });
     const matFerry   = makeOpenWorldFerryMaterial(THREE, wU);
-    const matWater   = makeOpenWorldWaterMaterial(THREE, watU);
-    const matForest  = [
-      makeOpenWorldForestMaterial(THREE, 0x264c2c, wU),
-      makeOpenWorldForestMaterial(THREE, 0x325a34, wU),
-      makeOpenWorldForestMaterial(THREE, 0x41683a, wU)
-    ];
+    const matWater   = makeOpenWorldWaterMaterial(THREE, watU, waterReflectUniforms);
     const matRoad       = makeOpenWorldArchMaterial(THREE, 'road', wU);
     const matRoofTemple = makeOpenWorldArchMaterial(THREE, 'roofTemple', wU);
     const matRoofJade   = makeOpenWorldArchMaterial(THREE, 'roofJade', wU);
@@ -771,13 +793,19 @@ export function createOpenWorldBuilder(asset) {
     const matTimber     = makeOpenWorldArchMaterial(THREE, 'timber', wU);
     const matGold       = M.gold || matRoofGold;
 
-    let fIdx = 0, rIdx = 0;
+    const waterMeshes = [];
+    let rIdx = 0;
     worldModel.traverse(o => {
       if (!o.isMesh) return;
       const path = o.userData.__owPath || ancestryOf(o);
       const role = o.userData.__owRole || classifyWorldPart(path, '');
       const hadNoNormals = Boolean(o.userData.__owHadNoNormals);
-      if (role === 'review' || role === 'section') {
+      // Hide raw low-poly cone forest massing & boxy whitebox flat roofs (replaced by swept Chinese roofs & instanced forests!)
+      if (role === 'review' || role === 'section' || (role === 'forest' && forestAnchors.length > 0)) {
+        o.visible = false;
+        return;
+      }
+      if (role === 'roof' && /building-/.test(path) && /坡屋面|屋脊/.test(path)) {
         o.visible = false;
         return;
       }
@@ -794,8 +822,7 @@ export function createOpenWorldBuilder(asset) {
       } else if (role === 'water') {
         o.material = matWater;
         if (rIdx++ > 0) o.position.y += 0.12;
-      } else if (role === 'forest') {
-        o.material = matForest[(fIdx++) % matForest.length];
+        waterMeshes.push(o);
       } else if (role === 'road') {
         o.material = matRoad;
         o.position.y += 0.16;
@@ -818,19 +845,38 @@ export function createOpenWorldBuilder(asset) {
     });
     root.add(worldModel);
 
-    // Expansive surrounding sea horizon with the same seamless world-space water shader
+    // Upgrade all 79 authored halls with authentic curved Chinese swept-eave roofs, colonnades & glowing lanterns!
+    const archStats = buildSweptChineseArchitecture(THREE, root, buildingSpecs, {
+      temple: matRoofTemple,
+      jade: matRoofJade,
+      slate: matRoofSlate,
+      ridge: matRoofGold,
+      timber: matTimber,
+      stone: matStone
+    });
+
+    // Replace raw cone forest massing with ~1,550 multi-tier GPU-instanced Chinese trees & 280 cliff boulders!
+    const forestStats = buildInstancedForestAndRocks(THREE, root, forestAnchors, heightfield, wU, M);
+
+    // Expansive surrounding sea horizon with real-time planar mirror reflection water shader
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(5200, 3800).rotateX(-Math.PI / 2), matWater);
     sea.name = 'openworld-sea';
     sea.position.set(160, WATER_SURFACE_Y - 0.12, 80);
     sea.receiveShadow = true;
     root.add(sea);
+    waterMeshes.push(sea);
 
     for (const box of bodyBoxes) a.obstacle(box);
 
-    const floorAt = (x, z, ymax = Infinity) => {
-      const onIsland = Math.hypot(x - 960, z - 480) <= 62;
-      if (!onIsland && (x < -868 || x > 868 || z < -468 || z > 468)) return -Infinity;
+    const rawFloorAt = (x, z, ymax = Infinity) => {
+      const onIsland = Math.hypot(x - 960, z - 480) <= 68;
+      if (!onIsland && (x < -895 || x > 1030 || z < -500 || z > 540)) return -Infinity;
       const y = heightfield.sampleFloor(x, z, ymax);
+      return Number.isFinite(y) ? y : -Infinity;
+    };
+
+    const floorAt = (x, z, ymax = Infinity) => {
+      const y = rawFloorAt(x, z, ymax);
       if (!Number.isFinite(y)) return -Infinity;
       if (y < WALKABLE_WATER_FLOOR) return -Infinity;
       return y;
@@ -955,14 +1001,37 @@ export function createOpenWorldBuilder(asset) {
     // Streaming 560-tuft organic clumped swaying meadow grass carpet strictly off bridges & stone plazas
     const grassCarpet = createStreamingGrassCarpet(THREE, root, heightfield, wU, { count: 560, radius: 38 });
 
-    // Living open-world ecosystem: residents, sparring masters, river boats, caravans, cranes & personal steed
+    // Systemic chivalry / reputation & interactive pushable/destructible props
+    const reputation = createReputationSystem({
+      onEvent(ev) {
+        a.stageLine?.({ speaker: ev.speaker, text: ev.text, duration: 4.5 });
+        a.refreshGuide?.();
+      }
+    });
+    const props = buildOpenWorldProps({
+      THREE,
+      root,
+      settlementSpawns,
+      floorAt,
+      M,
+      onImpact(prop, res) {
+        soundscape?.playPropImpact?.(prop.sound, res.broke);
+      },
+      onBreak(prop) {
+        const place = PLACES.find(p => p.region === prop.region);
+        reputation.recordPropertyDamage(place?.name || '镇集');
+      }
+    });
+
+    // Living open-world ecosystem: residents, sparring masters, bandit encounters, traffic AI, cranes & personal steed
     const life = buildOpenWorldLife({
       THREE,
       root,
       a,
       settlementSpawns,
       floorAt,
-      waterY: WATER_SURFACE_Y
+      waterY: WATER_SURFACE_Y,
+      reputation
     });
 
     // Default spawn on the broad lush 三四镇 riverfront looking east across the grand bridge & northern mountains
@@ -979,13 +1048,25 @@ export function createOpenWorldBuilder(asset) {
       isOpenWorld: true,
       spawn: spawnPose,
       floorAt,
+      rawFloorAt,
+      waterY: WATER_SURFACE_Y,
+      waterReflectionHidden: [...waterMeshes, grassCarpet.mesh],
+      archStats: {
+        buildingsUpgraded: archStats.buildingsUpgraded,
+        lanterns: archStats.lanterns,
+        trees: forestStats.trees,
+        boulders: forestStats.boulders
+      },
       settlementSpawns,
       settlementYaws,
       discovered,
       life,
-      guide: 'WASD 漫游全境 · Shift 疾行 · X 唤马驰骋 · G 御风巡山 · R 切换天时 · 靠近驻地碑按 E 进详图',
+      props,
+      reputation,
+      guide: 'WASD 漫游全境 · Shift 疾行 · X 唤马 · G 御风 · R 烟雨晴雪 · 入江可游渡 · 靠近驻地碑按 E 进详图',
       guideText() {
-        return `无缝全境山河（已踏勘 ${discovered.size}/20 境）· X 唤马 · G 御风 · R 烟雨晴雪 · 靠近界碑按 E 进详图`;
+        const rep = reputation.snapshot();
+        return `全境山河（${discovered.size}/20 境 · ${rep.rank}）· X 唤马 · G 御风 · R 天时 · 入水可游 · E 进详图`;
       },
       locate(p) {
         const hit = nearestOpenWorldPlace(p.x, p.z);
@@ -996,8 +1077,10 @@ export function createOpenWorldBuilder(asset) {
       tick(dt) {
         const visitor = a.visitor?.();
         const pos = visitor?.pos;
+        reputation.tick(dt);
         if (pos) {
           grassCarpet.update(dt, pos.x, pos.z, bodyBoxes);
+          props.tick(dt, pos, visitor.vel, { mounted: Boolean(visitor.steed) });
           const near = nearestOpenWorldPlace(pos.x, pos.z);
           if (near && near.dist < 62 && near.place.region !== lastZoneId) {
             lastZoneId = near.place.region;

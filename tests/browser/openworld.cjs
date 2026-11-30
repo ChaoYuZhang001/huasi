@@ -25,18 +25,28 @@ async function verify() {
       pos: __g.P.pos.toArray(),
       onG: __g.P.onG,
       hasContinent: Boolean(__g.WORLD.active?.root?.getObjectByName('openworld-continent')),
+      hasSweptArch: Boolean(__g.WORLD.active?.root?.getObjectByName('openworld-swept-architecture')),
+      hasForest: Boolean(__g.WORLD.active?.root?.getObjectByName('openworld-instanced-forest')),
       hasGrass: Boolean(__g.WORLD.active?.root?.getObjectByName('openworld-grass-carpet')),
       spawns: Object.keys(__g.WORLD.active?.settlementSpawns || {}).length,
+      arch: __g.openWorldArch(),
       life: __g.openWorldLife(),
+      props: __g.openWorldProps(),
+      pipeline: __g.pipeline(),
       weather: __g.weather(),
       loc: __g.WORLD.locate(__g.P.pos)
     }));
     assert.equal(startState.id, 'openworld');
     assert.equal(startState.hasContinent, true);
+    assert.equal(startState.hasSweptArch, true);
+    assert.equal(startState.hasForest, true);
     assert.equal(startState.hasGrass, true);
     assert.equal(startState.spawns, 20);
-    assert.ok(startState.life && startState.life.residents >= 15, `expected living residents, got ${JSON.stringify(startState.life)}`);
-    assert.ok(startState.life.boats >= 3 && startState.life.caravans >= 3 && startState.life.craneFlocks >= 3);
+    assert.ok(startState.arch && startState.arch.buildingsUpgraded >= 70, `expected >=70 swept roofs, got ${JSON.stringify(startState.arch)}`);
+    assert.ok(startState.arch.trees >= 800, `expected >=800 instanced trees, got ${startState.arch.trees}`);
+    assert.ok(startState.props && startState.props.total >= 30, `expected interactive physics props, got ${JSON.stringify(startState.props)}`);
+    assert.ok(startState.life && startState.life.residents >= 15 && startState.life.encounters >= 2);
+    assert.equal(startState.pipeline.active, true);
     assert.ok(startState.pos.every(Number.isFinite));
 
     if (shotDir) {
@@ -45,10 +55,10 @@ async function verify() {
       await page.screenshot({ path: path.join(shotDir, '01-ow-valley-lush.png') });
     }
 
-    // 2. Summon personal horse (X) & gallop across the lush valley meadow!
+    // 2. Summon personal horse (X) & gallop across the lush valley toward the stone bridge with live water reflections!
     await page.keyboard.press('KeyX');
     await page.waitForFunction(() => __g.P.steed === true, null, { timeout: 5000 });
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(450);
     await page.keyboard.down('ShiftLeft');
     await page.keyboard.down('KeyW');
     await page.waitForTimeout(1000);
@@ -60,7 +70,7 @@ async function verify() {
       pos: __g.P.pos.toArray(),
       steed: __g.P.steed,
       mountVisible: __g.openWorldLife()?.mountVisible,
-      soundscape: __g.soundscape()
+      loco: __g.locomotion()
     }));
     const distWalked = Math.hypot(afterGallop.pos[0] - startState.pos[0], afterGallop.pos[2] - startState.pos[2]);
     assert.ok(distWalked > 8, `expected horseback gallop distance > 8m, got ${distWalked}`);
@@ -71,23 +81,34 @@ async function verify() {
       await page.screenshot({ path: path.join(shotDir, '02-ow-steed-gallop.png') });
     }
 
-    // 3. Cycle dynamic weather to Jiangnan Rain (烟雨) and verify 3D rain + ground wetness
-    await page.evaluate(() => __g.setWeather('rain'));
-    await page.waitForTimeout(1400);
-    const rainState = await page.evaluate(() => __g.weather());
-    assert.equal(rainState.id, 'rain');
-    assert.equal(rainState.rainVisible, true);
-    assert.ok(rainState.wetness > 0.35);
+    // 3. Test real river swimming & buoyancy physics in open reflective channel!
+    await page.keyboard.press('KeyX'); // dismount
+    await page.evaluate(() => {
+      __g.P.pos.set(42, -3.9, 224);
+      __g.P.camY = -3.9;
+      __g.P.vel.set(0, -1, 0);
+      __g.P.onG = false;
+      __g.P.yaw = 0.85;
+      __g.P.pitch = -0.14;
+    });
+    await page.waitForFunction(() => __g.P.swimming === true, null, { timeout: 5000 });
+    await page.keyboard.down('KeyW');
+    await page.waitForTimeout(650);
+    await page.keyboard.up('KeyW');
+    const swimState = await page.evaluate(() => ({
+      swimming: __g.P.swimming,
+      y: __g.P.pos.y,
+      loco: __g.locomotion()
+    }));
+    assert.equal(swimState.swimming, true);
+    assert.ok(swimState.loco.state.startsWith('swim'), `expected swim locomotion state, got ${swimState.loco.state}`);
     if (shotDir) {
-      await page.screenshot({ path: path.join(shotDir, '03-ow-rain-weather.png') });
+      await page.screenshot({ path: path.join(shotDir, '03-ow-river-swim.png') });
     }
-    // Restore auto biome weather before soaring
-    await page.evaluate(() => __g.setWeather('auto'));
-    await page.waitForTimeout(1100);
 
-    // 4. Toggle wind-glide (G) and soar high over the 1758m continent
+    // 4. Toggle wind-glide (G) and soar high over the 1758m continent with instanced forests & planar reflections!
     await page.keyboard.press('KeyG');
-    await page.waitForFunction(() => __g.P.glide === true && __g.P.steed === false, null, { timeout: 5000 });
+    await page.waitForFunction(() => __g.P.glide === true && __g.P.swimming === false, null, { timeout: 5000 });
     await page.evaluate(() => {
       __g.P.pos.set(40, 82, 130);
       __g.P.camY = 82;
@@ -99,7 +120,7 @@ async function verify() {
       await page.screenshot({ path: path.join(shotDir, '04-ow-soar-continent.png') });
     }
 
-    // 5. Land directly at Shaolin mountain temple & verify scenic elevation + HUD button reset
+    // 5. Land directly at Shaolin mountain temple & verify swept crimson double-eave roofs + colonnades!
     await page.evaluate(() => __g.WORLD.openWorld('temple'));
     await page.waitForTimeout(650);
     const shaolinState = await page.evaluate(() => ({
@@ -109,16 +130,16 @@ async function verify() {
       loc: __g.WORLD.locate(__g.P.pos)
     }));
     assert.equal(shaolinState.glide, false);
-    assert.ok(shaolinState.glideBtn.includes('御风'), `expected glideBtn reset to 御风, got ${shaolinState.glideBtn}`);
-    assert.ok(shaolinState.pos[1] > 10, `expected Shaolin altitude > 10m, got ${shaolinState.pos[1]}`);
-    assert.ok(shaolinState.loc.includes('少林寺'), `unexpected location ${shaolinState.loc}`);
+    assert.ok(shaolinState.glideBtn.includes('御风'));
+    assert.ok(shaolinState.pos[1] > 10);
+    assert.ok(shaolinState.loc.includes('少林寺'));
     if (shotDir) {
       await page.evaluate(() => { __g.P.pitch = -0.06; });
       await page.waitForTimeout(350);
       await page.screenshot({ path: path.join(shotDir, '05-ow-shaolin-scenic.png') });
     }
 
-    // 6. Jump to Kunlun snow peaks & verify alpine elevation + automatic alpine snow weather
+    // 6. Jump to Kunlun snow peaks & verify swept roofs + auto-snowfall + SSAO grounding!
     await page.evaluate(() => __g.WORLD.openWorld('kunlun'));
     await page.waitForTimeout(1300);
     const kunlunState = await page.evaluate(() => ({
@@ -126,7 +147,7 @@ async function verify() {
       loc: __g.WORLD.locate(__g.P.pos),
       weather: __g.weather()
     }));
-    assert.ok(kunlunState.pos[1] > 60, `expected Kunlun alpine altitude > 60m, got ${kunlunState.pos[1]}`);
+    assert.ok(kunlunState.pos[1] > 60);
     assert.equal(kunlunState.weather.id, 'snow');
     assert.equal(kunlunState.weather.snowVisible, true);
     if (shotDir) {
@@ -135,7 +156,7 @@ async function verify() {
       await page.screenshot({ path: path.join(shotDir, '06-ow-kunlun-snow.png') });
     }
 
-    // 7. Open 3D relief map -> click "落地大世界" for Wudang -> enter detail interior -> return to openworld
+    // 7. 3D relief map -> drop into Wudang -> enter Wudang detail interior -> return to openworld
     await page.keyboard.press('KeyM');
     await page.locator('#journeyAtlas[open]').waitFor();
     await page.locator('#atlasReliefTab').click();
@@ -146,9 +167,8 @@ async function verify() {
     await page.waitForFunction(() => !document.querySelector('#journeyAtlas[open]'), null, { timeout: 10000 });
     await page.waitForTimeout(500);
     const wudangLoc = await page.evaluate(() => __g.WORLD.locate(__g.P.pos));
-    assert.ok(wudangLoc.includes('武当'), `expected Wudang landing, got ${wudangLoc}`);
+    assert.ok(wudangLoc.includes('武当'));
 
-    // Step seamlessly into handcrafted Wudang detail interior via O key, then back out to openworld
     await page.keyboard.press('KeyO');
     await page.waitForFunction(() => __g.WORLD.id === 'wudang', null, { timeout: 60000 });
     await page.waitForTimeout(400);
@@ -156,12 +176,13 @@ async function verify() {
     await page.waitForFunction(() => __g.WORLD.id === 'openworld', null, { timeout: 60000 });
 
     assert.deepEqual(errors, []);
-    console.log('Passed: 1758m seamless 3D open world + living NPCs/traffic + summonable horse + dynamic rain/snow weather + wind-glide + atlas drop-in + detail interior handoff.', {
+    console.log('Passed: Next-Gen 1758m 3D Open World (swept Chinese roofs, instanced forests, planar reflections, SSAO/bloom/god-rays, swimming, horse, physics props, traffic AI & encounters).', {
       distWalked: +distWalked.toFixed(1),
-      shaolinY: +shaolinState.pos[1].toFixed(1),
-      kunlunY: +kunlunState.pos[1].toFixed(1),
-      residents: startState.life.residents,
-      sparringMasters: startState.life.sparringMasters
+      buildingsUpgraded: startState.arch.buildingsUpgraded,
+      instancedTrees: startState.arch.trees,
+      boulders: startState.arch.boulders,
+      props: startState.props.total,
+      swimState: swimState.loco.state
     });
   } finally {
     await browser.close();

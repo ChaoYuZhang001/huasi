@@ -611,6 +611,9 @@ import {enhanceCharacterClothMaterial,animateLivingFigure} from './world/charact
 import {createAmbientAtmosphere} from './world/world-detail.js';
 import {createWeatherSystem} from './world/weather.js';
 import {createWorldSoundscape} from './world/soundscape.js';
+import {createCinematicPipeline,createWaterReflectionRig} from './world/cinematic-pipeline.js';
+import {createLocomotionMachine} from './characters/full-skeleton.js';
+import {evaluateSwimming} from './world/openworld-physics.js';
 const $=id=>document.getElementById(id);
 const TOUCH=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
 const feedbackDiagnostics=createFeedbackDiagnostics({navigatorRef:typeof navigator==='undefined'?null:navigator});
@@ -679,6 +682,9 @@ const chineseAtmosphere=createChineseAtmosphere(THREE);
 const ambientAtmosphere=createAmbientAtmosphere(THREE,scene,{count:TOUCH?80:150,span:34,height:10});
 const weatherSystem=createWeatherSystem(THREE,scene,{touch:TOUCH});
 const worldSoundscape=createWorldSoundscape();
+const cinematicPipeline=createCinematicPipeline(THREE,renderer,{enabled:!TOUCH});
+const waterReflectRig=createWaterReflectionRig(THREE,{width:512,height:256,waterY:-3.5});
+const locomotionMachine=createLocomotionMachine();
 scene.add(sun,sun.target,new THREE.HemisphereLight(0xb7cdf2,0x6a5a4a,1.0));
 const vmSun=new THREE.DirectionalLight(0xffe0b0,2.6);vmScene.add(vmSun,new THREE.HemisphereLight(0xc6d6f2,0x6a5a4a,1.3));
 
@@ -1504,7 +1510,7 @@ function nextTod(){if(tod.k<1)return;manualLightUntil=Date.now()+72e5;tod.from=t
 /* ---------- player state & save ---------- */
 const SV=(window.loadSave?loadSave():{})||{};
 const NAMES=['松间客','听雨人','云中客','拾叶人','看山人','煮茶客','晚钟客','问月人','踏雪人','观云客','栖霞客','抱琴人','扫阶人','闻香客','渡溪人','守灯人'];
-const P={pos:new V3(0,0,54),vel:new V3(),yaw:0,pitch:0,onG:true,eye:1.65,camY:0,bob:0,stepAcc:0,inc:0,mode:'walk',glide:false,steed:false,turnRate:0,mountState:{mounted:false,x:0,y:0,z:0,yaw:0,slopePitch:0,bankRoll:0,travelDist:0},
+const P={pos:new V3(0,0,54),vel:new V3(),yaw:0,pitch:0,onG:true,eye:1.65,camY:0,bob:0,stepAcc:0,inc:0,mode:'walk',glide:false,steed:false,swimming:false,turnRate:0,mountState:{mounted:false,x:0,y:0,z:0,yaw:0,slopePitch:0,bankRoll:0,travelDist:0},
  merit:SV.merit|0,sat:+SV.sat||0,bows:SV.bows|0,gongde:SV.gongde|0,name:SV.name||NAMES[Math.random()*NAMES.length|0],gender:$('entryCharacter').querySelector(':checked').dataset.gender,style:$('entryCharacter').querySelector(':checked').value,view:SV.view==='first'?'first':'third',
  prK:0,prT:0,autoBow:false,greetT:0,greetK:0,avYaw:Math.PI,fish:false,sbT:0};
 // A manual pick (T) holds for two hours, then the local clock takes over again.
@@ -1679,7 +1685,7 @@ function poseFig(f,dt=1/60){if(f.residentLook)updateResidentHead(THREE,f,f.g.pos
  const hang=restingArmAngle(f.player);f.armR.rotation.set(lerp(f.swing,-.55,p),0,lerp(hang,-.28,p));f.armL.rotation.set(lerp(-f.swing,-.55,p),0,lerp(-hang,.28,p));
  if(f.elbR){f.elbR.rotation.set(lerp(-.12,-1.75,p),0,0);f.elbL.rotation.set(lerp(-.12,-1.75,p),0,0);}
  const fc=f.feet.children,sw=f.swing*(1-s);fc[0].position.z=.07+sw*.32;fc[1].position.z=.07-sw*.32;fc[0].position.y=.035+Math.max(0,sw)*.09;fc[1].position.y=.035+Math.max(0,-sw)*.09;
- f.head.rotation.z=Math.sin(tA*.7+f.bk)*.03;if(f.eyes){const phase=(tA*1.1+f.bk)%4.2,b=phase<.13?.15:1.3;f.eyes[0].scale.y=f.eyes[1].scale.y=b*(f.portrait?.34:1);if(f.eyelids)for(const lid of f.eyelids)lid.morphTargetInfluences[0]=phase<.18?Math.sin(Math.PI*phase/.18)**2:0;}figureMotion?.pose(f);if(f.staff)f.staff.visible=f.palms<.25&&f.sit<.2&&f.bow<.25;animateLivingFigure(f,{time:tA,dt,playerPos:P.pos,isPlayer:f===av,inCombat:Boolean(WORLD.combat?.active),inDialogue:Boolean(cardOpen&&stageDialogue.active),gliding:f===av&&P.glide,mounted:f===av&&(P.steed||Boolean(WORLD.transport?.mounted)),speed:f===av?Math.hypot(P.vel.x,P.vel.z):0,turnRate:f===av?P.turnRate:0,windSpeed:weatherSystem.state.windSpeed});if(f.post)f.post(f);stageDialogue.poseNpc(f);if(f===av){WORLD.practice?.pose(f);WORLD.combat?.posePlayer(f);WORLD.transport?.poseSkiff(f);WORLD.transport?.poseGear(f);}}
+ f.head.rotation.z=Math.sin(tA*.7+f.bk)*.03;if(f.eyes){const phase=(tA*1.1+f.bk)%4.2,b=phase<.13?.15:1.3;f.eyes[0].scale.y=f.eyes[1].scale.y=b*(f.portrait?.34:1);if(f.eyelids)for(const lid of f.eyelids)lid.morphTargetInfluences[0]=phase<.18?Math.sin(Math.PI*phase/.18)**2:0;}figureMotion?.pose(f);if(f.staff)f.staff.visible=f.palms<.25&&f.sit<.2&&f.bow<.25;animateLivingFigure(f,{time:tA,dt,playerPos:P.pos,isPlayer:f===av,inCombat:Boolean(WORLD.combat?.active),inDialogue:Boolean(cardOpen&&stageDialogue.active),gliding:f===av&&P.glide,mounted:f===av&&(P.steed||Boolean(WORLD.transport?.mounted)),speed:f===av?Math.hypot(P.vel.x,P.vel.z):0,turnRate:f===av?P.turnRate:0,windSpeed:weatherSystem.state.windSpeed});if(f===av){locomotionMachine.step({dt,inCombat:Boolean(WORLD.combat?.active),gliding:P.glide,swimming:P.swimming,mounted:P.steed||Boolean(WORLD.transport?.mounted),onGround:P.onG,speed:Math.hypot(P.vel.x,P.vel.z),velY:P.vel.y,turnRate:P.turnRate});locomotionMachine.applyToFigure(f,tA,weatherSystem.state.windSpeed);}if(f.post)f.post(f);stageDialogue.poseNpc(f);if(f===av){WORLD.practice?.pose(f);WORLD.combat?.posePlayer(f);WORLD.transport?.poseSkiff(f);WORLD.transport?.poseGear(f);}}
 // The avatar is rebuilt when the visitor changes name or gender. Same builder, same tag.
 function avatarFigure(gender,style=gender==='m'?'lu':'lin'){
  const female=gender==='f',figure=mkFigure({player:female?'f':'m',style,bald:true,robe:{color:new THREE.Color(female?0xa3afc0:0x333a49)},skirt:{color:new THREE.Color(female?0x2c303e:0x393e49)},skin:female?0xd4a88c:0xc89879});
@@ -2148,6 +2154,7 @@ function updPlayer(dt){
  const inOpenWorld=WORLD.id==='openworld';
  const prevYaw=P.avYaw;
  if(inOpenWorld&&P.glide){
+  P.swimming=false;
   const flySp=fast?68:36,l=Math.max(1,Math.hypot(f,s));f/=l;s/=l;
   const sy=Math.sin(P.yaw),cyw=Math.cos(P.yaw);
   const wx=(-sy*f+cyw*s)*flySp,wz=(-cyw*f-sy*s)*flySp;
@@ -2165,6 +2172,26 @@ function updPlayer(dt){
   if(Math.hypot(P.vel.x,P.vel.z)>18&&Math.random()<dt*9){_h.set(P.pos.x+mr(-.8,.8),P.pos.y+.8+mr(-.4,.4),P.pos.z+mr(-.8,.8));puff(_h,-P.vel.x*.08,0,-P.vel.z*.08,.45,.32,0xeef6fa,.28,2.2);}
   return;
  }
+ if(inOpenWorld&&P.swimming){
+  const swimSp=fast?7.4:4.6,l=Math.max(1,Math.hypot(f,s));f/=l;s/=l;
+  const sy=Math.sin(P.yaw),cyw=Math.cos(P.yaw);
+  const wx=(-sy*f+cyw*s)*swimSp,wz=(-cyw*f-sy*s)*swimSp;
+  const accW=Math.min(1,dt*4.5);
+  P.vel.x+=(wx-P.vel.x)*accW;P.vel.z+=(wz-P.vel.z)*accW;P.vel.y=0;
+  P.pos.x=clamp(P.pos.x+P.vel.x*dt,-890,1020);
+  P.pos.z=clamp(P.pos.z+P.vel.z*dt,-495,535);
+  collideXZ(P.pos,.35,1.8);
+  const waterY=WORLD.active?.waterY??-3.5;
+  const rawG=WORLD.active?.rawFloorAt?WORLD.active.rawFloorAt(P.pos.x,P.pos.z,waterY+4):-Infinity;
+  const sw=evaluateSwimming({floorY:rawG,playerY:P.pos.y,waterY,swimming:true});
+  P.pos.y+=(sw.targetY-P.pos.y)*Math.min(1,dt*8);
+  P.camY+=(P.pos.y-P.camY)*Math.min(1,dt*10);
+  P.onG=false;P.mountState.mounted=false;
+  const shs=Math.hypot(P.vel.x,P.vel.z);
+  if(shs>.6){P.stepAcc+=shs*dt;if(P.stepAcc>1.4){P.stepAcc=0;worldSoundscape.playWaterSplash(false);_h.set(P.pos.x,waterY+.08,P.pos.z);puff(_h,mr(-.25,.25),.15,mr(-.25,.25),.75,.55,0xdceef2,.42,2.4);}}
+  if(!sw.swimming){P.swimming=false;P.pos.y=sw.targetY;P.onG=true;stableFoot={id:WORLD.id,x:P.pos.x,y:P.pos.y,z:P.pos.z};msg('已踏岸上行');}
+  return;
+ }
  const ridingSteed=inOpenWorld&&P.steed;
  const sp=ridingSteed?(fast?23.5:11.5):WORLD.transport?.mounted?(fast?17:8):inOpenWorld?(fast?18:6.2):fast?10:walkSpeed(),l=Math.max(1,Math.hypot(f,s));f/=l;s/=l;const sy=Math.sin(P.yaw),cyw=Math.cos(P.yaw);let wx=(-sy*f+cyw*s)*sp,wz=(-cyw*f-sy*s)*sp;if(walkF){if(f||s||BEADS.isOpen())stopWalk();else{const w=autoWalk(dt);if(w){wx=w[0];wz=w[1];}}}const acc=Math.min(1,dt*(ridingSteed?(P.onG?4.8:1.6):P.onG?10:2));
  P.vel.x+=(wx-P.vel.x)*acc;P.vel.z+=(wz-P.vel.z)*acc;P.vel.y-=18*dt;if(keys.Space&&P.onG&&!WORLD.transport?.mounted){P.vel.y=ridingSteed?8.2:inOpenWorld?6.8:5.4;P.onG=false;keys.Space=false;}
@@ -2173,7 +2200,9 @@ function updPlayer(dt){
  // before an unsupported axis can carry the visitor off a bridge or cliff.
  if(wasG||!stableFoot||stableFoot.id!==WORLD.id)stableFoot={id:WORLD.id,x:P.pos.x,y:P.pos.y,z:P.pos.z};
  const stepUp=inOpenWorld?1.45:.55,dropMax=inOpenWorld?1.45:.62;
- const supported=(x,z)=>groundAt(x,z,stableFoot.y+stepUp,.07)>=stableFoot.y-dropMax;
+ const waterY=WORLD.active?.waterY??-3.5;
+ const isWaterDrop=(x,z)=>inOpenWorld&&!ridingSteed&&WORLD.active?.rawFloorAt&&WORLD.active.rawFloorAt(x,z,stableFoot.y+1.4)<waterY-.35;
+ const supported=(x,z)=>groundAt(x,z,stableFoot.y+stepUp,.07)>=stableFoot.y-dropMax||isWaterDrop(x,z);
  const steps=Math.max(1,Math.ceil(Math.hypot(P.vel.x,P.vel.z)*dt/(inOpenWorld?.42:.18)));
  for(let i=0;i<steps;i++){
   const x=P.pos.x,z=P.pos.z;
@@ -2193,8 +2222,19 @@ function updPlayer(dt){
  for(const q of npcs){const dx=P.pos.x-q.p.x,dz=P.pos.z-q.p.z,d=Math.hypot(dx,dz);if(d<.6&&d>1e-4&&Math.abs(q.p.y-P.pos.y)<1.2){const x=P.pos.x+dx/d*(.6-d),z=P.pos.z+dz/d*(.6-d);if(supported(x,z)&&!blocked(x,z,P.pos.y+.42,P.pos.y+1.8,.32)){P.pos.x=x;P.pos.z=z;}}}
  if(P.vel.y>0&&blocked(P.pos.x,P.pos.z,P.pos.y+1.8,P.pos.y+1.95,.2))P.vel.y=0;
  const vy=P.vel.y,fromY=P.pos.y;P.pos.y+=vy*dt;const g=groundAt(P.pos.x,P.pos.z,fromY+(wasG?(inOpenWorld?1.2:.42):.08),.18);
+ if(inOpenWorld&&!ridingSteed&&WORLD.active?.rawFloorAt){
+  const rawG=WORLD.active.rawFloorAt(P.pos.x,P.pos.z,fromY+1.4);
+  const sw=evaluateSwimming({floorY:rawG,playerY:P.pos.y,waterY,swimming:false});
+  if(sw.swimming){
+   P.swimming=true;P.pos.y=sw.targetY;P.vel.y=0;P.onG=false;P.camY=P.pos.y;
+   worldSoundscape.playWaterSplash(true);
+   for(let k=0;k<6;k++){_h.set(P.pos.x+mr(-.5,.5),waterY+.1,P.pos.z+mr(-.5,.5));puff(_h,mr(-.6,.6),mr(.7,1.4),mr(-.6,.6),.75,.42,0xe6f4f8,.55,2.2);}
+   msg('入水游渡 · WASD 畅游 · Shift 加速 · 游向岸边自动登岸');
+   return;
+  }
+ }
  if(P.vel.y<=0&&(P.pos.y<=g||(wasG&&P.pos.y-g<(inOpenWorld?1.15:.45)))){P.pos.y=g;P.vel.y=0;P.onG=true;if(!wasG&&vy<-5){sfx.land();_h.set(P.pos.x,P.pos.y+.12,P.pos.z);puff(_h,mr(-.4,.4),.35,mr(-.4,.4),.6,.35,0xc8bea6,.38,2.2);}}else P.onG=false;
- if(!P.onG&&P.pos.y<stableFoot.y-(inOpenWorld?2.6:1.1)){P.pos.set(stableFoot.x,stableFoot.y,stableFoot.z);P.vel.set(0,0,0);P.onG=true;P.camY=P.pos.y;}
+ if(!P.onG&&P.pos.y<stableFoot.y-(inOpenWorld?2.6:1.1)&&!(inOpenWorld&&P.pos.y>waterY-2.5)){P.pos.set(stableFoot.x,stableFoot.y,stableFoot.z);P.vel.set(0,0,0);P.onG=true;P.camY=P.pos.y;}
  const hs=Math.hypot(P.vel.x,P.vel.z);
  if(P.onG&&hs>1){
   P.stepAcc+=hs*dt;P.bob+=hs*dt*1.9;
@@ -2673,7 +2713,10 @@ function frame(){requestAnimationFrame(frame);const raw=clock.getDelta(),dt=Math
  candleL.forEach((l,i)=>l.intensity=(7+Math.sin(tA*2.3+i*2)*.35+Math.sin(tA*5.1+i)*.2)*(.6+tod.lamp*.5));
  updFx(dt);if(WORLD.id==='temple'){updNew(dt);updFeat(dt);}clouds.forEach((t,i)=>{t.offset.x+=dt*.0016*(i+1);t.offset.y+=dt*.0007*(i+1);});
  hd2dLandmarks.update();
- renderer.clear();renderer.render(scene,camera);if(GS.state!=='menu'&&P.view==='first'){renderer.clearDepth();renderer.render(vmScene,vmCam);}}
+ if(WORLD.id==='openworld'&&QL>=1&&WORLD.active?.waterReflectionHidden){waterReflectRig.update(renderer,scene,camera,WORLD.active.waterReflectionHidden);}
+ else{waterReflectRig.uniforms.uReflectStrength.value=0;}
+ cinematicPipeline.render(scene,camera,{sunDir:curDir,sunGlow:skyU.glow.value,cloudCover:wsNow.cloudCover,exposure:renderer.toneMappingExposure,lamp:tod.lamp,qualityLevel:QL});
+ if(GS.state!=='menu'&&P.view==='first'){renderer.clearDepth();renderer.render(vmScene,vmCam);}}
 $('load').style.display='none';
 
 /* ---------- nearby pilgrims: optional shared hall ----------
@@ -2766,7 +2809,7 @@ try {
  }
  const flush=(target,trimOverhangs=false)=>{(trimOverhangs?trimTempleFaces:trimSlabFaces)(THREE,buckets);for(const[m,arr]of buckets){if(!arr.length)continue;const me=new THREE.Mesh(mergeGeometries(arr),m);me.castShadow=true;me.receiveShadow=!(m.alphaTest>0||m===M.ginkgo);me.matrixAutoUpdate=false;target.add(me);arr.forEach(g=>g.dispose());}buckets.clear();};
  installWorld({THREE,scene,P,GS,WORLD,collections,avatar:()=>av,savedJourney:SV.journey,get navH(){return navH;},cellOf,fieldFrom,turn,
-  builders:{THREE,M,at,B,C,G,S,solo,point:wpv,col,roof,headFig,limb,lathe,seatedFig,standFig,hall,plaque,pine,bamboo,boulder,crate,sacks,cushion,lantern,rail,plight,ginkgo,shrub,lstring,wall,waterUniforms,weatherUniforms:weatherSystem.uniforms,
+  builders:{THREE,M,at,B,C,G,S,solo,point:wpv,col,roof,headFig,limb,lathe,seatedFig,standFig,hall,plaque,pine,bamboo,boulder,crate,sacks,cushion,lantern,rail,plight,ginkgo,shrub,lstring,wall,waterUniforms,weatherUniforms:weatherSystem.uniforms,waterReflectUniforms:waterReflectRig.uniforms,soundscape:worldSoundscape,
    palette(overrides,fn){const old={};for(const k in overrides){old[k]=M[k];M[k]=overrides[k];}try{return fn();}finally{Object.assign(M,old);}}},
   shared:o=>o===sun||o===sun.target||o===hemi||o===sky||o===sky2||o===av.g||o===ring||o===hd2dLandmarks.root||o.name==='sansi-combat-arena'||o.name==='sansi-ambient-atmosphere'||o.name==='sansi-weather-rain'||o.name==='sansi-weather-snow'||parts.some(p=>p.s===o)||cloudM.includes(o.material)||[...MP.peers.values()].some(p=>p.f.g===o),
   sharedResources:()=>[...Object.values(M),...Object.values(T),...portraitResources,...Object.values(outfits),outfits.m.normalMap,outfits.f.normalMap,robeCloth,robeCloth.map,robeCloth.normalMap,shoeLeather,shoeLeather.normalMap,VM,VM.normalMap,eyeM2,shoeM,hatM,blobM,stickM,tipM,...robeMs,...skirtMs,eyeG2,shoeG,hatG,blobG,stickG,tipG].filter(Boolean),
@@ -2777,7 +2820,7 @@ try {
     forward:clamp(Number(!!(keys.KeyW||keys.ArrowUp))-Number(!!(keys.KeyS||keys.ArrowDown))-joy.y,-1,1)
   }),
   rebuildNav:(spawn,id,landings)=>{if(id==='openworld'){NC=cols.length;nearbyBoxes=collisionGrid(cols);navH=new Float32Array(0);nb=[];navList=[];lastCell=-1;return;}navLayout(id==='roads');rebuildNav(spawn,landings);lastCell=cellOf(spawn[0],spawn[2]);},safePose:s=>{const[x,y,z]=s.p;if(WORLD.active?.floorAt){const g=WORLD.active.floorAt(x,z,y+4);return Number.isFinite(g)&&Math.abs(y-g)<4&&!blocked(x,z,y+.5,y+1.7,.34);}const c=cellOf(x,z);return c>=0&&Number.isFinite(navH[c])&&Math.abs(y-navH[c])<1.2&&!blocked(x,z,y+.5,y+1.7,.34);},updateCollisionCount:()=>{NC=cols.length;nearbyBoxes=collisionGrid(cols);},flush,
-  syncOpenWorld(open){if(!open){P.glide=false;P.steed=false;}applyTod();scene.children.forEach(o=>{if(o.isMesh&&cloudM.includes(o.material))o.visible=!open;});const owBtn=$('openWorldBtn'),glBtn=$('glideBtn'),stBtn=$('steedBtn');if(owBtn)owBtn.innerHTML=(open?'进驻地详图 ':'大世界 ')+'<kbd>O</kbd>';if(glBtn){glBtn.hidden=!open;glBtn.innerHTML=(P.glide?'落地 ':'御风 ')+'<kbd>G</kbd>';}if(stBtn){stBtn.hidden=!open;stBtn.innerHTML=(P.steed?'下马 ':'唤马 ')+'<kbd>X</kbd>';}},
+  syncOpenWorld(open){if(!open){P.glide=false;P.steed=false;P.swimming=false;}applyTod();scene.children.forEach(o=>{if(o.isMesh&&cloudM.includes(o.material))o.visible=!open;});const owBtn=$('openWorldBtn'),glBtn=$('glideBtn'),stBtn=$('steedBtn');if(owBtn)owBtn.innerHTML=(open?'进驻地详图 ':'大世界 ')+'<kbd>O</kbd>';if(glBtn){glBtn.hidden=!open;glBtn.innerHTML=(P.glide?'落地 ':'御风 ')+'<kbd>G</kbd>';}if(stBtn){stBtn.hidden=!open;stBtn.innerHTML=(P.steed?'下马 ':'唤马 ')+'<kbd>X</kbd>';}},
   exchangeBuild(next){
    const current={buckets,origin:{...O}};buckets=next?.buckets||new Map();
    if(next)Object.assign(O,next.origin);return current;
@@ -2811,7 +2854,7 @@ try {
   saveJourney:j=>saveKV({journey:j})
  });
 } catch(error) {window.engineFail();throw error;}
-window.__g={WORLD,get avatar(){return av;},setSelf,mkAvatar,MP,tapWalk,get QL(){return QL;},get visualStyle(){return visualStyle;},setVisualStyle:value=>setVisualStyle(value),hd2dLandmarks:()=>hd2dLandmarks.snapshot(),visualPolish:()=>({shadowHalfExtent:shadowTracker.halfExtent,hd2dUniform:chineseAtmosphere.uniforms.uPolishHd2d.value,lampUniform:chineseAtmosphere.uniforms.uPolishLamp.value}),weather:()=>weatherSystem.snapshot(),cycleWeather,setWeather:id=>{weatherSystem.setManual(id);weatherSystem.update(0.016,P.pos,WORLD.id);applyTod();return weatherSystem.snapshot();},soundscape:()=>worldSoundscape.snapshot(),toggleSteed:toggleOpenWorldSteed,openWorldLife:()=>WORLD.active?.life?.snapshot?.()||null,combat:()=>WORLD.combat?.snapshot?.()||{active:false,phase:'idle'},performCombat:action=>WORLD.combat?.perform?.(action),stageDialogue:()=>stageDialogue.snapshot(),runtimeMetrics,feedbackDiagnostics:()=>feedbackDiagnostics.snapshot({mix:MIX,buses:{fx:fxBus,amb:ambBus,chant:chantBus,master},touchEnabled:TOUCH}),get walking(){return !!walkF;},get entryPrelude(){return window.entryPreludeSnapshot?.()||null;},get entryCinematic(){const el=$('entryCinematic');return {active:['entry','task'].includes(document.body.dataset.cinematic),bar:getComputedStyle(el).getPropertyValue('--cine-bar').trim()};},get directorKind(){return entryDirector?.kind||null;},get directorPhase(){return entryDirector?.phase||null;},get directorProgress(){return entryDirector?clamp(entryDirector.time/(entryDirector.duration||1),0,1):0;},get directorRuns(){return directorRuns;},get lastDirectorKind(){return lastDirectorKind;},get cameraRecovery(){return cameraReturn?{active:true,elapsed:cameraReturn.elapsed,duration:cameraReturn.duration,envelope:cameraRecoveryEnvelope(cameraReturn)}:{active:false,elapsed:0,duration:0,envelope:1};},get actionBeatActive(){return !!actionBeat;},get actionBeatRuns(){return actionBeatRuns;},startActionBeat,cancelActionBeat,GS,P,camera,scene,renderer,nextTod,interact,IA,tod,npcs,pois,npcSocial:()=>WORLD.npcSocial?.(),bowKey,openBeads,toggleFish,greet,toggleView,knock,cushions,SP,cols,get navH(){return navH;},cellOf};
+window.__g={WORLD,get avatar(){return av;},setSelf,mkAvatar,MP,tapWalk,get QL(){return QL;},get visualStyle(){return visualStyle;},setVisualStyle:value=>setVisualStyle(value),hd2dLandmarks:()=>hd2dLandmarks.snapshot(),visualPolish:()=>({shadowHalfExtent:shadowTracker.halfExtent,hd2dUniform:chineseAtmosphere.uniforms.uPolishHd2d.value,lampUniform:chineseAtmosphere.uniforms.uPolishLamp.value}),weather:()=>weatherSystem.snapshot(),cycleWeather,setWeather:id=>{weatherSystem.setManual(id);weatherSystem.update(0.016,P.pos,WORLD.id);applyTod();return weatherSystem.snapshot();},soundscape:()=>worldSoundscape.snapshot(),toggleSteed:toggleOpenWorldSteed,openWorldLife:()=>WORLD.active?.life?.snapshot?.()||null,openWorldProps:()=>WORLD.active?.props?.snapshot?.()||null,openWorldArch:()=>WORLD.active?.archStats||null,reputation:()=>WORLD.active?.reputation?.snapshot?.()||null,pipeline:()=>cinematicPipeline.snapshot(),locomotion:()=>locomotionMachine.snapshot(),combat:()=>WORLD.combat?.snapshot?.()||{active:false,phase:'idle'},performCombat:action=>WORLD.combat?.perform?.(action),stageDialogue:()=>stageDialogue.snapshot(),runtimeMetrics,feedbackDiagnostics:()=>feedbackDiagnostics.snapshot({mix:MIX,buses:{fx:fxBus,amb:ambBus,chant:chantBus,master},touchEnabled:TOUCH}),get walking(){return !!walkF;},get entryPrelude(){return window.entryPreludeSnapshot?.()||null;},get entryCinematic(){const el=$('entryCinematic');return {active:['entry','task'].includes(document.body.dataset.cinematic),bar:getComputedStyle(el).getPropertyValue('--cine-bar').trim()};},get directorKind(){return entryDirector?.kind||null;},get directorPhase(){return entryDirector?.phase||null;},get directorProgress(){return entryDirector?clamp(entryDirector.time/(entryDirector.duration||1),0,1):0;},get directorRuns(){return directorRuns;},get lastDirectorKind(){return lastDirectorKind;},get cameraRecovery(){return cameraReturn?{active:true,elapsed:cameraReturn.elapsed,duration:cameraReturn.duration,envelope:cameraRecoveryEnvelope(cameraReturn)}:{active:false,elapsed:0,duration:0,envelope:1};},get actionBeatActive(){return !!actionBeat;},get actionBeatRuns(){return actionBeatRuns;},startActionBeat,cancelActionBeat,GS,P,camera,scene,renderer,nextTod,interact,IA,tod,npcs,pois,npcSocial:()=>WORLD.npcSocial?.(),bowKey,openBeads,toggleFish,greet,toggleView,knock,cushions,SP,cols,get navH(){return navH;},cellOf};
 window.engineProgress?.(90,'同步行旅状态');
 window.engineReady&&window.engineReady(WORLD.lastStopName?.());
 frame();

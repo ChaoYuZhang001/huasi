@@ -644,7 +644,7 @@ export function installWorld(h) {
     const yaws=WORLD.active?.settlementYaws;
     const spot=spawns?.[anchorRegion];
     if(spot){
-      P.glide=false;P.steed=false;
+      P.glide=false;P.steed=false;P.swimming=false;
       P.pos.set(spot[0],spot[1],spot[2]);P.camY=spot[1];P.vel.set(0,0,0);P.onG=true;
       const yaw=Number.isFinite(yaws?.[anchorRegion])?yaws[anchorRegion]:0;
       P.yaw=yaw;P.avYaw=yaw+Math.PI;P.pitch=-.08;

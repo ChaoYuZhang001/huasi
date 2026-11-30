@@ -206,12 +206,59 @@ export function createWorldSoundscape() {
     s.start(t, Math.random(), 0.55);
   }
 
+  function playWaterSplash(heavy = false) {
+    if (!active || !ctx || !noiseBuf || !fxBus) return;
+    const t = ctx.currentTime;
+    const s = ctx.createBufferSource();
+    s.buffer = noiseBuf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(heavy ? 1150 : 1450, t);
+    bp.frequency.exponentialRampToValueAtTime(340, t + (heavy ? 0.52 : 0.24));
+    bp.Q.value = 0.7;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(heavy ? 0.22 : 0.10, t);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + (heavy ? 0.58 : 0.28));
+    s.connect(bp); bp.connect(g); g.connect(fxBus);
+    s.start(t, Math.random(), 0.65);
+  }
+
+  function playPropImpact(kind = 'wood', broke = false) {
+    if (!active || !ctx || !noiseBuf || !fxBus) return;
+    const t = ctx.currentTime;
+    const s = ctx.createBufferSource();
+    s.buffer = noiseBuf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = kind === 'ceramic' ? (broke ? 2900 : 1850) : (broke ? 740 : 480);
+    bp.Q.value = kind === 'ceramic' ? 2.4 : 1.3;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(broke ? 0.20 : 0.11, t);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + (broke ? 0.24 : 0.11));
+    s.connect(bp); bp.connect(g); g.connect(fxBus);
+    s.start(t, Math.random(), 0.30);
+    if (kind === 'ceramic' && broke) {
+      // Bright ceramic shard ring
+      const osc = ctx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(2200 + Math.random() * 600, t);
+      osc.frequency.exponentialRampToValueAtTime(980, t + 0.16);
+      const og = ctx.createGain();
+      og.gain.setValueAtTime(0.09, t);
+      og.gain.exponentialRampToValueAtTime(0.0005, t + 0.18);
+      osc.connect(og); og.connect(fxBus);
+      osc.start(t); osc.stop(t + 0.2);
+    }
+  }
+
   return {
     attach,
     update,
     playFootstep,
     playHoof,
     playGlideWhoosh,
+    playWaterSplash,
+    playPropImpact,
     snapshot: () => ({ active, ...lastMix })
   };
 }

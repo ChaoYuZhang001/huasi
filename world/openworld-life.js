@@ -6,6 +6,7 @@
 // - Summonable personal steed (H key) using real models/road/riding.glb with gallop physics
 
 import {enhanceRoadPropModel} from './character-polish.js';
+import {checkTrafficYield, ROADSIDE_ENCOUNTERS} from './openworld-ai.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const TAU = Math.PI * 2;
@@ -137,7 +138,8 @@ export function buildOpenWorldLife({
   a,
   settlementSpawns,
   floorAt,
-  waterY = -3.5
+  waterY = -3.5,
+  reputation = null
 }) {
   const lifeRoot = new THREE.Group();
   lifeRoot.name = 'openworld-living-ecosystem';
@@ -306,13 +308,77 @@ export function buildOpenWorldLife({
     holder.name = `openworld-caravan:${route.key}`;
     lifeRoot.add(holder);
     const len = computeLoopLength(route.points);
-    const item = { holder, kind: 'caravan', route, len, u: route.phase, rig: null, y: 0 };
+    const item = { holder, kind: 'caravan', route, len, u: route.phase, rig: null, y: 0, speedScale: 1, calloutCd: 0 };
     movers.push(item);
     loadRoadAsset(THREE, route.key).then(model => {
       if (!model || !holder.parent) return;
       holder.add(model);
       item.rig = attachHorseAndWheelRig(THREE, model);
     });
+  }
+
+  // --- 2b. Dynamic Roadside Bandit Encounters along the 1758m highways ---
+  const encounters = [];
+  for (let ei = 0; ei < ROADSIDE_ENCOUNTERS.length; ei++) {
+    const enc = ROADSIDE_ENCOUNTERS[ei];
+    const ey = floorAt(enc.x, enc.z, 180);
+    if (!Number.isFinite(ey) || ey < -1.5) continue;
+    const fig = a.figure({ robe: enc.robe, hat: !!enc.hat, bun: !!enc.bun, role: enc.role });
+    a.tag(fig, `${enc.role} · ${enc.name}`);
+    fig.g.position.set(enc.x, ey, enc.z);
+    lifeRoot.add(fig.g);
+
+    const foeRec = {
+      f: fig,
+      p: new THREE.Vector3(enc.x, ey, enc.z),
+      ci: -1, tx: -1, fixed: true, t: ei * 2.1, dur: Infinity, yaw: 0, y0: 0,
+      gd: 0, greetT: 0, gy: 0, defeated: false, warned: false,
+      upd(actor, dt) {
+        const pp = a.visitor?.()?.pos;
+        if (!pp || actor.defeated) return [0, 0, false];
+        const dx = pp.x - actor.p.x, dz = pp.z - actor.p.z, d = Math.hypot(dx, dz);
+        if (d < 16) {
+          const targetYaw = Math.atan2(dx, dz);
+          let diff = targetYaw - actor.yaw;
+          while (diff > Math.PI) diff -= TAU;
+          while (diff < -Math.PI) diff += TAU;
+          actor.yaw += diff * Math.min(1, dt * 5);
+          if (d < 11 && !actor.warned) {
+            actor.warned = true;
+            a.stageLine?.({ speaker: `${enc.title} · ${enc.name}`, text: enc.line, duration: 4.5 });
+          }
+        }
+        return [0, 0, false];
+      }
+    };
+    a.pushNpc?.(foeRec);
+    encounters.push({ enc, foeRec });
+
+    a.on(
+      `openworld:encounter:${enc.id}`,
+      new THREE.Vector3(enc.x, ey + 1.4, enc.z),
+      5.5,
+      () => foeRec.defeated ? null : `拔刀相助 · 击退${enc.name}`,
+      () => {
+        const combat = a.combat;
+        if (!combat || combat.active || foeRec.defeated) return;
+        combat.start({
+          foe: foeRec,
+          foeName: `${enc.role} · ${enc.name}`,
+          foeSub: enc.title,
+          sequence: enc.stance,
+          onFinish(res) {
+            if (res?.outcome === 'subdued' || res?.outcome === 'negotiated') {
+              foeRec.defeated = true;
+              a.ledger?.earn?.(`江湖行侠 · ${enc.name}`, enc.reward, enc.reward);
+              reputation?.recordHeroicDeed?.(`击退「${enc.title}」${enc.name}，获赏四方钱 ${enc.reward}`);
+            } else {
+              a.stageLine?.({ speaker: enc.name, text: '哈哈，下次路过还在这儿候着你！', duration: 3.6 });
+            }
+          }
+        });
+      }
+    );
   }
 
   // --- 3. High-Altitude Flocks of White Mountain Cranes (3 flocks across the continent) ---
@@ -370,9 +436,29 @@ export function buildOpenWorldLife({
     const step = clamp(Number(dt) || 0.016, 0.001, 0.06);
     clock += step;
 
-    // Advance continental boats & road caravans
+    // Advance continental boats & road caravans (with live systemic obstacle avoidance!)
+    const playerPos = a.visitor?.()?.pos || null;
+    let yieldingCaravans = 0;
     for (const m of movers) {
-      const dist = m.route.speed * step;
+      let speedMul = 1;
+      if (m.kind === 'caravan' && playerPos) {
+        m.calloutCd = Math.max(0, (m.calloutCd || 0) - step);
+        const yld = checkTrafficYield({
+          vehiclePos: m.holder.position,
+          vehicleYaw: m.holder.rotation.y,
+          obstaclePos: playerPos
+        });
+        m.speedScale += (yld.factor - m.speedScale) * Math.min(1, step * 6.5);
+        speedMul = m.speedScale;
+        if (yld.yielding) {
+          yieldingCaravans++;
+          if (m.calloutCd <= 0) {
+            m.calloutCd = 16;
+            a.stageLine?.({ speaker: '驿车车夫', text: '吁——前面客官留步，请借过一让！', duration: 3.2 });
+          }
+        }
+      }
+      const dist = m.route.speed * speedMul * step;
       m.u = (m.u + dist / m.len) % 1;
       const sample = sampleClosedLoop(m.route.points, m.u);
       if (m.kind === 'boat') {
@@ -430,6 +516,7 @@ export function buildOpenWorldLife({
       return {
         residents: residents.length,
         sparringMasters: residents.filter(r => r.spec.spar).length,
+        encounters: encounters.length,
         boats: movers.filter(m => m.kind === 'boat').length,
         caravans: movers.filter(m => m.kind === 'caravan').length,
         craneFlocks: flocks.length,

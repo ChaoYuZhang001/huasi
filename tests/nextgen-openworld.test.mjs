@@ -1,0 +1,113 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from '../three.module.min.js';
+
+import { createSweptRoofGeometry, classifyHallStyle } from '../world/openworld-architecture.js';
+import { resolveLocomotionState, createLocomotionMachine } from '../characters/full-skeleton.js';
+import { applyPropImpulse, stepPropPhysics, evaluateSwimming } from '../world/openworld-physics.js';
+import { checkTrafficYield, createReputationSystem, ROADSIDE_ENCOUNTERS } from '../world/openworld-ai.js';
+import { projectSunToScreen } from '../world/cinematic-pipeline.js';
+
+test('swept Chinese roof geometry lifts corners above mid-eave and classifies sect roof styles', () => {
+  const g = createSweptRoofGeometry(THREE, 16, 10, 3.2, 0.85);
+  const pos = g.attributes.position;
+  assert.ok(pos.count > 100);
+  let maxCornerY = -Infinity, minMidEdgeY = Infinity;
+  for (let i = 0; i < pos.count; i++) {
+    const x = Math.abs(pos.getX(i)), y = pos.getY(i), z = Math.abs(pos.getZ(i));
+    if (x > 7.8 && z > 4.8) maxCornerY = Math.max(maxCornerY, y);
+    if (x < 0.8 && z > 4.8) minMidEdgeY = Math.min(minMidEdgeY, y);
+  }
+  assert.ok(maxCornerY > minMidEdgeY + 0.5, `corner eaves (${maxCornerY}) should flare above mid-eave (${minMidEdgeY})`);
+  assert.equal(classifyHallStyle('山门-body/building-山门/temple-campus'), 'temple');
+  assert.equal(classifyHallStyle('金顶-body/wudang-campus'), 'jade');
+  assert.equal(classifyHallStyle('客栈-body/town-campus'), 'slate');
+  g.dispose();
+});
+
+test('full-body locomotion state machine transitions cleanly across idle, sprint, air, land, swim, mount & glide', () => {
+  assert.equal(resolveLocomotionState({ speed: 0 }), 'idle');
+  assert.equal(resolveLocomotionState({ speed: 12 }), 'sprint');
+  assert.equal(resolveLocomotionState({ onGround: false, velY: 4 }), 'jump_rise');
+  assert.equal(resolveLocomotionState({ onGround: false, velY: -3 }), 'fall');
+  assert.equal(resolveLocomotionState({ swimming: true, speed: 3.5 }), 'swim_stroke');
+  assert.equal(resolveLocomotionState({ mounted: true, speed: 18 }), 'mount_gallop');
+  assert.equal(resolveLocomotionState({ gliding: true, speed: 45 }), 'glide_soar');
+
+  const sm = createLocomotionMachine();
+  sm.step({ dt: 0.016, onGround: false, velY: -8 });
+  const landed = sm.step({ dt: 0.016, onGround: true, velY: -8, speed: 0.2 });
+  assert.equal(landed.state, 'land_recover');
+  assert.ok(landed.landImpulse > 0.5);
+
+  const swim = sm.step({ dt: 0.05, swimming: true, speed: 4.0, onGround: false });
+  assert.equal(swim.state, 'swim_stroke');
+  assert.ok(swim.swimPhase > 0);
+});
+
+test('rigid-body prop physics applies impulse, gravity bounce, and breakage on high-speed impact', () => {
+  const prop = { x: 1, y: 0, z: 0, vx: 0, vy: 0, vz: 0, rx: 0, ry: 0, rz: 0, rxV: 0, rzV: 0, radius: 0.4, mass: 0.7, durability: 1.0, hp: 1.0, broken: false, sleeping: true };
+  const gentle = applyPropImpulse(prop, { x: 0.4, y: 0, z: 0 }, { x: 4, z: 0 }, { radius: 0.55 });
+  assert.equal(gentle.hit, true);
+  assert.equal(gentle.broke, false);
+  assert.ok(prop.vx > 2 && prop.vy > 1);
+
+  stepPropPhysics(prop, 0.05, 0);
+  assert.ok(prop.x > 1.1 && prop.y > 0);
+
+  const smash = applyPropImpulse(prop, { x: prop.x - 0.3, y: prop.y, z: 0 }, { x: 18, z: 0 }, { radius: 0.9, forceScale: 1.8 });
+  assert.equal(smash.hit, true);
+  assert.equal(smash.broke, true);
+});
+
+test('swimming buoyancy enters water cleanly at depth and climbs onto shallow shore', () => {
+  const enter = evaluateSwimming({ floorY: -5.8, playerY: -4.2, waterY: -3.5, swimming: false });
+  assert.equal(enter.swimming, true);
+  assert.equal(enter.splashed, true);
+  assert.ok(Math.abs(enter.targetY - (-4.62)) < 0.05);
+
+  const stay = evaluateSwimming({ floorY: -5.5, playerY: -4.6, waterY: -3.5, swimming: true });
+  assert.equal(stay.swimming, true);
+
+  const exit = evaluateSwimming({ floorY: -3.6, playerY: -4.6, waterY: -3.5, swimming: true });
+  assert.equal(exit.swimming, false);
+  assert.equal(exit.targetY, -3.6);
+});
+
+test('systemic traffic AI brakes for obstacles in front lane and reputation tracks heat & chivalry', () => {
+  const blocked = checkTrafficYield({ vehiclePos: { x: 0, z: 0 }, vehicleYaw: 0, obstaclePos: { x: 0.5, z: 6 } });
+  assert.equal(blocked.yielding, true);
+  assert.equal(blocked.factor, 0);
+
+  const clearSide = checkTrafficYield({ vehiclePos: { x: 0, z: 0 }, vehicleYaw: 0, obstaclePos: { x: 8, z: 6 } });
+  assert.equal(clearSide.yielding, false);
+  assert.equal(clearSide.factor, 1);
+
+  const behind = checkTrafficYield({ vehiclePos: { x: 0, z: 0 }, vehicleYaw: 0, obstaclePos: { x: 0, z: -5 } });
+  assert.equal(behind.yielding, false);
+
+  const events = [];
+  const rep = createReputationSystem({ onEvent: e => events.push(e) });
+  rep.recordPropertyDamage('三四镇');
+  assert.equal(rep.snapshot().heat, 1);
+  assert.ok(rep.snapshot().chivalry < 0);
+  rep.recordHeroicDeed('击退山匪');
+  assert.equal(rep.snapshot().heat, 0);
+  assert.ok(rep.snapshot().chivalry > 0);
+  assert.ok(ROADSIDE_ENCOUNTERS.length >= 3);
+  assert.equal(events.length, 2);
+});
+
+test('sun screen-space projection reports visible alignment when camera faces sun', () => {
+  const cam = new THREE.PerspectiveCamera(70, 16 / 9, 0.1, 2000);
+  cam.position.set(0, 10, 0);
+  cam.lookAt(0, 20, -100);
+  cam.updateMatrixWorld();
+  const sunAhead = new THREE.Vector3(0, 0.25, -1).normalize();
+  const res = projectSunToScreen(THREE, cam, sunAhead);
+  assert.equal(res.visible, true);
+  assert.ok(res.alignment > 0.8);
+
+  const sunBehind = new THREE.Vector3(0, 0.25, 1).normalize();
+  assert.equal(projectSunToScreen(THREE, cam, sunBehind).visible, false);
+});
