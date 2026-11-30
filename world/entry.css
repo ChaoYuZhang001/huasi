@@ -628,21 +628,26 @@ body.en #ov h1 {
     padding: max(16px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
     background-position: 50% 35%;
   }
-  .entry-topbar { flex-wrap: wrap; gap: 8px; }
-  .entry-edition { font-size: 9px; padding: 4px 10px; letter-spacing: 0.14em; }
-  #ovBtns button, #ovBtns #share, #ov #langBtn { min-height: 32px; padding: 4px 10px; font-size: 11px; }
+  .entry-topbar { flex-wrap: nowrap; gap: 6px; }
+  .entry-edition { display: none; }
+  .entry-top-tools { width: 100%; justify-content: space-between; flex-wrap: nowrap; gap: 4px; }
+  #ov #ovBtns { flex: 1; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 4px; }
+  #ov #ovBtns::-webkit-scrollbar { display: none; }
+  #ovBtns button, #ovBtns #share, #ov #langBtn { min-height: 28px; padding: 3px 9px; font-size: 10.5px; letter-spacing: 0.04em; white-space: nowrap; flex-shrink: 0; }
   #ov .entry-mast { margin-top: auto; width: 100%; }
-  #ov h1, body.en #ov h1 { font-size: clamp(54px, 14vw, 76px); }
-  .entry-seal { width: 26px; height: 42px; font-size: 12px; margin-bottom: 8px; }
-  #ov .entry-mast .entry-premise { font-size: 12px; margin-bottom: 14px; }
+  #ov h1, body.en #ov h1 { font-size: clamp(50px, 13.5vw, 72px); }
+  .entry-seal { width: 24px; height: 38px; font-size: 11px; margin-bottom: 6px; }
+  #ov .entry-mast .entry-premise { font-size: 12px; margin-bottom: 12px; }
   #ov:not([data-entry-state="paused"]) .entry-panel {
     width: 100%;
     max-width: 440px;
     align-self: center;
-    padding: 10px 12px;
+    padding: 9px 11px;
   }
-  #ov #entryCharacter label { height: 58px; }
-  #entryModes button { min-height: 52px; }
+  #entrySpotlight { margin-bottom: 8px; padding-bottom: 7px; grid-template-columns: 42px minmax(0, 1fr); gap: 9px; }
+  .entry-spotlight-portrait { width: 42px; height: 42px; }
+  #ov #entryCharacter label { height: 54px; }
+  #entryModes button { min-height: 50px; }
   #entryModes [data-entry="free"] strong { font-size: 18px; }
 }
 
