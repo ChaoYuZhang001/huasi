@@ -2,7 +2,7 @@
 // even when the player is not standing inside an interaction radius.
 const SCENES = Object.freeze({
   town: Object.freeze({
-    day: Object.freeze([{id:'tea-handoff',people:Object.freeze(['煮茶人','南门脚夫']),line:'茶篓先过秤，脚夫把绳结收紧。',cycle:42}]),
+    day: Object.freeze([{id:'tea-handoff',people:Object.freeze(['煮茶人','南门脚夫']),line:'茶篓先过秤，脚夫把绳结收紧。',routeLines:Object.freeze({ferry:'东渡回条已经压进茶账，南门脚夫先把绳结送到渡头。',detour:'北门旧道路牌已补好，南门脚夫把备用绳递给煮茶人。',negotiated:'空舱牌已经认下，煮茶人把下一批茶篓移到北岸。'}),cycle:42}]),
     evening: Object.freeze([{id:'ledger-close',people:Object.freeze(['客栈掌柜','抄书人']),line:'掌柜收好住客名册，抄书人替他核对最后一笔。',cycle:48}])
   }),
   roads: Object.freeze({
@@ -55,6 +55,12 @@ function personName(npc, index=0) {
   return String(npc?.schedule?.name || npc?.f?.g?.name || npc?.poi?.c || index);
 }
 
+function sceneLine(scene, journey) {
+  const route=journey?.npcMemory?.riverRoute;
+  if(route?.reviewed===true && scene.routeLines?.[route.route])return scene.routeLines[route.route];
+  return scene.line;
+}
+
 export function socialSceneSpecs(regionId, phase) {
   return specsFor(String(regionId || ''), phase === 'evening' ? 'evening' : 'day').map(scene => ({...scene,people:[...scene.people]}));
 }
@@ -62,7 +68,7 @@ export function socialSceneSpecs(regionId, phase) {
 export function createNpcSocialScenes() {
   let regionId='', phase='', elapsed=0, emitted=new Set(), last=null;
   return {
-    tick({regionId:nextRegion,phase:nextPhase='day',dt=0,npcs=[]}={}) {
+    tick({regionId:nextRegion,phase:nextPhase='day',dt=0,npcs=[],journey=null}={}) {
       const next=String(nextRegion || ''), currentPhase=nextPhase === 'evening' ? 'evening' : 'day';
       if(next!==regionId || currentPhase!==phase){regionId=next;phase=currentPhase;elapsed=0;emitted=new Set();last=null;}
       elapsed+=Number.isFinite(dt) ? Math.max(0,dt) : 0;
@@ -74,11 +80,12 @@ export function createNpcSocialScenes() {
         const participants=scene.people.map(name=>npcs.find((npc,index)=>personName(npc,index)===name)).filter(Boolean);
         if(participants.length<2)continue;
         emitted.add(key);
+        const line=sceneLine(scene,journey);
         for(const [index,npc] of participants.entries()){
           const other=participants[index?0:1];
-          waves.push({npc,key,scene:scene.id,partner:personName(other),text:scene.line,delay:index?.24:0,focus:[other.p.x,other.p.y,other.p.z]});
+          waves.push({npc,key,scene:scene.id,partner:personName(other),text:line,delay:index?.24:0,focus:[other.p.x,other.p.y,other.p.z]});
         }
-        last={key,scene:scene.id,regionId,phase,people:participants.map(personName),line:scene.line};
+        last={key,scene:scene.id,regionId,phase,people:participants.map(personName),line};
       }
       return waves;
     },
