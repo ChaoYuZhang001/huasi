@@ -5,6 +5,7 @@ import {WAYSTOPS} from './waystop-data.js';
 import {timberHall,meetingTable} from './precinct-kit.js';
 import {timberBetween} from './joinery.js';
 import {teaService} from './room-furnishings.js';
+import {routeEchoSpec,routeEchoSpecs} from './route-echo.js';
 
 // Planks and paths use the same physical surfaces as the rest of the world.
 function ground(b,x,z,w,d,top=b.M.paving){
@@ -135,6 +136,41 @@ function coils(b,x,y,z,count){
   hoop.rotateX(Math.PI/2);b.G(hoop,b.M.sack,0,.04,0);
  }
 }
+function sanjiangRouteEcho(b,a,spec){
+ const {THREE:T,M,at,B,C,S,plaque}=b;
+ const [x,z]=spec.anchor;
+ const offset=spec.route==='ferry'?[1.15,.15]:[1.05,.10];
+ const px=x+offset[0],pz=z+offset[1];
+ const group=b.solo(()=>{
+  at(px,0,pz);
+  B(.86,.12,.54,0,0,0,M.crate,false);
+  C(.055,.075,1.18,-.29,.10,0,M.woodDark,false);
+  C(.055,.075,1.18,.29,.10,0,M.woodDark,false);
+  if(spec.route==='ferry'){
+   S(.16,0,1.28,0,M.lantern,1,1.18,1,10,8);
+   B(.48,.07,.48,0,1.57,0,M.woodDark,false);
+  }else{
+   B(.62,.08,.30,0,1.09,0,M.wood,false);
+   C(.025,.025,.44,0,1.43,.10,M.sack,false,6);
+  }
+  plaque(spec.title,0,1.76,.20,{h:.44,bg:'#504336',fg:'#f3e4bd'});
+ });
+ group.name='river-route-echo:'+spec.route;
+ const sync=()=>{
+  const visible=routeEchoSpec('sanjiang',a.riverCase?.state)?.route===spec.route;
+  group.userData.routeEchoVisible=visible;
+  for(const child of group.children){
+   const base=child.userData.routeEchoScale||child.scale.clone();
+   child.scale.copy(visible?base:new T.Vector3(0,0,0));
+  }
+ };
+ group.userData.routeEchoRoute=spec.route;
+ for(const child of group.children){child.userData.routeEchoScale=child.scale.clone();child.onBeforeRender=sync;}
+ sync();
+ a.on('river:route-echo:'+spec.route,new T.Vector3(px,1.2,pz),2.8,
+  ()=>routeEchoSpec('sanjiang',a.riverCase?.state)?.route===spec.route?'查看 · '+spec.title:null,
+  ()=>{if(routeEchoSpec('sanjiang',a.riverCase?.state)?.route===spec.route)a.card(spec.title,'赈茶路线后果',spec.body);});
+}
 function stool(b,x,z,y=0){
  b.at(x,y,z);b.B(1.28,.12,.68,0,.40,0,b.M.wood);
  for(const side of [-1,1])b.B(.13,.40,.53,side*.46,0,0,b.M.woodDark);
@@ -242,6 +278,7 @@ function* buildStop(id,b,a,surfaces){
  }else{
   ground(b,0,2,50,60,id==='fist'?M.paving:siteMat);
  }
+ if(id==='sanjiang')for(const routeEcho of routeEchoSpecs('sanjiang'))sanjiangRouteEcho(b,a,routeEcho);
  yield;
  surroundings(b,a.root,id,coastal);
  const spacious=id==='whale'||id==='persia';
