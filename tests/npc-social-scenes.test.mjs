@@ -41,3 +41,11 @@ test('major streamed regions each have authored day and evening pair beats',()=>
     }
   }
 });
+
+test('reviewed tea routes change the next social handoff line',()=>{
+  const scenes=createNpcSocialScenes();
+  const npcs=[person('煮茶人'),person('南门脚夫')];
+  const waves=scenes.tick({regionId:'town',phase:'day',dt:.016,npcs,journey:{npcMemory:{riverRoute:{route:'detour',reviewed:true}}}});
+  assert.match(waves[0].text,/北门旧道路牌/);
+  assert.match(scenes.snapshot().line,/备用绳/);
+});

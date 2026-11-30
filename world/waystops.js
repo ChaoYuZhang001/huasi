@@ -5,7 +5,7 @@ import {WAYSTOPS} from './waystop-data.js';
 import {timberHall,meetingTable} from './precinct-kit.js';
 import {timberBetween} from './joinery.js';
 import {teaService} from './room-furnishings.js';
-import {routeEchoSpec} from './route-echo.js';
+import {routeEchoSpec,routeEchoSpecs} from './route-echo.js';
 
 // Planks and paths use the same physical surfaces as the rest of the world.
 function ground(b,x,z,w,d,top=b.M.paving){
@@ -156,7 +156,20 @@ function sanjiangRouteEcho(b,a,spec){
   plaque(spec.title,0,1.76,.20,{h:.44,bg:'#504336',fg:'#f3e4bd'});
  });
  group.name='river-route-echo:'+spec.route;
- a.on('river:route-echo:'+spec.route,new T.Vector3(px,1.2,pz),2.8,'查看 · '+spec.title,()=>a.card(spec.title,'赈茶路线后果',spec.body));
+ const sync=()=>{
+  const visible=routeEchoSpec('sanjiang',a.riverCase?.state)?.route===spec.route;
+  group.userData.routeEchoVisible=visible;
+  for(const child of group.children){
+   const base=child.userData.routeEchoScale||child.scale.clone();
+   child.scale.copy(visible?base:new T.Vector3(0,0,0));
+  }
+ };
+ group.userData.routeEchoRoute=spec.route;
+ for(const child of group.children){child.userData.routeEchoScale=child.scale.clone();child.onBeforeRender=sync;}
+ sync();
+ a.on('river:route-echo:'+spec.route,new T.Vector3(px,1.2,pz),2.8,
+  ()=>routeEchoSpec('sanjiang',a.riverCase?.state)?.route===spec.route?'查看 · '+spec.title:null,
+  ()=>{if(routeEchoSpec('sanjiang',a.riverCase?.state)?.route===spec.route)a.card(spec.title,'赈茶路线后果',spec.body);});
 }
 function stool(b,x,z,y=0){
  b.at(x,y,z);b.B(1.28,.12,.68,0,.40,0,b.M.wood);
@@ -265,8 +278,7 @@ function* buildStop(id,b,a,surfaces){
  }else{
   ground(b,0,2,50,60,id==='fist'?M.paving:siteMat);
  }
- const routeEcho=routeEchoSpec(id,a.riverCase?.state);
- if(routeEcho&&id==='sanjiang')sanjiangRouteEcho(b,a,routeEcho);
+ if(id==='sanjiang')for(const routeEcho of routeEchoSpecs('sanjiang'))sanjiangRouteEcho(b,a,routeEcho);
  yield;
  surroundings(b,a.root,id,coastal);
  const spacious=id==='whale'||id==='persia';

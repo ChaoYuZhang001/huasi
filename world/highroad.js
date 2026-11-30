@@ -3,7 +3,7 @@ import {hash2,MOUNTAIN_PROFILES} from './landscape-field.js';
 import {scatterForest} from './landscape.js';
 import {skiffBedHeight} from './skiff-water.js';
 import {WAYSTOPS} from './waystop-data.js';
-import {routeEchoSpec} from './route-echo.js';
+import {routeEchoSpec,routeEchoSpecs} from './route-echo.js';
 // Local coordinates are metres. All northern entrances face the same east–west road.
 // The town opens north onto the junction opposite Shaolin.
 export const STATIONS=[
@@ -166,8 +166,7 @@ export function buildHighroad(b,{root,on,card,survey,walkers,riverCase}){
   if(west)plaque('← '+west.name,0,2.36,.13,{h:.41,bg:'#48382b'});
   if(east)plaque(east.name+' →',0,1.87,.13,{h:.41,bg:'#48382b'});
  }
- const echo=routeEchoSpec('roads',riverCase?.state);
- if(echo){
+ for(const echo of routeEchoSpecs('roads')){
   const [x,z]=echo.anchor,y=roadFloorAt(x,z);
   const group=b.solo(()=>{
    at(x,y,z);B(1.85,.14,.86,0,0,0,M.ashlar,false);
@@ -177,7 +176,20 @@ export function buildHighroad(b,{root,on,card,survey,walkers,riverCase}){
    plaque(echo.title,0,1.15,.25,{h:.52,bg:'#504336',fg:'#f3e4bd'});
   });
   group.name='river-route-echo:'+echo.route;
-  on('river:route-echo:'+echo.route,new T.Vector3(x,y+1.15,z),2.8,'查看 · '+echo.title,()=>card(echo.title,'赈茶路线后果',echo.body));
+  const sync=()=>{
+   const visible=routeEchoSpec('roads',riverCase?.state)?.route===echo.route;
+   group.userData.routeEchoVisible=visible;
+   for(const child of group.children){
+    const base=child.userData.routeEchoScale||child.scale.clone();
+    child.scale.copy(visible?base:new T.Vector3(0,0,0));
+   }
+  };
+  group.userData.routeEchoRoute=echo.route;
+  for(const child of group.children){child.userData.routeEchoScale=child.scale.clone();child.onBeforeRender=sync;}
+  sync();
+  on('river:route-echo:'+echo.route,new T.Vector3(x,y+1.15,z),2.8,
+   ()=>routeEchoSpec('roads',riverCase?.state)?.route===echo.route?'查看 · '+echo.title:null,
+   ()=>{if(routeEchoSpec('roads',riverCase?.state)?.route===echo.route)card(echo.title,'赈茶路线后果',echo.body);});
  }
  for(const site of SOUTH_STOPS){
   footbridge(b,site,road);

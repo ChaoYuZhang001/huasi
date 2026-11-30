@@ -33,4 +33,8 @@ export function routeEchoSpec(regionId,state){
   return {...spec,route};
 }
 
+export function routeEchoSpecs(regionId){
+  return Object.entries(ECHOES).filter(([,spec])=>spec.regionId===regionId).map(([route,spec])=>({...spec,route}));
+}
+
 export const ROUTE_ECHOES=Object.freeze(Object.fromEntries(Object.entries(ECHOES).map(([id,spec])=>[id,Object.freeze({...spec})])));
