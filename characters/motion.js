@@ -140,7 +140,7 @@ export function createFigureMotion(T,h) {
     f.skirt.updateMorphTargets();f.skirt.scale.set(1,1,1);
   }
 
-  function walkingSkirt(geometry){
+  function walkingSkirt(geometry,scholar=false){
     const position=geometry.attributes.position,rest=position.array.slice();
     const restNormals=geometry.attributes.normal.array.slice();
     const directions=32,rows=18,bottom=.32,top=.93;
@@ -161,6 +161,8 @@ export function createFigureMotion(T,h) {
         x:x/radius,z:z/radius,y,radius,fall:fall*fall,pleat:.025*fall*ridge});
     }
     let active=false;
+    const lastJoints=Array.from({length:6},()=>new V(Infinity,Infinity,Infinity));
+    let lastStill=false;
     return (legs,amount,velocity,phase,allowDrape)=>{
       const speed=Math.hypot(velocity.x,velocity.y);
       const drape=Math.min(1,speed/1.7)*allowDrape;
@@ -171,13 +173,21 @@ export function createFigureMotion(T,h) {
         }
         active=false;return;
       }
+      if(scholar){
+        const still=drape<.005&&amount>.99;
+        const joints=[legs[0].hip.position,legs[0].kneePoint,legs[0].anklePoint,legs[1].hip.position,legs[1].kneePoint,legs[1].anklePoint];
+        const unchanged=lastStill&&still&&joints.every((p,i)=>p.distanceToSquared(lastJoints[i])<1e-8);
+        lastStill=still;
+        if(unchanged&&active)return;
+        if(still)joints.forEach((p,i)=>lastJoints[i].copy(p));
+      }
       active=true;support.fill(0);
       // Include the actual planted ankle on slopes and during turns. Samples
       // above a hem ring support the falling fabric as well as their own ring.
       for(const leg of legs){
         const joints=[leg.hip.position,leg.kneePoint,leg.anklePoint];
         for(let segment=0;segment<2;segment++){
-          const from=joints[segment],to=joints[segment+1],radius=segment===0?.095:.084;
+          const from=joints[segment],to=joints[segment+1],radius=scholar?(segment===0?.115:.104):(segment===0?.095:.084);
           for(let j=0;j<=8;j++){
             const t=j/8,x=mix(from.x,to.x,t),y=mix(from.y,to.y,t),z=mix(from.z,to.z,t);
             for(let r=0;r<rows;r++){
@@ -216,6 +226,59 @@ export function createFigureMotion(T,h) {
     };
   }
 
+  function coatSeam(f){
+    const g=f.skirt.geometry,p=g.attributes.position,hem=f.upper.userData.coatHem;
+    if(!hem)return null;
+    const band=[],v=new V(),target=new V();
+    for(let i=0;i<p.count;i++){
+      v.fromBufferAttribute(p,i);
+      if(v.y<.67)continue;
+      const radius=Math.hypot(v.x,v.z),angle=Math.atan2(v.x,v.z);
+      const u=(angle/TAU+.5)*(hem.length-1),col=Math.min(hem.length-2,Math.floor(u));
+      const seam=hem[col].clone().lerp(hem[col+1],u-col);
+      // The last ring sits inside the sewn hem by two millimetres.
+      seam.x*=.988;seam.z*=.988;seam.y+=.002;
+      band.push({i,x:v.x/radius,z:v.z/radius,y:v.y,radius,seam,
+        join:smooth(clamp((v.y-.67)/.33,0,1))});
+    }
+    const previousMatrix=new T.Matrix4(),knees=[new V(),new V()];
+    let wasStill=false;
+    return (legs,seat)=>{
+      f.upper.updateMatrix();
+      const still=seat===0&&f.motion.blend<.002;
+      const unchanged=wasStill&&still&&previousMatrix.equals(f.upper.matrix)&&legs.every((leg,i)=>knees[i].distanceToSquared(leg.kneePoint)<1e-9);
+      wasStill=still;
+      if(unchanged)return;
+      if(still){previousMatrix.copy(f.upper.matrix);legs.forEach((leg,i)=>knees[i].copy(leg.kneePoint));}
+      for(const b of band){
+        let radius=b.radius;
+        for(const leg of legs){
+          const hip=leg.hip.position,knee=leg.kneePoint,t=clamp((b.y-knee.y)/(hip.y-knee.y||1),0,1);
+          radius=Math.max(radius,b.x*mix(knee.x,hip.x,t)+b.z*mix(knee.z,hip.z,t)+.112);
+        }
+        target.copy(b.seam).applyMatrix4(f.upper.matrix);
+        const t=b.join;
+        let x=mix(b.x*radius,target.x,t),y=b.y+(target.y-1)*t,z=mix(b.z*radius,target.z,t);
+        // The standing leg can project past the abdomen as the character
+        // transfers weight. Keep clearance just below the jacket seam.
+        if(seat===0){
+          const outer=Math.hypot(x,z),need=(radius-outer)*(1-smooth(clamp((t-.88)/.12,0,1)));
+          if(need>0&&outer>.001){x*=1+need/outer;z*=1+need/outer;}
+        }
+        if(seat>0){
+          // Relative cloth morphs will be added on the GPU. Pin the upper
+          // edge only once, while the hanging panels can drape over the legs.
+          const morph=g.morphAttributes.position,weights=f.skirt.morphTargetInfluences;
+          for(let j=0;j<weights.length;j++)if(weights[j]){
+            const w=t*weights[j];x-=morph[j].getX(b.i)*w;y-=morph[j].getY(b.i)*w;z-=morph[j].getZ(b.i)*w;
+          }
+        }
+        p.setXYZ(b.i,x,y,z);
+      }
+      p.needsUpdate=true;g.computeVertexNormals();
+    };
+  }
+
   function attach(f,color,legMaterial=f.skirt.material) {
     cloth(f);
     const bones=[new T.Bone()],legs=[],pieces=[],colors=[],indices=[],weights=[];
@@ -224,19 +287,13 @@ export function createFigureMotion(T,h) {
       const side=i===0?-1:1,hip=new T.Bone(),shin=new T.Bone(),ankle=new T.Bone(),idx=bones.length;
       hip.position.set(side*.10,.9,0);shin.position.y=-L1;ankle.position.y=-L2;
       bones[0].add(hip);hip.add(shin);shin.add(ankle);bones.push(hip,shin,ankle);
-      const trousers=f.player==='m';
+      const trousers=f.player==='m'||!f.player;
       const shapes=trousers?[
         [contour(T,[[-.847,.064,.073],[-.838,.067,.076],[-.823,.066,.075],[-.812,.064,.073],
           [-.800,.066,.075],[-.786,.066,.075],[-.773,.064,.071],[-.75,.062,.070],
           [-.61,.066,.073],[-.50,.069,.078],[-.455,.073,.080],[-.427,.072,.078,.004],
           [-.405,.074,.081],[-.37,.074,.08],[-.29,.077,.086],[-.13,.083,.093],[-.02,.092,.106],[.04,.094,.108]],32),.9,idx]
-      ]:f.player==='f'?[
-        [studentLeg(T,side),.9,idx]
-      ]:[
-        [new T.CylinderGeometry(.07,.058,L1,10,2),.9-L1/2,idx],
-        [new T.SphereGeometry(.062,10,6),.9-L1,idx+1],
-        [new T.CylinderGeometry(.057,.046,L2,10,2),.9-L1-L2/2,idx+1]
-      ];
+      ]:[[studentLeg(T,side),.9,idx]];
       for(const [geo,y,bone] of shapes){
         if(trousers){
           geo.rotateY(Math.PI);
@@ -251,15 +308,15 @@ export function createFigureMotion(T,h) {
             p.setXYZ(k,x+Math.sin(phi)*fold,y+ankle*.008*Math.cos(phi+.6*side),
               z+Math.cos(phi)*fold+.014*front*ankle);
           }
-          geo.computeVertexNormals();mapCloth(geo,'lower',localY=>-localY/.85);
+          geo.computeVertexNormals();if(f.player)mapCloth(geo,'lower',localY=>-localY/.85);
         }
         geo.translate(side*.10,y,0);pieces.push(geo);
         const pos=geo.attributes.position;
         for(let k=0;k<pos.count;k++){
-          const shinWeight=f.player?smooth(clamp((.56-pos.getY(k))/.16,0,1)):0;
+          const shinWeight=smooth(clamp((.56-pos.getY(k))/.16,0,1));
           colors.push(tint.r,tint.g,tint.b);
           const ankleWeight=geo.userData.ankleWeights?.[k%geo.userData.rings]||0;
-          indices.push(bone,f.player?idx+1:0,ankleWeight?idx+2:0,0);
+          indices.push(bone,idx+1,ankleWeight?idx+2:0,0);
           weights.push(1-shinWeight,shinWeight-ankleWeight,ankleWeight,0);
         }
       }
@@ -271,8 +328,10 @@ export function createFigureMotion(T,h) {
     mesh.add(bones[0]);mesh.bind(new T.Skeleton(bones));mesh.castShadow=true;
     mesh.boundingSphere=new T.Sphere(new V(0,.5,.1),1.05);f.g.add(mesh);
     const owned=[f.skirt,f.upper.children[0],f.head.children[0],f.armL.children[0],f.armR.children[0],f.elbL.children[0],f.elbR.children[0]].map(o=>o.geometry);
+    if(f.costumeGeometry)owned.push(...f.costumeGeometry);
     if(f.player)owned.push(...f.feet.children.map(foot=>foot.geometry));
-    f.motion={mesh,legs,owned,fitSkirt:f.player==='f'?walkingSkirt(f.skirt.geometry):null,phase:0,blend:0,stride:1.15,previous:null,speed:0};
+    f.motion={mesh,legs,owned,fitSkirt:f.player==='f'||f.style==='cheng'?walkingSkirt(f.skirt.geometry,f.style==='cheng'):null,phase:0,blend:0,stride:1.15,previous:null,speed:0};
+    if(f.style==='cheng')f.motion.fitHem=coatSeam(f);
     if(f.motion.fitSkirt){
       f.motion.clothVelocity=new T.Vector2();
       f.motion.localClothVelocity=new T.Vector2();
@@ -314,7 +373,11 @@ export function createFigureMotion(T,h) {
     m.previous.copy(pos);m.dt=dt;m.walking=moving;
   }
 
-  function standingYaw(f){return f.player==='f'?.50:-.40;}
+  function standingYaw(f){
+    if(f.style==='zhou')return -.12;
+    if(f.style==='cheng')return .13;
+    return f.player==='f'?.50:-.40;
+  }
 
   function pose(f) {
     const m=f.motion;if(!m)return;
@@ -332,7 +395,7 @@ export function createFigureMotion(T,h) {
     f.upper.rotation.y=Math.sin(m.phase)*.035*walk;f.upper.rotation.z=Math.sin(m.phase)*.018*walk;
     f.upper.rotation.x=f.bow*(s>.5?1.15:.75)+.055*walk;
     const standing=f.player?(1-walk)*(1-s)*(1-f.palms)*(1-f.bow):0;
-    const maleRest=f.player==='m'?standing:0;
+    const maleRest=f.player==='m'?standing*(f.style==='cheng'?.24:f.style==='zhou'?.45:1):0;
     const load=f.player?-Math.sin(m.phase-.13)*walk:0;
     if(f.player){
       f.upper.position.x=.023*load-.014*standing-.035*maleRest;
@@ -350,6 +413,18 @@ export function createFigureMotion(T,h) {
         f.armL.rotation.x=mix(f.armL.rotation.x,.075,maleRest);
         f.elbR.rotation.x=mix(f.elbR.rotation.x,-.17,maleRest);
       }
+      const free=(1-s)*(1-f.palms)*(1-f.bow);
+      if(f.style==='zhou'){
+        f.upper.rotation.x+=free*(.105-.020*walk);
+        f.head.rotation.x=-.062*free;
+        f.armR.rotation.x-=.15*standing;f.elbR.rotation.x-=.42*standing;
+        f.armL.rotation.z-=.07*standing;
+      }else if(f.style==='cheng'){
+        f.upper.rotation.z+=.043*standing;
+        f.armL.rotation.x-=.15*free;f.armL.rotation.z-=.115*free;
+        f.elbL.rotation.x-=1.06*free;
+        if(f.ledger)f.ledger.visible=free>.38;
+      }
       const armSwing=walk*(1-f.palms)*(1-f.bow);
       if(armSwing){
         const lead=Math.cos(m.phase-.16);
@@ -357,6 +432,19 @@ export function createFigureMotion(T,h) {
         f.elbL.rotation.x=mix(f.elbL.rotation.x,-.07-.22*Math.max(0,-lead),armSwing);
       }
       if(f.ponytail)f.ponytail.morphTargetInfluences[0]=.76*walk*Math.sin(m.phase-.82);
+    }
+    if(f.residentLook){
+      const atRest=(1-walk)*(1-s)*(1-f.palms)*(1-f.bow);
+      const {role,elder,variant}=f.residentLook;
+      // Free the upper arms from the sides and distribute weight through the
+      // whole figure. The pose yields to the existing walking/greeting rig.
+      f.upper.rotation.y+=atRest*(variant-1.5)*.047;
+      f.upper.rotation.x+=atRest*(elder?.055:.012);
+      f.head.rotation.y=-f.upper.rotation.y*.72;
+      f.armR.rotation.z+=.083*atRest;f.armL.rotation.z-=.065*atRest;
+      f.armR.rotation.x-=.13*atRest;f.armL.rotation.x+=.044*atRest;
+      f.elbR.rotation.x-=(role==='scribe'?.62:role==='monk'?.22:.12)*atRest;
+      f.elbL.rotation.x-=(role==='kitchen'?.33:.08)*atRest;
     }
     if(bench){
       // Rest open hands on the thighs unless an explicit greeting takes over.
@@ -369,8 +457,10 @@ export function createFigureMotion(T,h) {
     for(let i=0;i<2;i++){
       const l=m.legs[i],phase=m.phase+i*Math.PI,side=l.side;
       const cy=f.player?visitorFootCycle(phase,m.stride,f.player==='f'?.64:.52):footCycle(phase,m.stride);
-      const restingZ=side*(f.player==='m'?.112:.059)*standing;
-      const restingX=side*.10+(f.player==='f'?-side*.018*standing:(.025+.012*side)*maleRest);
+      const stagger=f.style==='zhou'?.043:f.style==='cheng'?.055:f.player==='m'?.112:.059;
+      const restingZ=side*stagger*standing;
+      const spread=f.style==='zhou'?.035:f.style==='cheng'?-.010:0;
+      const restingX=side*(.10+spread*standing)+(f.player==='f'?-side*.018*standing:(.025+.012*side)*maleRest);
       let x=restingX,z=cy.z*walk+restingZ,y=.035+cy.lift*walk;
       const world=toWorld(x,z);
       if(m.walking&&cy.stance){
@@ -417,7 +507,8 @@ export function createFigureMotion(T,h) {
     if(m.fitSkirt){
       const v=m.clothVelocity;
       m.localClothVelocity.set(cs*v.x-sn*v.y,sn*v.x+cs*v.y);
-      m.fitSkirt(m.legs,walk,m.localClothVelocity,m.phase,Math.max(0,1-4*s));
+      m.fitSkirt(m.legs,f.style==='cheng'?Math.max(0,1-4*s):walk,m.localClothVelocity,m.phase,Math.max(0,1-4*s));
+      m.fitHem?.(m.legs,s);
     }
   }
 

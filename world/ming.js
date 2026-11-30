@@ -1,6 +1,5 @@
 import {hangingLamp} from './joinery.js';
 import {writingDesk} from './room-furnishings.js';
-import {mountainLandscape} from './landscape.js';
 import {townSurfaces} from './surfaces.js';
 import {createWorkshopVisit} from './ming-lesson.js';
 
@@ -210,7 +209,7 @@ export function* buildMing(b,a){
  for(const [x,z,r]of[[-38,13,1.1],[-37,-31,1.5],[37,12,1.4],[11,-18,.8],[-19,-13,.7]]){at(x,2.8,z);S(r,0,r*.6,0,cliff,1,.7,.8,7,5);}
  for(const [x,z]of[[-6,40],[6,46],[-39,7],[39,7],[-38,-36],[24,-38]]){at(x,z>30?0:2.8,z);for(let j=0;j<7;j++){const twig=new THREE.CylinderGeometry(.008,.024,.7+j*.04,5);twig.rotateZ(Math.sin(j*2)*.5);twig.rotateY(j);G(twig,wood,Math.sin(j)*.25,.35,Math.cos(j)*.25);}}
  yield;
- mountainLandscape(THREE,a.root,'ming',M.cliff);
+
 
  at(-5,0,51);B(.15,1.8,.15,0,0,0,M.woodDark);label('西域古道 · 昆仑',-5,1.8,51,0,.45);a.on('ming:kunlun',point(-5,1.3,51),3.2,'沿西域古道去昆仑',()=>a.travel('kunlun'));
  return{id:'ming',name:'明教 · 石灯院',subtitle:'过关隘 · 访作坊 · 临风看群山',spawn:{p:[0,0,54],yaw:0},guide:'中央炉火 · 百工访学 · 西台歇脚 · 东道绕行',

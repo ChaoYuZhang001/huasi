@@ -1,8 +1,11 @@
 import {townSurfaces} from './surfaces.js';
+import {ridgeMaterial} from './mountain-pass.js';
+import {SKIFF_SHORE,SKIFF_ISLETS,SKIFF_WATER_LEVEL,SKIFF_EAST_WALK,skiffBedHeight} from './skiff-water.js';
 import {WAYSTOPS} from './waystop-data.js';
 import {timberHall,meetingTable} from './precinct-kit.js';
 import {timberBetween} from './joinery.js';
 import {teaService} from './room-furnishings.js';
+import {routeEchoSpec,routeEchoSpecs} from './route-echo.js';
 
 // Planks and paths use the same physical surfaces as the rest of the world.
 function ground(b,x,z,w,d,top=b.M.paving){
@@ -42,6 +45,81 @@ function deck(b,x,z,w,d){
 function water(b,x,z,w,d){
  b.at(x,-.72,z);b.B(w,.07,d,0,-.07,0,b.M.water,false);
 }
+// The water, sediment contours and steerable hull all use the same survey.
+function sanjiangWater(b,root){
+ const T=b.THREE;
+ const path=points=>points.map(([x,z])=>new T.Vector2(x,-z));
+ const outline=new T.Shape(path(SKIFF_SHORE));
+ for(const island of SKIFF_ISLETS)outline.holes.push(new T.Path(path(island)));
+ const geometry=new T.ShapeGeometry(outline);geometry.rotateX(-Math.PI/2);
+ const p=geometry.attributes.position,uv=geometry.attributes.uv;
+ for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/5,-p.getZ(i)/4);
+ // The lake is a broad, shallow surface. A local material keeps the valley
+ // ground from showing through as large triangular colour wedges while still
+ // retaining the common ripple texture.
+ const waterMaterial=b.M.water.clone();waterMaterial.opacity=.93;waterMaterial.roughness=.24;waterMaterial.metalness=.2;
+ const waterSurface=new T.Mesh(geometry,waterMaterial);
+ waterSurface.position.y=SKIFF_WATER_LEVEL;waterSurface.name='sanjiang:water';waterSurface.receiveShadow=false;
+ root.add(waterSurface);
+ function reeds(x,z,n){
+  const y=skiffBedHeight(x,z)-.13;b.at(x,y,z);
+  for(let i=0;i<n;i++){
+   const a=i*2.399963,r=.76*Math.sqrt(i/n),px=Math.cos(a)*r,pz=Math.sin(a)*r;
+   const h=.84+.34*Math.sin(i*1.27);
+   b.C(.014,.026,h,px,0,pz,b.M.bamboo,false,5);
+   b.C(.047,.039,.2,px,h-.07,pz,b.M.woodDark,false,6);
+  }
+ }
+ b.boulder(47.8,skiffBedHeight(47.8,-10)-.18,-10,1.65);
+ b.boulder(50.6,skiffBedHeight(50.6,-9.5)-.17,-9.5,.82);
+ b.shrub(46.4,skiffBedHeight(46.4,-11.5)-.1,-11.5,1.2);
+ for(const [x,z] of [[27.6,33.5],[29.3,32.6],[30.8,35],[29.2,37],[29.3,34.7],[45.8,-7.8],
+                       [61.6,-19.5],[66.8,-10.6],[64.2,7.3],[65.9,27.8],[59.7,38.7],
+                       [41,50.6],[24,49.8],[15.3,43.2],[13.8,-28.8],[24,-30.75]])
+  reeds(x,z,18);
+}
+function sanjiangLandings(b,a){
+ const {west,east,z,width}=SKIFF_EAST_WALK,count=55,run=(east-west)/count;
+ const boardY=x=>.12*Math.min(10,Math.max(0,Math.floor((x-59)/.85)));
+ b.at(0,0,0);
+ for(let i=0;i<count;i++){
+  const x=west+(i+.5)*run,y=boardY(x);
+  b.B(run-.012,.15,width,x,y-.15,z,b.M.crate,false);
+  b.col(run,.17,width,x,y-.17,z);
+ }
+ for(const side of [-1,1]){
+  const edge=z+side*(width/2-.1);
+  const posts=9;
+  for(let i=0;i<=posts;i++){
+   const x=west+.15+(east-west-.30)*i/posts,y=boardY(x);
+   b.C(.07,.12,y+3.6,x,-2.65,edge,b.M.woodDark,false,8);
+   if(i===posts)continue;
+   const nx=west+.15+(east-west-.30)*(i+1)/posts,ny=boardY(nx);
+   for(const h of [.40,.84])timberBetween(b,[x,y+h,edge],[nx,ny+h,edge],.09,.095,b.M.woodDark);
+   b.col(nx-x,1.06+ny-y,.16,(x+nx)/2,y,edge);
+  }
+ }
+ // The observation court is supported on the east bank, independently of the
+ // western village. Its west edge shares a step-free seam with the rising planks.
+ const top=1.2;
+ b.B(8,1.15,9,73,top-1.35,18,b.M.ashlar);
+ b.B(8,.2,9,73,top-.2,18,b.M.paving);
+ b.at(76.25,top,19.7);b.C(.12,.17,1.8,0,0,0,b.M.woodDark);
+ b.plaque('芦汀观水台',0,1.43,.14,{h:.36,bg:'#4e5641',fg:'#f2e8cd'});
+ b.at(72.7,top,21.3);b.B(2.15,.14,.64,0,.39,0,b.M.wood);
+ for(const dx of [-.84,.84])b.B(.16,.39,.42,dx,0,0,b.M.woodDark);
+ const T=b.THREE;
+ a.rest('sanjiang:east-bank-seat',new T.Vector3(72.7,top+.53,21.3),0,'坐看双溪渡',{bench:true,exit:new T.Vector3(72.7,top,20.5)});
+ function beacon(x,z){
+  b.at(x,0,z);b.C(.08,.12,1.88,0,0,0,b.M.woodDark);
+  b.B(.45,.08,.45,0,1.82,0,b.M.woodDark,false);
+  b.S(.235,0,2.15,0,b.M.glow,.87,1.13,.87,12,9);
+  for(const side of [-1,1])for(const end of [-1,1])b.B(.035,.51,.035,side*.19,1.87,end*.19,b.M.woodDark,false);
+  b.B(.50,.10,.50,0,2.39,0,b.M.woodDark,false);
+  b.roomLamp?.(0,2.14,0);
+ }
+ beacon(20.45,-3.7);beacon(42.15,16.25);beacon(43.62,19.72);
+}
 function bridge(b,x,z,w,d){
  deck(b,x,z,w,d);
  for(const side of [-1,1]){
@@ -57,6 +135,41 @@ function coils(b,x,y,z,count){
   const hoop=new b.THREE.TorusGeometry(.29+i*.059,.038,6,26);
   hoop.rotateX(Math.PI/2);b.G(hoop,b.M.sack,0,.04,0);
  }
+}
+function sanjiangRouteEcho(b,a,spec){
+ const {THREE:T,M,at,B,C,S,plaque}=b;
+ const [x,z]=spec.anchor;
+ const offset=spec.route==='ferry'?[1.15,.15]:[1.05,.10];
+ const px=x+offset[0],pz=z+offset[1];
+ const group=b.solo(()=>{
+  at(px,0,pz);
+  B(.86,.12,.54,0,0,0,M.crate,false);
+  C(.055,.075,1.18,-.29,.10,0,M.woodDark,false);
+  C(.055,.075,1.18,.29,.10,0,M.woodDark,false);
+  if(spec.route==='ferry'){
+   S(.16,0,1.28,0,M.lantern,1,1.18,1,10,8);
+   B(.48,.07,.48,0,1.57,0,M.woodDark,false);
+  }else{
+   B(.62,.08,.30,0,1.09,0,M.wood,false);
+   C(.025,.025,.44,0,1.43,.10,M.sack,false,6);
+  }
+  plaque(spec.title,0,1.76,.20,{h:.44,bg:'#504336',fg:'#f3e4bd'});
+ });
+ group.name='river-route-echo:'+spec.route;
+ const sync=()=>{
+  const visible=routeEchoSpec('sanjiang',a.riverCase?.state)?.route===spec.route;
+  group.userData.routeEchoVisible=visible;
+  for(const child of group.children){
+   const base=child.userData.routeEchoScale||child.scale.clone();
+   child.scale.copy(visible?base:new T.Vector3(0,0,0));
+  }
+ };
+ group.userData.routeEchoRoute=spec.route;
+ for(const child of group.children){child.userData.routeEchoScale=child.scale.clone();child.onBeforeRender=sync;}
+ sync();
+ a.on('river:route-echo:'+spec.route,new T.Vector3(px,1.2,pz),2.8,
+  ()=>routeEchoSpec('sanjiang',a.riverCase?.state)?.route===spec.route?'查看 · '+spec.title:null,
+  ()=>{if(routeEchoSpec('sanjiang',a.riverCase?.state)?.route===spec.route)a.card(spec.title,'赈茶路线后果',spec.body);});
 }
 function stool(b,x,z,y=0){
  b.at(x,y,z);b.B(1.28,.12,.68,0,.40,0,b.M.wood);
@@ -79,7 +192,9 @@ function sailboat(b,x,z){
 // stays below the walked surfaces and the road; only the scenery uses its heights.
 function surroundings(b,root,id,coastal){
  const {THREE:T}=b,sea=id==='islands'||id==='whale'||id==='sand',canyon=id==='wushan',dry=id==='vajra'||id==='persia';
- const geo=new T.PlaneGeometry(480,330,80,55);geo.rotateX(-Math.PI/2);geo.translate(0,0,105);
+ const step=id==='sanjiang'?1:2;
+ const span=id==='sanjiang'?180:156;
+ const geo=new T.PlaneGeometry(span,150,span/step,150/step);geo.rotateX(-Math.PI/2);geo.translate(id==='sanjiang'?8:0,0,17);
  const pos=geo.attributes.position,colors=[],color=new T.Color();
  for(let i=0;i<pos.count;i++){
   const x=pos.getX(i),z=pos.getZ(i);
@@ -90,12 +205,26 @@ function surroundings(b,root,id,coastal){
   if((coastal&&x>7)||id==='islands')h=-3.8+(sea?0:Math.max(0,Math.min(1,(x-48)/17))*height*(.85+noise));
   if(canyon&&z>-.8&&z<10.2)h=-4;
   if(z< -27)h=Math.min(h,-.7-(Math.abs(z)-27)*.15);
-  pos.setY(i,h);
+  if(id==='sanjiang'){
+   h=skiffBedHeight(x,z);
+   if(x<=8&&z>=-36&&z<=33)h=Math.min(h,-.18);
+  }
+  // Outside the waterway, fade the local bank into the common valley.
+  const t=id==='sanjiang'
+   ?Math.min(1,Math.max(0,(Math.abs(x)-83)/12,(z-55)/28,(-z-32)/20))
+   :Math.min(1,Math.max(0,(Math.abs(x)-30)/42,(z-42)/43,(-z-32)/20));
+  const feather=t*t*(3-2*t);
+  pos.setY(i,h+(-17-h)*feather);
   color.setHex(dry?0xb19b78:canyon?0x71806b:sea?0x98957d:0x84906a).multiplyScalar(.92+noise*.12);
+  if(id==='sanjiang'){
+   const bank=h-SKIFF_WATER_LEVEL;
+   color.setHex(bank<.15?0x756e55:bank<.62?0x8d825f:0x667249).multiplyScalar(.94+noise*.10);
+  }
   colors.push(color.r,color.g,color.b);
  }
  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.computeVertexNormals();
- const banks=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:1}));banks.receiveShadow=true;root.add(banks);
+ const bankMaterial=id==='sanjiang'?ridgeMaterial(T,b.M.cliff):new T.MeshStandardMaterial({vertexColors:true,roughness:1});
+ const banks=new T.Mesh(geo,bankMaterial);banks.name='地方河岸';banks.receiveShadow=true;root.add(banks);
 }
 function clothStall(b,x,z,cloth){
  b.at(x,0,z);
@@ -141,13 +270,15 @@ function* buildStop(id,b,a,surfaces){
   bridge(b,1,4.5,4.5,9);ground(b,0,21,45,24,siteMat);
   hall=[-9,-12];shelter=[11,21];host=[-5,1+10];
  }else if(coastal){
-  ground(b,-9,2,34,60,siteMat);water(b,116,76,216,219);
+  ground(b,-9,2,34,60,siteMat);
+  if(id==='sanjiang')sanjiangWater(b,a.root);else water(b,116,76,216,219);
   deck(b,14,4,12,5);deck(b,22,4,4,17);
   hall=[-14,11];shelter=[-14,-10];host=[4,4];
   for(const z of [-22,-14,17,25]){b.at(7.3,0,z);for(let i=0;i<8;i++)b.C(.025,.042,1+(i%3)*.18,(i%3)*.17,0,i*.24,M.bamboo,false,6);}
  }else{
   ground(b,0,2,50,60,id==='fist'?M.paving:siteMat);
  }
+ if(id==='sanjiang')for(const routeEcho of routeEchoSpecs('sanjiang'))sanjiangRouteEcho(b,a,routeEcho);
  yield;
  surroundings(b,a.root,id,coastal);
  const spacious=id==='whale'||id==='persia';
@@ -211,9 +342,10 @@ function* buildStop(id,b,a,surfaces){
   hoe(-14,.26,6.9);finish=reveal(()=>hoe(-10.8,.26,8.75));
   for(const z of [1,12,24])b.bamboo(19,0,z);
  }else if(id==='sanjiang'){
-  first=[22,-1];second=[21.7,7];landmark='系船栈台';sailboat(b,25,-.2);
+  sanjiangLandings(b,a);
+  first=[22,-1];second=[21.7,7];landmark='系船栈台';
   for(const z of [-1.2,7.6]){b.at(23.4,0,z);b.C(.19,.24,1,0,0,0,M.woodDark);}
-  b.at(0,0,0);timberBetween(b,[23.4,.65,-1.2],[25.1,.06,-3.4],.07,.07,M.sack);
+  coils(b,23.4,.04,-1.2,3);
   finish=reveal(()=>coils(b,22,.002,7.2,5));
  }else if(id==='eagle'){
   first=[21.6,1];second=[-14,10];landmark='芦湾水尺';
@@ -246,7 +378,7 @@ function* buildStop(id,b,a,surfaces){
   }
   b.B(.19,.24,6.6,0,.24,0,M.woodDark);for(const z of [-2,2])b.B(2.5,.24,.28,0,0,z,M.woodDark);
   finish=reveal(()=>{b.at(-13,.26,12);for(let i=-3;i<3;i++)timberBetween(b,[1.8-Math.abs(i)*.32,1.47,i],[1.8-Math.abs(i+1)*.32,1.47,i+1],.10,.30,M.wood);});
-  sailboat(b,25,4);coils(b,21,0,8,4);
+  coils(b,21,0,8,4);
  }else{
   first=[2,-20];second=[2,.4];landmark='白沙湾与灯塔礁';
   sign('白沙湾',3,-20);sign('北岬',3.6,15.1);

@@ -1,6 +1,6 @@
 # 游客角色模型
 
-首页的两张人物缩图取自游戏内的游客。自己和同行玩家共用同一套人物资源。每个 GLB 包含头颈、眼球、睫毛和头发。眉毛与面部一起烘焙，眨眼同时驱动眼睑和睫毛。女游客的马尾有独立轮廓，会随步伐轻摆，发根保持固定。
+行旅设置中的八张缩图分别取自八个可选人物的游戏模型。自己和同行玩家共用同一套人物资源。每个 GLB 包含头颈、眼球、睫毛和头发。眉毛与面部一起烘焙，眨眼同时驱动眼睑和睫毛。女游客的马尾有独立轮廓，会随步伐轻摆，发根保持固定。
 
 ## 素材
 
@@ -20,3 +20,11 @@
 python tools/bake-visitor-heads.py SOURCE_DIR CASTING_SHEET.png
 python tools/bake-visitor-tailoring.py CASTING_SHEET.png
 ```
+
+## 常驻人物与行旅造型
+
+城镇使用同一套骨骼驱动交领、短褂、下裳和裤腿。云生的拼田僧衣、行杖，沈姨的围裙、肩巾，阿简的书帽、书册，以及杜艄公的斗笠、短披风都附在对应的人物上。近景使用带眨眼的面部模型。发髻、簪和胡须有独立轮廓；剃度、束发和灰发底图来自项目已有的头部模型，按头模表面位置着色。
+
+衣领的叠穿、正面留白和道具轮廓参考胡金铨《侠女》修复剧照与 TVB 1983 年《射鵰英雄傳之鐵血丹心》的角色造型。人物转面检查参考暴雪的多角度角色资料和 Riot 的剪影、比例要求。项目模型保留《三四》自己的服装和角色设定。[《侠女》修复资料](https://cdn-media.festival-cannes.com/film_film/0002/14/ea99bc956fc5521f248ab17885f0e4bf9ec473e8.pdf) · [TVB 剧集资料](https://tvbanywherena.com/series/1601-Legend-of-the-Condor-Heroes-1) · [Blizzard 角色资料](https://news.blizzard.com/en-gb/article/19881985/introducing-cosplay-reference-kits) · [Riot 角色美术课程](https://www.riotgames.com/en/artedu/character-art)
+
+在项目根目录运行 `python tools/bake-resident-scalps.py` 可用现有两份游客 GLB 重建常驻人物发型底图。脚本依赖 NumPy 和 Pillow。

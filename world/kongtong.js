@@ -1,6 +1,5 @@
 import {kongtongCourts} from './sect-courts.js';
 import {townSurfaces} from './surfaces.js';
-import {mountainLandscape} from './landscape.js';
 import {graniteMaterial,cliffGeometry} from './granite.js';
 import {buildPines} from './pine.js';
 import {grottoGeometry} from './grotto.js';
@@ -110,7 +109,7 @@ export function* buildKongtong(b,a){
  at(17,2.4,-3);for(const x of[-.32,.32])for(const z of[-2.15,2.15])B(.15,.42,.18,x,0,z,M.woodDark);B(.95,.08,5,0,.42,0,wood);for(const z of[-2.15,2.15])B(.12,1,.14,.42,0,z,M.woodDark);B(.1,.18,5,.42,.72,0,wood);B(.1,.15,5,.42,.98,0,wood);
  for(const [id,z]of[['north',-4.35],['south',-1.65]])a.rest('kongtong:bench:'+id,P(16.8,2.9,z),Math.PI/2,'松旁歇脚看随式',{bench:true,exit:P(16.05,2.4,z)});
  yield;
- mountainLandscape(T,root,'kongtong',M.cliff);
+
  const paper=new T.MeshStandardMaterial({color:0xe5d3a3,emissive:0xffbb64,emissiveIntensity:.4,roughness:1});
  for(const [x,y,z,ceiling]of[[-32,10,-17,11.6],[8,11.5,-45,12.6],[25,5.1,-9,5.9]]){at(0,0,0);C(.015,.015,ceiling-y-.24,x,y+.24,z,M.iron,false,8);S(.24,x,y,z,paper,.85,1,.85,18,12);C(.12,.12,.04,x,y+.2,z,M.bronze,false,12);plight(x,y,z,0xffd29c,18,13);}
  a.walkers([[0,12],[19,12],[32,0],[-8,-12]],3);

@@ -11,7 +11,7 @@ function roomFixture() {
     let attachment={id,realm:'temple',world:true,ready:false,w:0,c:0,lat:12,lon:34,...options};
     const ws={messages:[],closes:[],send(s){this.messages.push(JSON.parse(s));},close(code){this.closes.push(code);},
       deserializeAttachment:()=>structuredClone(attachment),serializeAttachment:a=>{attachment=structuredClone(a);}};
-    sockets.push(ws);room.webSocketMessage(ws,JSON.stringify({t:'hi',name:id,k:4,g:gender}));return ws;
+    sockets.push(ws);room.webSocketMessage(ws,JSON.stringify({t:'hi',name:id,k:4,g:gender,style:options.style}));return ws;
   };
   return {add,send:(ws,data)=>room.webSocketMessage(ws,JSON.stringify(data)),
     close:ws=>room.webSocketClose(ws),error:ws=>room.webSocketError(ws),
@@ -98,4 +98,13 @@ test('bench kind is bounded, survives late arrival, and clears on standing or le
  f.send(a,{...seated,b:2});assert.equal(b.messages.pop().b,undefined);
  f.send(a,seated);f.send(a,{...pose,b:1});assert.equal(b.messages.pop().b,undefined);
  f.send(a,seated);f.send(a,{...pose,a:[1,0,0]});assert.equal(b.messages.pop().b,undefined);
+});
+
+test('a late visitor sees the chosen cast after room restoration and incompatible styles fall back',()=>{
+ const room=roomFixture();
+ room.add('courier','f',{style:'gu'});room.restore();
+ const viewer=room.add('another','m',{style:'xu'});
+ assert.equal(viewer.messages.find(message=>message.t==='in'&&message.name==='courier').style,'gu');
+ room.add('bad','f',{style:'cheng'});room.add('old-client','m');room.add('unlisted','f',{style:'__proto__'});
+ for(const name of ['bad','old-client','unlisted'])assert.equal(viewer.messages.find(message=>message.t==='in'&&message.name===name).style,undefined);
 });

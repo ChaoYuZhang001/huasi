@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 const source=await readFile(new URL('../world/regions.js',import.meta.url),'utf8');
 const {createRegions}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 
-function fixture(failAt) {
+function fixture(failAt,events=[]) {
   let data='temple-data',pose={p:[1,0,2],yaw:0},place='temple',mode='walk',loads=0;
   const temple={id:'temple',root:{visible:true},spawn:pose};
   const town={id:'town',root:{visible:false},data:'town-data',spawn:{p:[0,0,48],yaw:0}};
@@ -12,9 +12,10 @@ function fixture(failAt) {
     beginTravel(){mode='travel';},async load(){loads++;if(failAt==='load')throw Error('offline');return()=>{};},
     build(){if(failAt==='build'){data='partial';throw Error('construction failed');}return town;},
     enter(r,p){place=r.id;pose=structuredClone(p);if(failAt==='enter')throw Error('handoff failed');},
+    travelProgress(status){events.push(status);},
     rollback(r,p){place=r.id;pose=p;},failed(){},endTravel(){mode='walk';}};
   const regions=createRegions(host);regions.start(temple);
-  return{regions,temple,town,state:()=>({data,pose,place,mode,loads})};
+  return{regions,temple,town,events,state:()=>({data,pose,place,mode,loads})};
 }
 
 test('round trip restores the exact departure pose and reuses a loaded region',async()=>{
@@ -32,16 +33,46 @@ test('duplicate requests cannot interleave loads or overwrite the return pose',a
   assert.equal(f.state().loads,1);
 });
 
+test('travel status exposes staged loading and a committed ready state',async()=>{
+  const f=fixture();assert.equal(await f.regions.go('town'),true);
+  assert.deepEqual(f.events.map(event=>event.phase),['preparing','loading','building','activating','ready']);
+  assert.deepEqual([...new Set(f.events.map(event=>event.from))],['temple']);
+  assert.deepEqual([...new Set(f.events.map(event=>event.cached))],[false]);
+  assert.equal(f.events.at(-1).busy,false);
+  assert.equal(f.regions.travelStatus.phase,'ready');
+  assert.equal(f.regions.travelStatus.id,'town');
+  assert.equal(f.regions.travelStatus.from,'temple');
+  assert.equal(f.regions.travelStatus.busy,false);
+  assert.equal(f.regions.travelStatus.error,null);
+});
+
+test('failed travel publishes a terminal error while preserving the current region',async()=>{
+  const f=fixture('load');assert.equal(await f.regions.go('town'),false);
+  assert.deepEqual(f.events.map(event=>event.phase),['preparing','loading','failed']);
+  assert.equal(f.regions.travelStatus.phase,'failed');
+  assert.equal(f.regions.travelStatus.id,'town');
+  assert.equal(f.regions.travelStatus.from,'temple');
+  assert.equal(f.regions.travelStatus.busy,false);
+  assert.match(f.regions.travelStatus.error,/offline/);
+});
+
 function cachedFixture() {
  let data={},pose={p:[0,0,1],yaw:0},fail=false;
- const disposed=[],builds=[],host={capture:()=>data,restore:d=>{data=d;},pose:()=>structuredClone(pose),canTravel:()=>true,
+ const disposed=[],builds=[],events=[],host={capture:()=>data,restore:d=>{data=d;},pose:()=>structuredClone(pose),canTravel:()=>true,
   beginTravel(){},endTravel(){},failed(){},load:async id=>id,
   build(id,build,saved){const state=saved||{count:0};const r={id,root:{visible:false},data:{id},spawn:{p:[0,0,0],yaw:0},state,snapshot:()=>({...state})};builds.push(r);return r;},
   enter(r,p){pose=structuredClone(p);if(fail)throw Error('arrival');},
-  rollback(r,p){pose=p;},dispose:r=>disposed.push(r.id)};
+  rollback(r,p){pose=p;},travelProgress:status=>events.push(status),dispose:r=>disposed.push(r.id)};
  const regions=createRegions(host,{limit:3});regions.start({id:'temple',root:{visible:true},spawn:pose});
- return{regions,disposed,builds,move:p=>{pose={p,yaw:1};},fail:v=>{fail=v;},setData:d=>{data=d;},get data(){return data;},get pose(){return pose;}};
+ return{regions,disposed,builds,events,move:p=>{pose={p,yaw:1};},fail:v=>{fail=v;},setData:d=>{data=d;},get data(){return data;},get pose(){return pose;}};
 }
+test('cached travel exposes a warm handoff without rebuilding the destination',async()=>{
+ const f=cachedFixture();await f.regions.go('town');await f.regions.go('wudang');f.events.length=0;
+ assert.equal(await f.regions.go('town'),true);
+ assert.equal(f.events[0].cached,true);
+ assert.equal(f.regions.travelStatus.cached,true);
+ assert.equal(f.builds.filter(r=>r.id==='town').length,1);
+});
 test('bounded cache pins the temple, evicts least-recently-visited region and restores lightweight progress',async()=>{
  const f=cachedFixture();await f.regions.go('town');const old=f.regions.current;old.state.count=2;f.move([2,0,3]);
  await f.regions.go('wudang');await f.regions.go('ming');assert.deepEqual(f.disposed,['town']);assert.equal(f.regions.ids.length,3);assert(f.regions.ids.includes('temple'));

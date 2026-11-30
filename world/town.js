@@ -3,6 +3,7 @@ import {buildWealthShrine} from './sanqing-caishen.js';
 // Coordinates are metres. South arrival -> market -> stone bridge -> northern lanes.
 import {townSurfaces} from './surfaces.js';
 import {layPaving} from './street-paving.js';
+import {buildRiverMarket} from './river-market.js';
 export function* buildTown(b, a) {
   const {THREE, M, at, B, C, G, S, col, roof, hall, plaque, pine, bamboo,
     boulder, crate, sacks, cushion, lantern, rail, plight, ginkgo:baseGinkgo, shrub, lstring, wall} = b;
@@ -33,7 +34,11 @@ export function* buildTown(b, a) {
  yield;
   at(0,0,0);
   B(122,45,126,0,-47,-3,M.cliff);
-  B(116,1.75,60,0,-1.8,26,M.ashlar);B(116,1.75,52,0,-1.8,-36,M.ashlar);
+  // These are the visible river-bank slabs.  They sit below the walking
+  // surface and must not become full-width collision boxes: leaving them
+  // solid seals the north street at z≈-17 and makes the physical gate
+  // unreachable.  Bridges and rails below provide the actual edge collisions.
+  B(116,1.75,60,0,-1.8,26,M.ashlar,false);B(116,1.75,52,0,-1.8,-36,M.ashlar,false);
   B(116,.05,60,0,-.05,26,vergeM);B(116,.05,52,0,-.05,-36,vergeM);
   B(116,.25,6,0,-2,-7,M.rock);
   B(116,.025,6,0,-.9,-7,M.water,false);
@@ -55,6 +60,7 @@ export function* buildTown(b, a) {
   }
  yield;
   bridge(0);bridge(40);
+  const updateMarket=buildRiverMarket(b,a);
 
   function gateLanterns(z,beamHeight){
     at(0,0,z);
@@ -179,13 +185,7 @@ export function* buildTown(b, a) {
  yield;
   label('三四镇驿站',-18.1,3.2,-29,1,.48);
   table(-24,.51,-26,1);crate(-28,.51,-34);crate(-29,.51,-33,1.1);sacks(-42,.51,-28,4,false);
-  at(-14,0,-25);B(2.4,.13,1.5,0,.6,0,M.woodDark);B(2.3,.12,.08,0,.88,-.69,M.woodDark,false);B(2.3,.12,.08,0,.88,.69,M.woodDark,false);
-  for(const z of [-.85,.85]){const g=new THREE.TorusGeometry(.42,.055,8,20);G(g,M.woodDark,0,.45,z);
-    for(let i=0;i<6;i++){const spoke=new THREE.CylinderGeometry(.022,.022,.78,6);spoke.rotateZ(i*Math.PI/3);G(spoke,M.woodDark,0,.45,z);}}
-  {const axle=new THREE.CylinderGeometry(.055,.055,1.9,8);axle.rotateX(Math.PI/2);G(axle,M.iron,0,.45,0);}
-  for(const z of [-.5,.5])B(2.7,.09,.09,2,.65,z,M.woodDark,false);
- yield;
-  crate(-14,.74,-25,.7);sacks(-15,.74,-25,2,false);
+  // The passenger coach berths in this yard after crossing the market bridge.
   a.npc('押镖师傅',[-19,.51,-32],Math.PI/2,{robe:1,hat:true},'出门先查行囊，再认渡口和歇脚处。平川镖局的总号在江南，这里是驿站。');
   a.on('town:route',point(-18,1.5,-27),3,'查看驿路',()=>a.card('三四镇驿路','山川之间，有路可行','沿长街过桥，从北门走到驿道。正北去少林，向东去武当，向西去华山与石灯院。武当学云手，石灯院访作坊，途中各有歇脚处。'));
   label('江南商路 · 总号',-17.2,1.8,-23.3,0,.53);at(-17.2,0,-23.3);B(.14,1.8,.16,0,0,0,M.woodDark);
@@ -207,6 +207,7 @@ export function* buildTown(b, a) {
   label('河岸会所 →',4,2,-42,0,.5);at(4,0,-42);B(.11,2,.11,0,0,0,M.woodDark);
   a.on('town:beggar',point(4,1.4,-42),3,'沿老街去丐帮会所',()=>a.travel('beggar'));
   a.npc('结伴行路人',[1.6,0,-43.5],Math.PI,{robe:3,hat:true,bag:true},'树荫下歇一歇。各地都有同路人，先把脚下这条街认熟。');
+  a.npc('南门脚夫',[3.8,0,39],Math.PI,{robe:1,hat:true,bag:true},'南门的扁担和粗绳都在我这儿。要进街送货，先把货脚绑稳。');
   for(const x of [-1,1]){cushion(x,0,-43,Math.PI);a.rest(`town:tree:${x}`,point(x,0,-43),Math.PI,'树下歇脚');}
 
   // Low shop awnings frame the market lane. Open sides and rear access
@@ -232,6 +233,10 @@ export function* buildTown(b, a) {
  yield;
   stall(-6.9,34,1,'行旅杂货','jars');stall(6.9,34,3,'热汤面','food');
   stall(-7.5,27,1,'旧书摊','books');stall(7.5,27,3,'山中茶','jars');
+  // Keep the sellers at the outer corners of their stalls so the counter
+  // action remains unambiguous when the player stands at the service point.
+  a.npc('行旅货郎',[-10.25,.51,34],Math.PI,{robe:0,hat:true,bag:true},'路牌、粗绳和火折都在这儿，缺一样都别急着出镇。');
+  a.npc('热汤摊主',[10.25,.51,34],Math.PI,{robe:5,bun:true},'先喝一碗热汤再赶路，南门的风一入夜就凉。');
   a.on('town:parcel',point(-6.6,1.35,28.3),2.6,'旧书摊 · 领送书差事',()=>a.trade.parcel(false));
   a.on('town:shop',point(-6.4,1.3,35),2.6,'杂货摊 · 做买卖',a.trade.shop);
   a.on('town:carriage',point(-16,1.35,-25.7),2.5,'驿站 · 雇车远行',()=>a.trade.transport(false));
@@ -265,40 +270,22 @@ export function* buildTown(b, a) {
   for(const [x,z,h]of[[-48,45,10],[-32,43,8],[36,36,9],[49,20,11],[-48,15,9],[50,-27,11],[-49,-49,12],[29,-49,10],[-15,-57,12],[47,-52,11]])pine(x,0,z,h);
   for(const [x,z]of[[30,14],[32,19],[34,12],[29,24],[39,-38],[41,-41],[-40,10]])bamboo(x,0,z);
   for(const [x,z,r]of[[-43,40,2.1],[47,30,2.8],[51,-45,2.1],[-45,-55,2.5],[33,4,1.8],[-8,-55,1.8]])boulder(x,0,z,r);
-  for(const [x,z]of[[-6,38],[6,38],[-6,0],[6,-14],[10,24],[-10,-40],[35,-14]])lantern(x,0,z);
-  // Continuous foothills rather than isolated, flat-topped cliff cylinders.
-  // Broad forest and rock colour follows the terrain. Repeating paving/rock
-  // maps on distant slopes produced the conspicuous horizontal bands.
+  for(const [x,z]of[[-6,38],[6,38],[-6,0],[6,-14],[10,24],[-10,-40],[32.4,-15.7]])lantern(x,0,z);
+  // The surrounding hills belong to the continuous world valley.
  yield;
-  const hillM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1});
-  const terrain=new THREE.PlaneGeometry(1100,1100,128,128);terrain.rotateX(-Math.PI/2);
-  const tp=terrain.attributes.position,tu=terrain.attributes.uv,tc=new Float32Array(tp.count*3),colour=new THREE.Color();
-  const hills=[[-190,-190,75,100],[175,-260,115,100],[-50,-400,150,130],[285,-50,90,110],[-300,80,85,105],[100,280,78,115]];
-  for(let i=0;i<tp.count;i++){
-    const x=tp.getX(i),z=tp.getZ(i),d=Math.max(Math.abs(x),Math.abs(z+3));
-    let h=-5;for(const [hx,hz,height,width]of hills)h+=height*Math.exp(-((x-hx)**2+(z-hz)**2)/(width*width));
-    h+=Math.sin(x*.047+Math.cos(z*.033))*7+Math.sin(z*.061+x*.027)*4+Math.sin(x*.117-z*.081)*1.7;
-    const k=Math.max(0,Math.min(1,(d-60)/40));h=-2+(h+2)*k*k*(3-2*k);const north=Math.max(0,Math.min(1,(-z-56)/20));tp.setY(i,h+(Math.min(h,-4)-h)*north);tu.setXY(i,x/17,z/17);
-  }
- yield;
-  terrain.computeVertexNormals();
-  const forest=new THREE.Color(0x52664b),rock=new THREE.Color(0x8a897b),normals=terrain.attributes.normal;
-  for(let i=0;i<tp.count;i++){
-    const x=tp.getX(i),z=tp.getZ(i),slope=1-normals.getY(i),patch=(Math.sin(x*.038+Math.cos(z*.026)*2)+1)/2;
-    colour.copy(forest).lerp(rock,Math.min(.8,Math.max(0,slope*1.9+patch*.22-.1)));
-    colour.multiplyScalar(.86+patch*.22);tc.set([colour.r,colour.g,colour.b],i*3);
-  }
- yield;
-  terrain.setAttribute('color',new THREE.BufferAttribute(tc,3));
-  // The shared static merger preserves position/normal/UV; this terrain also has
-  // vertex colours, so keep its single draw call separate rather than dropping them.
-  const hillsMesh=new THREE.Mesh(terrain,hillM);hillsMesh.receiveShadow=true;root.add(hillsMesh);
   at(0,0,-58);for(const x of [-4.1,4.1]){B(.8,.4,.8,x,0,0,M.ashlar);C(.2,.27,4,x,.4,0,M.woodDark);}
   B(8.9,.45,.55,0,4.2,0,M.woodDark);roof(10.5,4.5,1.45,.38,0,4.66,0);
   label('北门驿道',0,3.88,-57.64,0,.65);
  yield;
   label('三四镇',0,3.88,-58.36,2,.65);
   gateLanterns(-58,4.35);
+  // Carry the supported walking surface from the north gate to the authored
+  // town/road seam.  The basin drops behind the perimeter rails; without this
+  // short landing a normal player step is rolled back before cross() can run.
+  // The threshold paving is a visual cap over the seam.  It is deliberately
+  // non-colliding so the player can reach the gate trigger instead of being
+  // held on the lip by a floor-sized box.
+  at(0,0,0);B(8,.12,7,0,-.12,-62,M.paving);
   rail(-57,-61,-3.6,-61,0);rail(3.6,-61,57,-61,0);rail(-57,-61,-57,55,0);rail(57,-61,57,55,0);
   rail(-57,55,-5,55,0);rail(5,55,57,55,0);
   // Solid cliff lips prevent a one-step accidental fall while preserving visible exits.
@@ -306,7 +293,12 @@ export function* buildTown(b, a) {
   plight(-18,3.2,18,0xffc181,22,16);plight(20,3.2,16,0xffc181,18,15);
  yield;
   plight(20,3.2,-27,0xffc181,20,13);plight(-25,3.2,-29,0xffc181,18,14);
-  a.walkers([[0,34],[4,16],[0,-18],[8,-39],[40,-16],[36,4],[6,1]],8);
+  // Keep ambient walkers beside the main lane. Two visitors are spawned from
+  // the first point, so a centerline point would create a permanent human
+  // collision; the west verge preserves density without sealing the route.
+  // Keep the wandering resident beside the centreline so the northbound
+  // pedestrian lane remains continuously traversable.
+  a.walkers([[-2.6,34],[4,16],[6,-18],[8,-39],[40,-16],[36,4],[6,1]],8);
 
   return {
     id:'town',name:'三四镇',spawn:{p:[0,0,48],yaw:0},
@@ -318,7 +310,7 @@ export function* buildTown(b, a) {
       if(p.x<-12&&p.z<-17&&p.z>-40)return'三四镇 · 平川驿站';if(p.x>12&&p.z<-17&&p.z>-38)return'三四镇 · 过桥书铺';
       if(p.z<-39)return'三四镇 · 丐帮歇脚处';return'三四镇 · 行旅长街';},
     tick(dt){
-      surfaces.sync();wealthShrine.tick();
+      updateMarket(dt);surfaces.sync();wealthShrine.tick();
       if(!pouring)return;pouring-=dt;
       const k=Math.sin(Math.PI*Math.min(1,Math.max(0,pouring/(teaStep===0?1.5:2.1))));
       kettle.position.set(15.6-k*.7,1.225+k*.45,11.85+k*.15);kettle.rotation.z=k*.8;

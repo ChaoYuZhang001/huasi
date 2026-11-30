@@ -55,9 +55,17 @@ body.touch #prompt{top:64%}
 #guide{position:absolute;right:30px;top:28px;font-size:14px;letter-spacing:3px;color:var(--gold);text-align:right}
 #guide small{display:block;color:#fff;opacity:.7;font-size:11px;letter-spacing:4px;margin-bottom:4px}
 #prompt{position:absolute;left:50%;top:58%;transform:translateX(-50%);font-size:17px;letter-spacing:6px;opacity:0;transition:opacity .25s;white-space:nowrap}
+#prompt.travelling{top:auto;bottom:82px}
 #prompt kbd{display:inline-block;border:1px solid rgba(255,255,255,.8);border-radius:4px;padding:1px 9px;margin-right:12px;font-family:ui-monospace,Menlo,monospace;font-size:14px;letter-spacing:0;background:rgba(0,0,0,.35)}
 #banner{position:absolute;top:22%;left:0;right:0;text-align:center;font-size:68px;letter-spacing:18px;color:var(--gold);text-shadow:0 2px 16px #000;opacity:0;transition:opacity 1s}
 #banner small{display:block;font-size:17px;letter-spacing:7px;color:#fff;margin-top:8px}
+#entryPrelude{position:absolute;left:50%;top:15%;transform:translateX(-50%);display:grid;gap:7px;min-width:min(86vw,460px);padding:14px 24px 16px;border-top:1px solid rgba(232,196,90,.72);border-bottom:1px solid rgba(232,196,90,.35);background:linear-gradient(90deg,transparent,rgba(13,22,18,.62),transparent);text-align:center;opacity:1;animation:preludeIn .55s ease-out both;pointer-events:none}
+#entryPrelude[hidden]{display:none}
+#entryPrelude #preludeBrand{color:#f1d99e;font-size:10px;letter-spacing:.42em}
+#entryPrelude #preludeTitle{color:#f4e5be;font-size:clamp(25px,4vw,46px);font-weight:500;letter-spacing:.22em;text-shadow:0 2px 14px #000}
+#entryPrelude #preludeRoute{color:#fff;font-size:13px;letter-spacing:.16em;opacity:.92}
+#entryPrelude #preludePhase{color:#eacb87;font-size:11px;font-style:normal;letter-spacing:.18em;opacity:.82}
+@keyframes preludeIn{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
 #msg{position:absolute;left:0;right:0;bottom:118px;text-align:center;font-size:15px;letter-spacing:4px;opacity:0;transition:opacity .4s}
 #merit{position:absolute;left:30px;bottom:26px;font-size:13px;letter-spacing:4px;opacity:.9}
 #merit b{color:var(--gold);font-size:19px;font-weight:500;margin:0 4px;font-variant-numeric:tabular-nums}
@@ -131,6 +139,27 @@ body.touch #cOpts i{display:none}
 #cHint{font-size:11px;letter-spacing:3px;opacity:.6;margin-top:14px}
 #stats{display:none;font-size:13px;letter-spacing:2px;line-height:1.9;margin-bottom:16px;color:#f3e2b0;max-width:92vw}
 #load{position:fixed;left:0;right:0;bottom:18px;text-align:center;font-size:12px;opacity:.6;letter-spacing:2px}
+/* The HD-2D profile is a presentation layer only.  It adds a restrained
+   paper/ink wash above the WebGL scene while leaving the camera, collision,
+   transport and world coordinates untouched. */
+#styleWash{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .45s;background:
+  radial-gradient(ellipse at 50% 8%,rgba(255,236,190,.16),transparent 55%),
+  linear-gradient(180deg,rgba(197,185,145,.05),rgba(37,53,43,.14));mix-blend-mode:soft-light}
+#styleWash:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .45s;background:
+  radial-gradient(ellipse at 50% 46%,transparent 43%,rgba(24,35,29,.08) 72%,rgba(24,35,29,.28) 100%),
+  repeating-linear-gradient(90deg,rgba(111,84,48,.025) 0 1px,transparent 1px 7px);mix-blend-mode:multiply}
+#styleWash:after{content:"";position:absolute;inset:0;opacity:.16;background:repeating-linear-gradient(0deg,rgba(255,247,220,.16) 0 1px,transparent 1px 4px);mix-blend-mode:overlay}
+body[data-visual-style="hd2d"] #styleWash{opacity:1}
+body[data-visual-style="hd2d"] #styleWash:before{opacity:.72}
+body[data-visual-style="hd2d"]>canvas{filter:saturate(1.08) contrast(1.035) brightness(1.01)}
+body[data-visual-style="hd2d"] #hud{z-index:5}
+body[data-visual-style="hd2d"] #entryPrelude{border-color:rgba(238,210,145,.82);background:linear-gradient(90deg,transparent,rgba(44,54,42,.68),transparent);box-shadow:0 10px 32px rgba(0,0,0,.22)}
+body[data-visual-style="hd2d"] #entryPrelude #preludeTitle{color:#f8e7b4;text-shadow:0 2px 18px #000,0 0 1px #f6d98b}
+body[data-visual-style="hd2d"] #ov{background:linear-gradient(90deg,rgba(23,31,25,.6),transparent 72%),linear-gradient(0deg,rgba(31,36,28,.86),transparent 70%)}
+body[data-visual-style="hd2d"] #ov h1{color:#f2d795;text-shadow:0 3px 24px rgba(0,0,0,.85),0 0 1px #fff0bf}
+body[data-visual-style="hd2d"] #ov h2{color:#e4d4a6}
+body[data-visual-style="hd2d"] #banner{top:10%;font-size:clamp(34px,4.6vw,52px);letter-spacing:.30em;text-shadow:0 2px 10px rgba(21,18,10,.85),0 0 1px #fff0bf}
+body[data-visual-style="hd2d"] #banner small{font-size:14px;letter-spacing:.20em;color:#f5e6c3;text-shadow:0 1px 5px #111}
 @media(max-width:760px),(max-height:480px){#ov h1{font-size:clamp(44px,13vw,84px)}#ov h2{margin-bottom:14px;font-size:13px}#ov .seal{font-size:15px;margin-bottom:8px}#steps{font-size:12px;line-height:1.8;margin-bottom:12px}#steps i{margin-left:8px}#thelp{margin-bottom:14px;font-size:12px}#go{font-size:15px;padding:9px 22px 9px 28px}
  #guide{font-size:12px;top:22px}#loc{left:18px;top:16px;font-size:13px}#merit{left:18px;top:46px;max-width:60vw}#banner{font-size:40px;letter-spacing:10px}#breath{bottom:36px}}
 @media(max-height:480px){#ov{padding:10px}#ov h1{font-size:17vh}#ov .seal{display:none}#ov h2{margin:2px 0 8px}#steps,#thelp{margin-bottom:8px;line-height:1.6}#keys{gap:4px 20px;margin-bottom:10px;font-size:12px}#breath{transform:scale(.75);transform-origin:50% 100%;bottom:10px}#tAct{bottom:56px;width:76px;height:76px}#banner{top:16%}}
@@ -152,6 +181,7 @@ body.touch #cOpts i{display:none}
 #entryCharacter legend{margin:0 auto 6px}#entryCharacter label{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px;padding:5px;border:1px solid #88765c;border-radius:7px;cursor:pointer}
 #entryCharacter label:has(:checked){border-color:#f1d899;background:#d4b57926}#entryCharacter img{grid-column:span 2;width:96px;height:68px;object-fit:cover;border-radius:3px}
 #self #entryCharacter input{width:auto;accent-color:#ddbd73;margin:0}
+#entryCharacterStatus{margin:3px auto 14px;color:#f3e2b0;font-size:12px;letter-spacing:2px;opacity:.86;min-height:1.3em}
 #nmOk{font-family:inherit;font-size:12px;letter-spacing:3px;color:#1b1408;background:#e8c45a;border:0;border-radius:999px;padding:5px 14px;cursor:pointer}
 #credits{margin:10px 0 0;font-size:11px;line-height:1.6;opacity:.6}#credits a{color:inherit}#how #steps{margin-bottom:8px}#how #keys{margin:0 auto 4px;display:inline-grid}body.touch #how #keys{display:none}#how #thelp{margin-bottom:6px}
 #daily{font-size:12px;letter-spacing:2px;color:#f3e2b0;opacity:.92;margin-bottom:14px;max-width:92vw}
@@ -159,6 +189,7 @@ body.touch #cOpts i{display:none}
 #tPhoto{right:max(26px,env(safe-area-inset-right));top:134px;width:54px;height:54px;font-size:12px}
 @media(max-width:520px){#tPhoto{top:78px}#go{padding:12px 34px 12px 40px}}
 @media(max-width:520px) and (min-height:481px){
+ body.touch #hud:has(#prompt.travelling) #msg{left:16px;right:max(126px,calc(env(safe-area-inset-right) + 104px));bottom:124px;text-align:left;line-height:1.45;letter-spacing:1px;font-size:13px}
  #loc{right:154px;display:grid;grid-template-columns:34px minmax(0,1fr);align-items:start;gap:3px 8px;letter-spacing:1px}
  #tod{grid-row:1/3;text-align:center}#locn{font-size:12px;line-height:1.4;overflow-wrap:anywhere}
  #mpN{grid-column:2;font-size:10px!important;letter-spacing:0!important;line-height:1.4}
@@ -184,12 +215,23 @@ body.en #cBody,body.en #cTitle{font-family:Georgia,serif}
 <link rel="stylesheet" href="./world/entry.css">
 </head>
 <body>
+<div id="styleWash" aria-hidden="true"></div>
 <div id="hud">
   <div id="vig"></div><div id="dot"></div>
   <div id="loc"><b id="tod" class="kai" data-keep>晨</b><span id="locn">三四镇 · 南门</span><span id="mpN" style="display:none;font-size:12px;letter-spacing:2px;opacity:.8"></span></div>
-  <div id="guide"><div id="localGuide"></div><div id="walkGuide" hidden><small>步行指引</small><span id="walkStep"></span></div></div>
+  <div id="guide"><div id="localGuide"></div><div id="walkGuide" hidden><small id="travelGuideTitle">步行指引</small><span id="walkStep"></span><em id="walkCue" hidden></em></div></div>
+  <div id="caseCompass" hidden><small id="caseTitle">天衡之局</small><small id="caseProgress" aria-live="polite"></small><span id="caseTask"></span><b id="caseDirection"></b></div>
+  <div id="travelStatus" hidden aria-live="polite"><div id="travelRoute" aria-label="行旅路线"><span id="travelFrom"></span><i aria-hidden="true">→</i><span id="travelRegion"></span></div><strong id="travelStage"></strong><progress id="travelProgress" max="4" value="0" aria-label="区域载入进度"></progress><small id="travelDetail"></small></div>
   <div id="prompt"><kbd>E</kbd><span id="pl"></span></div>
-  <div id="banner" class="kai"></div><div id="msg"></div>
+  <div id="banner" class="kai"></div>
+  <div id="entryPrelude" hidden aria-live="polite">
+    <small id="preludeBrand">三四 · 江湖行旅</small>
+    <strong id="preludeTitle" class="kai"></strong>
+    <span id="preludeRoute"></span>
+    <em id="preludePhase"></em>
+  </div>
+  <div id="entryCinematic" aria-hidden="true"></div>
+  <div id="msg"></div>
   <aside id="templeTools" hidden aria-label="少林功课">
     <div id="merit"><span>香火<b id="mr">0</b></span><span>礼拜<b id="mb">0</b></span><span>念珠<b id="mk">0</b></span><span>静坐<b id="mt">0:00</b></span></div>
     <div class="ritual-actions"><button data-a="bow">礼拜 <kbd>1</kbd></button><button data-a="beads">拨珠 <kbd>2</kbd></button><button data-a="fish">敲木鱼 <kbd>3</kbd></button><button data-a="greet">合十 <kbd>4</kbd></button></div>
@@ -205,23 +247,34 @@ body.en #cBody,body.en #cTitle{font-family:Georgia,serif}
     <div id="fc">功德 0</div></div>
   <output id="coinReceipt" aria-live="polite" hidden></output><nav id="acts" aria-label="行旅工具"><button data-a="world">行旅图 <kbd>M</kbd></button><button data-a="purse">钱袋 <span id="purseBalance">0</span> <kbd>B</kbd></button><button data-a="view">视角 <kbd>V</kbd></button><button data-a="rites" aria-controls="templeTools" aria-expanded="false" hidden>少林功课 <kbd>J</kbd></button></nav>
 </div>
-<div id="card"><div id="cardIn"><div id="cTitle" class="kai"></div><div id="cSub"></div><div id="cBody" class="kai"></div><div id="cOpts"></div><div id="cHint"></div></div></div>
+<div id="card"><div id="cardIn"><img id="casePortrait" alt="" hidden><div id="cTitle" class="kai"></div><div id="cSub"></div><div id="cBody" class="kai"></div><div id="cOpts"></div><div id="cHint"></div></div></div>
 <div id="touch"><div id="stick"><div id="knob"></div></div><button id="tAct"></button><button id="tTod">时辰</button><button id="tPause">暂歇</button><button id="tPhoto">拍照</button></div>
 <div id="ov" data-entry-state="loading">
   <button id="langBtn" data-keep>EN</button>
   <header class="entry-mast">
   <h1 id="ttl" class="kai">三四</h1>
-  <h2 id="sub">从三四镇出发，沿古道访山门、过集镇、学手艺。</h2></header>
+  <h2 id="sub">天衡之局</h2><p class="entry-premise">沈姨等你捎一篓赈茶。过了桥，才知道两岸记的是两本账。</p></header>
   <section class="entry-panel">
   <div id="stats"></div>
   <div id="daily"></div>
 
-  <fieldset id="entryCharacter"><legend>选择行旅人物</legend><label><img src="characters/visitor-male.webp" width="336" height="238" alt=""><input type="radio" name="entryCharacter" value="m">中山装</label><label><img src="characters/visitor-female.webp" width="336" height="238" alt=""><input type="radio" name="entryCharacter" value="f">学生裙</label></fieldset>
+  <section id="entrySpotlight" aria-label="行旅人物预览">
+    <div class="entry-spotlight-portrait"><img id="entrySpotlightPortrait" src="characters/cast/lu.webp" width="192" height="160" alt="陆青"></div>
+    <div class="entry-spotlight-copy">
+      <small id="entrySpotlightEyebrow">当前行旅人物</small>
+      <strong id="entrySpotlightName">陆青</strong>
+      <span id="entrySpotlightRole">中山装</span>
+      <p id="entrySpotlightLine">沿南门入镇，先熟悉茶单与街巷。</p>
+    </div>
+  </section>
+  <fieldset id="entryCharacter"><legend>选择行旅人物</legend><label data-line="沿南门入镇，先熟悉茶单与街巷。"><img src="characters/cast/lu.webp" width="192" height="160" alt="陆青"><input type="radio" name="entryCharacter" value="lu" data-gender="m"><span>陆青<small>中山装</small></span></label><label data-line="读水尺、认河湾，适合观察路线变化。"><img src="characters/cast/zhou.webp" width="192" height="160" alt="周衡"><input type="radio" name="entryCharacter" value="zhou" data-gender="m"><span>周衡<small>勘水员</small></span></label><label data-line="从渡头起步，熟悉船坞、缆绳和水路。"><img src="characters/cast/xu.webp" width="192" height="160" alt="许舟"><input type="radio" name="entryCharacter" value="xu" data-gender="m"><span>许舟<small>渡工</small></span></label><label data-line="记账、读碑，把每次选择留在行旅簿。"><img src="characters/cast/cheng.webp" width="192" height="160" alt="程砚"><input type="radio" name="entryCharacter" value="cheng" data-gender="m"><span>程砚<small>书客</small></span></label><label data-line="轻装入镇，先从茶圃和人物问候开始。"><img src="characters/cast/lin.webp" width="192" height="160" alt="林澄"><input type="radio" name="entryCharacter" value="lin" data-gender="f"><span>林澄<small>学生裙</small></span></label><label data-line="沿茶圃与南门往返，熟悉赈茶交接。"><img src="characters/cast/song.webp" width="192" height="160" alt="宋禾"><input type="radio" name="entryCharacter" value="song" data-gender="f"><span>宋禾<small>采茶人</small></span></label><label data-line="看货单和账册，关注路线后果与回访。"><img src="characters/cast/shen.webp" width="192" height="160" alt="沈霁"><input type="radio" name="entryCharacter" value="shen" data-gender="f"><span>沈霁<small>账房</small></span></label><label data-line="跑腿传信，连接门派、驿道和河运节点。"><img src="characters/cast/gu.webp" width="192" height="160" alt="顾遥"><input type="radio" name="entryCharacter" value="gu" data-gender="f"><span>顾遥<small>信使</small></span></label></fieldset>
+  <p id="entryCharacterStatus" aria-live="polite"></p>
+  <label class="entry-route" for="entryRoute">出发地 <select id="entryRoute"><option value="town">三四镇南门 · 赈茶风波</option><option value="ridge">华山关前 · 徒步登岭</option><option value="air">驿道风口 · 木鸢巡山</option><option value="coast">海门船行 · 乘帆出港</option><option value="skiff">双溪渡 · 自驾舢板</option></select></label>
   <div id="entryModes">
-    <button disabled data-entry="free"><strong>进入三四镇</strong><small>沿长街过桥，从北门上驿道</small><i aria-hidden="true">→</i></button>
+    <button disabled data-entry="free"><strong>进入三四镇</strong><small>找沈姨接茶单，或上驿车游镇</small><i aria-hidden="true">→</i></button>
     <button disabled hidden data-entry="resume"><strong>继续上次行旅</strong><small></small></button>
   </div>
-  <div id="wait"><span id="waitTxt" role="status">正在准备三四镇…</span></div>
+  <div id="wait"><span id="waitTxt" role="status">正在准备三四镇…</span><span id="waitPhase">准备地形</span><progress id="waitProgress" max="100" value="0" aria-label="行旅载入进度"></progress></div>
   <button type="button" id="go">点击继续</button>
   <div id="ovBtns"><button id="howBtn">玩法</button><button id="selfBtn">称呼</button><button id="setBtn">行旅设置</button><button id="share">分享给朋友</button><button id="mpBtn" style="display:none">附近的人</button></div>
   <div id="how">
@@ -230,7 +283,7 @@ body.en #cBody,body.en #cTitle{font-family:Georgia,serif}
     <div id="keys"><div><span>W A S D</span>行走</div><div><span>鼠标</span>环顾</div><div><span>E</span>互动</div><div><span>M</span>行旅图</div><div><span>Shift</span>快步</div><div><span>V</span>视角</div></div>
     <p id="credits"><a href="https://commons.wikimedia.org/wiki/File:Chinese_guardian_lions_at_the_WIPO-High_poly.stl" target="_blank" rel="noopener">石狮：Rama 实物扫描</a>（Wikimedia Commons，<a href="https://creativecommons.org/licenses/by-sa/3.0/fr/" target="_blank" rel="noopener">CC BY-SA 3.0 FR</a>，山门一对，已减面、东狮为镜像）· 石材与屋瓦贴图：Poly Haven / ambientCG（CC0）</p>
   </div>
-  <div id="mix"><label>行走速度<select id="pace"><option value="brisk">快行</option><option value="stroll">漫步</option></select></label><label>画质<select id="qMode"><option value="auto">自动</option><option value="smooth">流畅</option><option value="detailed">精细</option></select></label><label>音乐<input type="range" id="vM" min="0" max="1" step="0.05"></label><label>诵经<input type="range" id="vC" min="0" max="1" step="0.05"></label><label>山声<input type="range" id="vA" min="0" max="1" step="0.05"></label><label>法器<input type="range" id="vF" min="0" max="1" step="0.05"></label><label><input type="checkbox" id="cOn">诵经声</label></div>
+  <div id="mix"><label>行走速度<select id="pace"><option value="brisk">快行</option><option value="stroll">漫步</option></select></label><label>画质<select id="qMode"><option value="auto">自动</option><option value="smooth">流畅</option><option value="detailed">精细</option></select></label><label>画面风格<select id="vMode"><option value="3d">三维写实</option><option value="hd2d">山河 HD-2D</option></select></label><label>音乐<input type="range" id="vM" min="0" max="1" step="0.05"></label><label>诵经<input type="range" id="vC" min="0" max="1" step="0.05"></label><label>山声<input type="range" id="vA" min="0" max="1" step="0.05"></label><label>法器<input type="range" id="vF" min="0" max="1" step="0.05"></label><label><input type="checkbox" id="cOn">诵经声</label></div>
   <div id="self">
 
     <label>称呼<input id="nmIn" type="text" maxlength="12" placeholder="山中之名"></label>
@@ -251,7 +304,7 @@ let L='zh';try{L=localStorage.getItem('huashan-lang')||(/^zh/i.test(navigator.la
 if(/[?&]lang=en/.test(location.search))L='en';if(/[?&]lang=zh/.test(location.search))L='zh';
 window.LANG=L;
 const E={
-'选择行旅人物':'Choose a traveller','中山装':'Zhongshan suit','学生裙':'Student dress','行旅设置':'Travel settings','画质':'Graphics','行走速度':'Walking speed','快行':'Brisk','漫步':'Stroll','钱袋':'Purse',
+'选择行旅人物':'Choose a traveller','中山装':'Zhongshan suit','学生裙':'Student dress','行旅设置':'Travel settings','画质':'Graphics','画面风格':'Visual style','三维写实':'3D natural','山河 HD-2D':'Landscape HD-2D','行走速度':'Walking speed','快行':'Brisk','漫步':'Stroll','钱袋':'Purse',
 '从三四镇出发，走一程山水。':'A journey from Sansi Town.','进入三四镇':'Enter Sansi Town','从南门走上长街':'Start on the south gate road','南门长街 · 临水茶棚':'South gate street · Riverside tea pavilion',
 '继续上次行旅':'Continue your journey','上次停在':'Last stop:',
 '三四镇':'Sansi Town','武当':'Wudang','明教':'Ming Sect','丐帮':'Beggars’ Guild','峨眉':'Emei','华山':'Huashan','昆仑':'Kunlun','崆峒':'Kongtong','平川镖局':'Pingchuan Escort Agency',
@@ -374,8 +427,32 @@ const E={
 // names
 '松间客':'Pine Guest','听雨人':'Rain Listener','云中客':'Cloud Guest','拾叶人':'Leaf Gatherer','看山人':'Mountain Watcher','煮茶客':'Tea Brewer','晚钟客':'Evening Bell','问月人':'Moon Asker','踏雪人':'Snow Walker','观云客':'Cloud Watcher','栖霞客':'Sunset Guest','抱琴人':'Zither Carrier','扫阶人':'Step Sweeper','闻香客':'Incense Guest','渡溪人':'Stream Crosser','守灯人':'Lamp Keeper',
 '扫地僧':'Sweeping monk','僧':'Monk','慧明':'Huiming','净尘':'Jingchen','了然':'Liaoran','悟远':'Wuyuan','方丈':'Abbot','知客':'Guide','广善':'Guangshan','茶头':'Tea monk','清和':'Qinghe'};
-Object.assign(E,{'过天王殿看三佛 · 大殿向西访六祖堂':'Walk through the Heavenly Kings Hall to the Three Buddhas. The Patriarchs Hall lies west.','藏经阁后通千佛殿 · 出西侧小径入松林':'Visit the Thousand Buddhas Hall behind the library. Follow the west path into the pine grove.','从三四镇出发，沿古道访山门、过集镇、学手艺。':'Walk from Sansi Town to mountain halls, market streets and craft workshops.','沿长街过桥，从北门上驿道':'Cross the bridge and take the north road','镇中可以问路、学茶。出北门后循路碑前往各派，在行旅图上标记目的地。':'Ask for directions or learn tea-making in town. Follow the north road and mark a destination on the travel map.','左侧拖动行走，右侧拖动环顾。靠近人物或器物，点右下角的动作。':'Drag left to walk and right to look. Approach a person or object and tap the action on the right.','向北过桥出镇 · 行旅图可标记目的地':'Cross the bridge to leave town. Mark a destination on the travel map.','行旅图':'Travel map','视角':'View','少林功课':'Shaolin practice','人物':'Character','行旅装束':'Travel attire','敲木鱼':'Wooden fish','拨珠':'Beads','行旅进度保存在本机':'Your journey is saved on this device','正在准备三四镇…':'Preparing Sansi Town…','行旅场景载入失败，请重试':'The world could not load. Please retry.','此浏览器未能启动三维画面，请检查图形加速后重试。':'This browser could not start 3D graphics. Check hardware acceleration and retry.','重新载入':'Retry','继续行旅':'Continue your journey'});
+Object.assign(E,{'过天王殿看三佛 · 大殿向西访六祖堂':'Walk through the Heavenly Kings Hall to the Three Buddhas. The Patriarchs Hall lies west.','藏经阁后通千佛殿 · 出西侧小径入松林':'Visit the Thousand Buddhas Hall behind the library. Follow the west path into the pine grove.','从三四镇出发，沿古道访山门、过集镇、学手艺。':'Walk from Sansi Town to mountain halls, market streets and craft workshops.','沿长街过桥，从北门上驿道':'Cross the bridge and take the north road','镇中可以问路、学茶。出北门后循路碑前往各派，在行旅图上标记目的地。':'Ask for directions or learn tea-making in town. Follow the north road and mark a destination on the travel map.','左侧拖动行走，右侧拖动环顾。靠近人物或器物，点右下角的动作。':'Drag left to walk and right to look. Approach a person or object and tap the action on the right.','向北过桥出镇 · 行旅图可标记目的地':'Cross the bridge to leave town. Mark a destination on the travel map.','行旅图':'Travel map','视角':'View','少林功课':'Shaolin practice','人物':'Character','行旅装束':'Travel attire','敲木鱼':'Wooden fish','拨珠':'Beads','行旅进度保存在本机':'Your journey is saved on this device','正在准备三四镇…':'Preparing Sansi Town…','准备三维引擎':'Preparing 3D engine','准备角色与光照':'Preparing characters and lighting','准备三维光照':'Preparing 3D lighting','构建门派与驿道':'Building schools and post roads','同步行旅状态':'Syncing journey state','可以出发':'Ready to depart','行旅场景载入失败，请重试':'The world could not load. Please retry.','此浏览器未能启动三维画面，请检查图形加速后重试。':'This browser could not start 3D graphics. Check hardware acceleration and retry.','重新载入':'Retry','继续行旅':'Continue your journey'});
+Object.assign(E,{'天衡之局':'The Tianheng Accord','沈姨等你捎一篓赈茶。过了桥，才知道两岸记的是两本账。':'Aunt Shen has tea to send across the river. The ledgers on the two banks tell different stories.','出发地':'Departure','三四镇南门 · 赈茶风波':'Sansi Town · Relief tea','华山关前 · 徒步登岭':'Huashan · Ridge walk','驿道风口 · 木鸢巡山':'Post road · Survey kite','海门船行 · 乘帆出港':'Harbour · Sailing barge','找沈姨接茶单，或上驿车游镇':'Carry the relief tea or take the town coach','从华山出发':'Start at Huashan','从驿道出发':'Start on the post road','从海门出发':'Start at the harbour','沿石阶到山门，途中可岔上削壁台':'Climb the pass or take the ridge trail','近前登上木鸢，自行转向与升降':'Board the survey kite to steer and climb','从木栈登上货帆，随船出港':'Board the merchant sailboat at the timber pier','三维山河':'Terrain survey','南门找沈姨':'Meet Aunt Shen at the south gate'});
+Object.assign(E,{'接下茶单':'Accept tea order','茶篓出货':'Cargo shipped','北岸签收':'North bank signed','查水尺':'Read water gauge','查旧票':'Check old tickets','议定水约':'Set water pact','归档后果':'Archive consequence','已完成':'Complete'});
 window.EN=E;const cjk=/[　-〿一-鿿＀-￯]/,cache=new Map();
+Object.assign(E,{'木鸢巡山':'Mountain survey kite','高度 # 米':'Altitude # m','西桥封闭，改走东石桥':'West bridge closed. Crossing at the east bridge','乘木鸢巡山':'Launch the survey kite','木鸢起飞':'Survey kite airborne','左右转向，前推爬升，后拉下降':'Steer left or right. Forward to climb, back to descend','正在驿道降落':'Landing on the post road','木鸢已停稳':'Kite secured','已回到驿道':'Back on the post road','降落':'Land','青篷驿车':'Canopied coach','赈茶货车':'Tea freight wagon','雁回摆渡舢板':'Yan Hui ferry','海门货帆':'Harbour trader','南门':'South gate','平川驿站':'Pingchuan post','装车坪':'Loading yard','南门交货处':'Gate depot','候渡棚':'Ferry shelter','芦汀栈台':'Reed landing','船行木栈':'Shipyard pier','外港货台':'Outer quay','直接抵达':'Skip to arrival','上马走驿道':'Ride the post horse','下马':'Dismount','骑行驿道':'On horseback','快跑可催马':'Use sprint to gallop','检查驮包':'Inspect the panniers','查看驿马':'Inspect the post horse','齐眉棍':'Travelling staff','练习木剑':'Wooden sword','镖局鞘刀':'Sheathed guard sabre','编藤盾':'Woven shield','余 # 米':'# m left','可从这里搭回程':'Board here for the return trip','已上马':'Mounted','按平时的方向行进，快跑可催马':'Use your movement controls and sprint to gallop','已下马':'Dismounted','驿马会留在此处':'Your horse will wait here','第三人称可查看':'Visible in third person','车船正在备好，请稍候。':'Preparing the vehicle. Try again in a moment.','驿马正在备鞍，请稍候。':'The post horse is being saddled.','两侧驮包已上鞍，背上捆着挡雨的卷毡。':'The panniers are balanced across the saddle. A rain felt is tied on top.','这匹驿马配着鞍桥和双镫，等着下一次换驿。':'A saddled post horse waits for its next relay.'});
+Object.assign(E,{'步行指引':'Walking directions','马车路线':'Carriage route','航线':'Ferry route','骑行指引':'Riding directions','飞行指引':'Flight guide'});
+Object.assign(E,{'准备行旅':'Preparing journey','载入地形':'Loading terrain','构建地标':'Building landmarks','同步行旅状态':'Syncing journey state','已抵达':'Arrived','区域载入失败':'Area load failed','行旅已接上当前位置':'Journey resumed at your position','区域载入失败 · 已保留当前位置':'Area load failed · Your position was preserved'});
+Object.assign(E,{'双溪渡 · 自驾舢板':'Twin Streams · Pilot a skiff','从双溪渡出发':'Start at Twin Streams','在码头掌舵，自己划到另一处栈台':'Take the helm and row to the other landing','掌舵':'At the helm','双溪渡 · 舢板上':'Twin Streams · Aboard the skiff','在舢板旁掌舵，前后划船，左右转向。':'Take the helm. Move forward or back to row and left or right to turn.'});
+Object.assign(E,{'展示齐眉棍':'Show the travelling staff','展示练习木剑':'Show the wooden sword','展示镖局鞘刀':'Show the guard sabre','展示编藤盾':'Show the woven shield','按 G 或触屏动作键':'Press G or use the touch action button'});
+Object.assign(E,{
+ '掌舵 · 自划舢板':'Take the helm · Row the skiff','舢板正在备橹，请稍候。':'Preparing the skiff. One moment.',
+ '已解缆':'Cast off','前后推摇橹，左右转船头，靠近两处栈台均可系缆':'Move forward or back to row and left or right to turn. Moor at either landing.',
+ '船只尚未备齐，已在栈台歇脚。航行记录已保留。':'The skiff is still being prepared. Your voyage is saved and you are back on the pier.',
+ '已续上双溪航程':'Voyage resumed','可以继续摇橹':'Take up the oar','正在备橹':'Preparing the skiff','正在系缆':'Tying up',
+ '已系缆':'Moored','靠泊':'Moor','可靠泊，前推摇橹离岸':'Moor here or row forward to cast off','已近浅岸':'Shallow water',
+ '倒桨或转向':'Back up or turn','船身尚未贴顺':'Line up alongside the pier','向栈台外退半船，沿岸转正再靠':'Back out half a boat length and approach parallel to the pier'
+});
+for(const landing of ['候渡棚','芦汀栈台']){
+ E['已在'+landing+'重新系缆']='Moored again at '+E[landing];
+ for(const [direction,bearing] of Object.entries({'船头':'ahead','左前':'off the port bow','左舷':'to port','左后':'off the port quarter','船尾':'astern','右后':'off the starboard quarter','右舷':'to starboard','右前':'off the starboard bow'}))
+  E[landing+'在'+direction+' # 米']=E[landing]+' · # m '+bearing;
+}
+for(const [vehicle,stops] of [['青篷驿车',['南门','平川驿站']],['赈茶货车',['装车坪','南门交货处']],['雁回摆渡舢板',['候渡棚','芦汀栈台']],['海门货帆',['船行木栈','外港货台']]]){
+ E['已登'+vehicle]='Aboard the '+E[vehicle];for(const stop of stops){E['乘'+vehicle+'去'+stop]='Board for '+E[stop];E['去'+stop]=E['前往'+stop]='To '+E[stop];E['已到'+stop]='Arrived at '+E[stop];}
+}
+for(const key of ['齐眉棍','练习木剑','镖局鞘刀','编藤盾']){E['佩带'+key]='Equip '+E[key];E['归还'+key]='Return '+E[key];E['已佩带'+key]='Equipped '+E[key];E['已将'+key+'放回架上']='Returned '+E[key]+' to its rack';}
 function tr(s){if(L!=='en'||typeof s!=='string'||!cjk.test(s))return s;let r=cache.get(s);if(r!==undefined)return r;r=tr0(s);if(cache.size<4000)cache.set(s,r);return r;}
 function tr0(s){const t=s.trim();if(E[t]!==undefined)return E[t];const nums=[];const k=t.replace(/\d+(?:[:.]\d+)?/g,m=>{nums.push(m);return'#';});if(nums.length&&E[k]!==undefined){let i=0;return E[k].replace(/#/g,()=>nums[i++]);}
  const parts=t.split(/( · |　|：| \/ |（|）)/);if(parts.length>1)return parts.map((p,i)=>i%2?(p==='：'?': ':p==='（'?' (':p==='）'?')':p):tr(p)).join('');
@@ -395,10 +472,28 @@ const $=id=>document.getElementById(id),SK='huashan-temple-v1';
 window.loadSave=function(){try{return JSON.parse(localStorage.getItem(SK)||'{}')||{};}catch(e){return{};}};
 window.saveKV=function(o){try{const s=loadSave();Object.assign(s,o);localStorage.setItem(SK,JSON.stringify(s));}catch(e){}};
 const visitorPicker=$('entryCharacter');
-visitorPicker.querySelector(loadSave().gender==='m'?'[value="m"]':'[value="f"]').checked=true;
-visitorPicker.onchange=event=>saveKV({gender:event.target.value});
+const pref=loadSave(),choice=[...visitorPicker.querySelectorAll('input')].find(i=>i.value===pref.traveller)||visitorPicker.querySelector(pref.gender==='m'?'[value="lu"]':'[value="lin"]');choice.checked=true;
+function updateEntrySpotlight(input=visitorPicker.querySelector(':checked')){
+ const label=input?.closest('label'),img=label?.querySelector('img'),name=label?.querySelector('span')?.firstChild?.textContent?.trim()||input?.value||'',role=label?.querySelector('small')?.textContent?.trim()||'';
+ const portrait=$('entrySpotlightPortrait'),spotName=$('entrySpotlightName'),spotRole=$('entrySpotlightRole'),spotLine=$('entrySpotlightLine');
+ if(!label||!portrait||!spotName||!spotRole||!spotLine)return;
+ visitorPicker.querySelectorAll('label').forEach(item=>{const selected=item===label;item.dataset.selected=selected?'true':'false';item.setAttribute('aria-selected',selected?'true':'false');});
+ portrait.src=img?.src||portrait.src;portrait.alt=name;spotName.textContent=name;spotRole.textContent=role;spotLine.textContent=label.dataset.line||'';
+ const spotlight=$('entrySpotlight');if(spotlight){spotlight.classList.remove('is-switching');void spotlight.offsetWidth;spotlight.classList.add('is-switching');}
+}
+function updateEntryCharacterStatus(input=visitorPicker.querySelector(':checked')){
+ const status=$('entryCharacterStatus');if(!status||!input)return;
+ const label=input.closest('label'),name=label?.querySelector('span')?.firstChild?.textContent?.trim()||input.value;
+ status.textContent=(window.LANG==='en'?'Selected traveller: ':'当前选择：')+name;
+ updateEntrySpotlight(input);
+}
+window.updateEntryCharacterStatus=updateEntryCharacterStatus;
+window.entryCharacterSnapshot=()=>{const input=visitorPicker.querySelector(':checked'),label=input?.closest('label');return {style:input?.value||'',name:label?.querySelector('span')?.firstChild?.textContent?.trim()||'',role:label?.querySelector('small')?.textContent?.trim()||'',line:label?.dataset.line||'',portrait:$('entrySpotlightPortrait')?.getAttribute('src')||'',selected:[...visitorPicker.querySelectorAll('label[data-selected="true"]')].length};};
+updateEntryCharacterStatus(choice);
+visitorPicker.onchange=e=>{saveKV({gender:e.target.dataset.gender,traveller:e.target.value});updateEntryCharacterStatus(e.target);};
+visitorPicker.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;const inputs=[...visitorPicker.querySelectorAll('input')],current=inputs.indexOf(visitorPicker.querySelector(':checked'));if(current<0)return;const delta=e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1,next=inputs[(current+delta+inputs.length)%inputs.length];next.checked=true;next.dispatchEvent(new Event('change',{bubbles:true}));next.focus();e.preventDefault();});
 let ac=null;
-window.getAC=function(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}}if(ac.state==='suspended')ac.resume();return ac;};
+window.getAC=function(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();}catch(error){window.__feedbackDiagnostics?.markAudioFailure('AudioContext constructor failed',error,{source:'getAC'});return null;}}if(ac.state==='suspended'){const resumed=ac.resume?.();resumed?.catch?.(error=>window.__feedbackDiagnostics?.markAudioFailure('AudioContext resume failed',error,{source:'getAC'}));}return ac;};
 const out=()=>window.fxOut||ac.destination;
 function clack(){const a=getAC();if(!a)return;const t=a.currentTime;[[2300,.15,.05],[3400,.07,.035],[880,.1,.06]].forEach(([f,v,d])=>{const o=a.createOscillator();o.type='triangle';o.frequency.setValueAtTime(f*(.94+Math.random()*.12),t);const g=a.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0004,t+d);o.connect(g);g.connect(out());o.start(t);o.stop(t+d+.02);});}
 function bowl(){const a=getAC();if(!a)return;const t=a.currentTime;[[392,.12,6],[393.4,.07,6],[1082,.05,4],[2118,.02,2.5]].forEach(([f,v,d])=>{const o=a.createOscillator();o.frequency.value=f;const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0004,t+d);o.connect(g);g.connect(out());o.start(t);o.stop(t+d);});}
@@ -408,7 +503,7 @@ const cv=$('bcv'),g=cv.getContext('2d'),coarse=matchMedia('(pointer:coarse)').ma
 function persist(){saveKV({beads:B.count,rounds:B.round,beadTotal:B.total});}
 function txt(){$('bc').textContent=B.count;$('bRound').textContent=tr(flashT>0?'一百零八 · 一圈圆满':`第 ${B.round+1} 圈 · 累计 ${B.total}`);}
 function step(){tgt+=1;B.count++;B.total++;if(B.count>=108){B.count=0;B.round++;flashT=2.4;bowl();}else clack();
- if(coarse&&navigator.vibrate)try{navigator.vibrate(6);}catch(e){}txt();if(B.total%9===0)persist();}
+ if(coarse&&navigator.vibrate)try{const accepted=navigator.vibrate(6);window.__feedbackDiagnostics?.recordHaptic({kind:'beads',pattern:6,accepted:accepted!==false,source:'beads'});}catch(error){window.__feedbackDiagnostics?.recordHaptic({kind:'beads',pattern:6,accepted:false,reason:'error',error,source:'beads'});}txt();if(B.total%9===0)persist();}
 function drag(dy){const thr=Math.max(34,(cv.clientHeight||600)*.07);acc+=dy;while(acc>=thr){acc-=thr;step();}while(acc<=-thr){acc+=thr;step();}}
 function bead(x,y,r,guru,a){g.globalAlpha=a;const gr=g.createRadialGradient(x-r*.35,y-r*.4,r*.08,x,y,r);
  if(guru){gr.addColorStop(0,'#f6dc9c');gr.addColorStop(.45,'#c4862f');gr.addColorStop(1,'#5a3410');}else{gr.addColorStop(0,'#cf9466');gr.addColorStop(.42,'#87452a');gr.addColorStop(1,'#2a1007');}
@@ -458,31 +553,65 @@ $('share').addEventListener('click',async()=>{
  }
 });
 window.BEADS={isOpen:()=>open,open:openB,close,step,drag:dy=>{if(open)drag(dy);},get total(){return B.total;},get count(){return B.count;}};
-window.engineReady=function(lastStop){$('ov').dataset.entryState='ready';for(const button of document.querySelectorAll('[data-entry]'))button.disabled=false;if(lastStop){const entry=document.querySelector('[data-entry="resume"]');entry.hidden=false;entry.querySelector('small').textContent=tr('上次停在')+' '+tr(lastStop);}};
+window.engineProgress=function(value,phase){const bar=$('waitProgress'),label=$('waitPhase');if(bar)bar.value=Math.max(0,Math.min(100,Number(value)||0));if(label&&phase)label.textContent=tr(phase);};
+window.__entryPreludeState={visible:false,route:'',title:'',role:'',objective:'',phase:'',detail:'',startedAt:0,stages:[]};
+window.entryPreludeStart=function(info={}){
+ const state=window.__entryPreludeState={visible:true,route:String(info.route||''),title:String(info.title||''),role:String(info.role||''),objective:String(info.objective||''),phase:'brand',detail:'三四 · 江湖行旅',startedAt:performance.now(),stages:[{phase:'brand',detail:'三四 · 江湖行旅'}]};
+ const panel=$('entryPrelude');if(!panel)return;
+ panel.hidden=false;panel.dataset.phase='brand';$('preludeTitle').textContent=tr(state.title);$('preludeRoute').textContent=tr([state.role,state.objective].filter(Boolean).join(' · '));$('preludePhase').textContent=tr(state.detail);
+};
+window.entryPreludePhase=function(phase,detail){
+ const state=window.__entryPreludeState;if(!state?.visible)return;
+ state.phase=String(phase||'world');state.detail=String(detail||phase||'');state.stages.push({phase:state.phase,detail:state.detail});
+ const panel=$('entryPrelude');if(panel){panel.dataset.phase=state.phase;$('preludePhase').textContent=tr(state.detail);}
+};
+window.entryPreludeEnd=function(detail='接管行旅'){
+ const state=window.__entryPreludeState;if(!state?.visible)return;
+ state.phase='handoff';state.detail=String(detail);if(state.stages.at(-1)?.phase!=='handoff')state.stages.push({phase:'handoff',detail:state.detail});state.visible=false;
+ const panel=$('entryPrelude');if(panel){panel.dataset.phase='handoff';panel.hidden=true;}
+};
+window.entryPreludeSnapshot=function(){const state=window.__entryPreludeState||{};return {...state,stages:Array.isArray(state.stages)?state.stages.map(stage=>({...stage})):[]};};
+window.engineReady=function(lastStop){window.engineProgress?.(100,'可以出发');$('ov').dataset.entryState='ready';for(const button of document.querySelectorAll('[data-entry]'))button.disabled=false;if(lastStop){const entry=document.querySelector('[data-entry="resume"]');entry.hidden=false;entry.querySelector('small').textContent=tr('上次停在')+' '+tr(lastStop);}};
 window.engineFail=function(message){failed=true;$('ov').dataset.entryState='failed';$('waitTxt').textContent=tr(message||'行旅场景载入失败，请重试');$('go').textContent=tr('重新载入');$('load').style.display='none';};
 $('go').addEventListener('click',event=>{if(failed){event.stopPropagation();location.reload();}});
 })();
 </script>
 <script type="module" onerror="window.engineFail?.()">
-import {portrait,garments,schools,tailoredArm,footwear} from './characters/wardrobe.js';
+import {portrait,garments,schools,tailoredArm,footwear,residentRobe,residentHand,wovenMaterial,workSleeves,fitTravelJacket,contour} from './characters/wardrobe.js';
 import {clothingMaterial,mapCloth} from './characters/tailoring.js';
+import {dressCostume,travellers,travellerStyle,roleOf} from './characters/costume.js';
+import {updateCrowdDistance} from './characters/crowd-distance.js';
+import {residentLook,updateResidentHead} from './characters/resident-head.js';
 import {dressPortrait,portraitResources} from './characters/visitor-head.js';
 import {readPractice,readBench} from './world/presence.js';
 import {readSkyRelease,flightAt,FLIGHT_SECONDS,RELEASE_GAP_MS} from './world/sky-lantern.js';
 import {playQin} from './world/qin-audio.js';
-import {addApproachCollision} from './world/highroad.js';
-import {mountainLandscape} from './world/landscape.js';
+import {addApproachCollision,roadFloorAt} from './world/highroad.js';
 import {shaolinIcons} from './world/shaolin-icons.js';
 import {shaolinCourts} from './world/shaolin-courts.js';
 import {collisionGrid} from './world/collision-grid.js';
 import {trimSlabFaces,trimTempleFaces} from './world/slab-faces.js';
 import {buildBuddhaHall,buildSutraLibrary} from './world/shaolin-halls.js';
 import {buildShaolinGate} from './world/shaolin-gate.js';
+import {actionBeatEnvelope,createActionBeat,stepActionBeat} from './world/action-beat.js';
+import {cameraRecoveryEnvelope,createCameraRecovery,stepCameraRecovery} from './world/camera-recovery.js';
+import {createHapticFeedback} from './world/haptic-feedback.js';
+import {createFeedbackDiagnostics} from './world/feedback-diagnostics.js';
+import {createHd2dLandmarks} from './world/hd2d-landmarks.js';
 const $=id=>document.getElementById(id);
 const TOUCH=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+const feedbackDiagnostics=createFeedbackDiagnostics({navigatorRef:typeof navigator==='undefined'?null:navigator});
+window.__feedbackDiagnostics=feedbackDiagnostics;
+const haptic=createHapticFeedback({
+  vibrate:typeof navigator!=='undefined'&&typeof navigator.vibrate==='function'
+    ? pattern=>navigator.vibrate(pattern) : null,
+  onAttempt:detail=>feedbackDiagnostics.recordHaptic(detail)
+});
 let THREE=null;
+window.engineProgress?.(8,'准备三维引擎');
 for(const u of['./three.module.min.js','https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js','https://registry.npmmirror.com/three/0.160.0/files/build/three.module.js','https://unpkg.com/three@0.160.0/build/three.module.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js']){try{THREE=await Promise.race([import(u),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),12000))]);if(THREE&&THREE.WebGLRenderer)break;THREE=null;}catch(e){THREE=null;}}
 if(!THREE){$('load').textContent=tr('三维引擎加载失败 · 请检查网络后刷新页面');$('load').style.opacity=1;window.engineFail&&engineFail();throw new Error('three.js failed to load');}
+window.engineProgress?.(32,'准备角色与光照');
 function mergeGeometries(arr){
  const indexed=arr.some(g=>g.index!==null);
  let vertices=0,indices=0;
@@ -516,6 +645,7 @@ renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 renderer.autoClear=false;
+window.engineProgress?.(48,'准备三维光照');
 document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();
 const WORLD={id:'temple',templeRoot:null,active:null,tick(){},routes(){},locate(){return '';}};
@@ -548,7 +678,7 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(2000,32,16),new THREE.ShaderMa
 scene.add(sky);
 
 /* ---------- textures ---------- */
-function ctex(size,draw){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');draw(g,size);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
+function ctex(size,draw){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d',{willReadFrequently:true});draw(g,size);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
 function speck(g,s,n,lo,hi,a,sz=2){for(let i=0;i<n;i++){const v=lo+R()*(hi-lo)|0;g.fillStyle=`rgba(${v},${v},${v},${a})`;const k=1+R()*sz;g.fillRect(R()*s,R()*s,k,k);}}
 function blotch(g,s,n,col,rad){for(let i=0;i<n;i++){const x=R()*s,y=R()*s,r=rad*(.5+R());const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);}}
 function cracks(g,s,n,col){g.strokeStyle=col;for(let i=0;i<n;i++){g.lineWidth=.6+R()*1.2;g.beginPath();let x=R()*s,y=R()*s;g.moveTo(x,y);for(let k=0;k<8;k++){x+=rr(-30,30);y+=rr(5,40);g.lineTo(x,y);}g.stroke();}}
@@ -576,55 +706,52 @@ const T={
    blotch(g,s,26,'rgba(92,58,22,.30)',46);blotch(g,s,16,'rgba(255,250,235,.35)',30);speck(g,s,2600,150,255,.22,1.4);speck(g,s,1400,40,120,.14,1.2);}),
  patina:ctex(256,(g,s)=>{g.fillStyle='#cfc9b8';g.fillRect(0,0,s,s);blotch(g,s,34,'rgba(70,104,84,.34)',44);blotch(g,s,26,'rgba(60,44,26,.34)',52);blotch(g,s,12,'rgba(240,226,190,.3)',26);speck(g,s,5000,40,235,.16);cracks(g,s,4,'rgba(40,36,28,.3)');}),
 };
-/* height -> normal map. Derives a tangent-space normal map from the colour
-   canvas so every surface gets real micro-relief instead of a flat bump. */
-function nrmFrom(t,strength=1){
-  const src=t.image,sw=src.width,sh=src.height;
-  // normal detail does not need full colour-map resolution; 256 keeps this
-  // off the mobile first-paint critical path
-  const w=Math.min(256,sw),h=Math.min(256,sh);
-  const tmp=document.createElement('canvas');tmp.width=w;tmp.height=h;
-  const tctx=tmp.getContext('2d');tctx.drawImage(src,0,0,w,h);
-  const sg=tctx.getImageData(0,0,w,h).data;
-  const lum=new Float32Array(w*h);
-  for(let i=0,p=0;i<lum.length;i++,p+=4)lum[i]=(sg[p]*.299+sg[p+1]*.587+sg[p+2]*.114)/255;
-  // box blur keeps the normals from turning every speck into a spike
-  const bl=new Float32Array(w*h),k=2;
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let s=0,n=0;
-    for(let dy=-k;dy<=k;dy++)for(let dx=-k;dx<=k;dx++){s+=lum[((y+dy+h)%h)*w+((x+dx+w)%w)];n++;}bl[y*w+x]=s/n;}
-  const c=document.createElement('canvas');c.width=w;c.height=h;
-  const g2=c.getContext('2d'),img=g2.createImageData(w,h),d=img.data;
-  const at=(x,y)=>bl[((y+h)%h)*w+((x+w)%w)];
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-    const dx=(at(x+1,y)-at(x-1,y))*strength, dy=(at(x,y+1)-at(x,y-1))*strength;
-    const nx=-dx, ny=-dy, nz=1, l=Math.hypot(nx,ny,nz);
-    const p=(y*w+x)*4;
-    d[p]=(nx/l*.5+.5)*255; d[p+1]=(ny/l*.5+.5)*255; d[p+2]=(nz/l*.5+.5)*255; d[p+3]=255;
-  }
-  g2.putImageData(img,0,0);
-  const nt=new THREE.CanvasTexture(c);
-  nt.wrapS=nt.wrapT=THREE.RepeatWrapping; nt.anisotropy=8;
-  return nt;
+// A normal map and a roughness map share the same linear-sized luminance
+// buffer. Read each procedural canvas only once.
+const surfaceLuminance=new WeakMap();
+function heightField(t){
+ let field=surfaceLuminance.get(t);if(field)return field;
+ const image=t.image,w=Math.min(256,image.width),h=Math.min(256,image.height);
+ const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ ctx.drawImage(image,0,0,w,h);
+ const src=ctx.getImageData(0,0,w,h).data,lum=new Float32Array(w*h);
+ for(let i=0;i<lum.length;i++){const p=i*4;lum[i]=(src[p]*.299+src[p+1]*.587+src[p+2]*.114)/255;}
+ field={w,h,lum};surfaceLuminance.set(t,field);return field;
 }
-/* Roughness map from local luminance: dark/pitted areas read as rough, bright
-   flat areas read as smoother. Cheap, but it kills the plastic look. */
-function rghFrom(t,lo=.45,hi=.95){
-  const src=t.image,sw=src.width,sh=src.height;
-  const w=Math.min(256,sw),h=Math.min(256,sh);
-  const tmp=document.createElement('canvas');tmp.width=w;tmp.height=h;
-  const tctx=tmp.getContext('2d');tctx.drawImage(src,0,0,w,h);
-  const sg=tctx.getImageData(0,0,w,h).data;
-  const c=document.createElement('canvas');c.width=w;c.height=h;
-  const g2=c.getContext('2d'),img=g2.createImageData(w,h),d=img.data;
-  for(let i=0,p=0;i<w*h;i++,p+=4){
-    const lum=(sg[p]*.299+sg[p+1]*.587+sg[p+2]*.114)/255;
-    const v=hi-(hi-lo)*lum;
-    d[p]=d[p+1]=d[p+2]=v*255; d[p+3]=255;
+function fieldTexture(w,h,anisotropy,paint){
+ const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+ const ctx=canvas.getContext('2d'),image=ctx.createImageData(w,h);paint(image.data);
+ ctx.putImageData(image,0,0);const texture=new THREE.CanvasTexture(canvas);
+ texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.anisotropy=anisotropy;return texture;
+}
+function nrmFrom(t,strength=1){
+ const {w,h,lum}=heightField(t),row=new Float64Array(w*h),blur=new Float32Array(w*h);
+ // Separable, wrapped 5 by 5 box filter preserves the seamless texture edges.
+ for(let y=0;y<h;y++){
+  const start=y*w;let sum=0;
+  for(let d=-2;d<=2;d++)sum+=lum[start+(w+d)%w];
+  for(let x=0;x<w;x++){row[start+x]=sum;sum+=lum[start+(x+3)%w]-lum[start+(x+w-2)%w];}
+ }
+ for(let x=0;x<w;x++){
+  let sum=0;for(let d=-2;d<=2;d++)sum+=row[((h+d)%h)*w+x];
+  for(let y=0;y<h;y++){blur[y*w+x]=sum/25;sum+=row[((y+3)%h)*w+x]-row[((y+h-2)%h)*w+x];}
+ }
+ return fieldTexture(w,h,8,d=>{
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const i=y*w+x,p=4*i;
+   const nx=(blur[y*w+(x+w-1)%w]-blur[y*w+(x+1)%w])*strength;
+   const ny=(blur[((y+h-1)%h)*w+x]-blur[((y+1)%h)*w+x])*strength;
+   const scale=.5/Math.sqrt(nx*nx+ny*ny+1);
+   d[p]=(nx*scale+.5)*255;d[p+1]=(ny*scale+.5)*255;d[p+2]=(scale+.5)*255;d[p+3]=255;
   }
-  g2.putImageData(img,0,0);
-  const rt=new THREE.CanvasTexture(c);
-  rt.wrapS=rt.wrapT=THREE.RepeatWrapping; rt.anisotropy=4;
-  return rt;
+ });
+}
+function rghFrom(t,lo=.45,hi=.95){
+ const {w,h,lum}=heightField(t);
+ return fieldTexture(w,h,4,d=>{
+  for(let i=0;i<lum.length;i++){const p=i*4;d[p]=d[p+1]=d[p+2]=(hi-(hi-lo)*lum[i])*255;d[p+3]=255;}
+ });
 }
 const _nrmCache=new Map(),_rghCache=new Map();
 function mat(t,s,o={}){const m=new THREE.MeshStandardMaterial({map:t||null,roughness:o.r??.9,metalness:o.m??0,color:o.c??0xffffff,side:o.side??THREE.FrontSide,flatShading:!!o.flat,emissive:o.e??0,emissiveIntensity:o.ei??1});
@@ -1075,7 +1202,7 @@ const templeGrove=shaolinCourts({icon:icons.place,THREE,M,at,B,C,G,S,col,roof,pl
 },scene);
 // far peaks + mountain body
 (()=>{at(0,0,0);const g=new THREE.CylinderGeometry(66,120,420,22,10),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+.14*Math.sin(x*.06+y*.03)*Math.cos(z*.05-y*.02)+.06*Math.sin(x*.2+z*.17+y*.08);p.setXYZ(i,x*k,y,z*k);}g.computeVertexNormals();g.scale(1.45,1,1);G(uvs(g,30,30),M.rock,0,-211,-12);})();
-mountainLandscape(THREE,scene,'temple',M.cliff);
+
 [[-52,-30,7,-6],[95,8,9,-10],[-95,22,8,-10],[90,-15,7,-9],[-90,-15,7,-9],[92,40,6,-10],[-92,42,6,-10],[66,49,6,-10],[-64,49,6,-10],[20,-78,7,-6],[-25,-77,6,-8],[20,64,5,-7],[-19,56,4,-6]].forEach(([x,z,r,y])=>{at(x,y,z);G(rockGeo(r,1,1.8,1,x),M.rock,0,0,0);});
 
 // merge
@@ -1088,7 +1215,7 @@ const clouds=[];for(let i=0;i<3;i++){const t=cloudT.clone();t.needsUpdate=true;t
 
 /* ---------- collision / nav ---------- */
 let NC=cols.length,nearbyBoxes;
-function groundAt(x,z,ymax,pad){let g=-1e9;for(const c of nearbyBoxes(x,z,pad)){if(c.y1<=ymax&&c.y1>g&&x>=c.x0-pad&&x<=c.x1+pad&&z>=c.z0-pad&&z<=c.z1+pad)g=c.y1;}return g;}
+function groundAt(x,z,ymax,pad){const land=xStep===2?roadFloorAt(x,z):-Infinity;let g=land<=ymax?land:-Infinity;for(const c of nearbyBoxes(x,z,pad)){if(c.y1<=ymax&&c.y1>g&&x>=c.x0-pad&&x<=c.x1+pad&&z>=c.z0-pad&&z<=c.z1+pad)g=c.y1;}return g;}
 function blocked(x,z,y0,y1,pad){for(const c of nearbyBoxes(x,z,pad)){if(c.y0<y1&&c.y1>y0&&x>c.x0-pad&&x<c.x1+pad&&z>c.z0-pad&&z<c.z1+pad)return true;}return false;}
 function collideXZ(p,r,h){for(const c of nearbyBoxes(p.x,p.z,r)){if(p.y+.42>=c.y1||p.y+h<=c.y0)continue;const cx=clamp(p.x,c.x0,c.x1),cz=clamp(p.z,c.z0,c.z1),dx=p.x-cx,dz=p.z-cz,d2=dx*dx+dz*dz;if(d2>=r*r)continue;
  if(d2>1e-9){const d=Math.sqrt(d2);p.x+=dx/d*(r-d);p.z+=dz/d*(r-d);}else{const a=p.x-c.x0+r,b=c.x1+r-p.x,e=p.z-c.z0+r,f=c.z1+r-p.z,m=Math.min(a,b,e,f);if(m===a)p.x-=a;else if(m===b)p.x+=b;else if(m===e)p.z-=e;else p.z+=f;}}}
@@ -1106,7 +1233,18 @@ function navLayout(road){
 }
 const cellX=i=>NX0+((i%NX)+.5)*xStep,cellZ=i=>NZ0+((i/NX)|0)+.5;
 const cellOf=(x,z)=>{const i=Math.floor((x-NX0)/xStep),j=Math.floor(z-NZ0);return(i<0||j<0||i>=NX||j>=NZ)?-1:j*NX+i;};
-function rebuildNav(spawn=[0,0,54]){navH=new Float32Array(NX*NZ).fill(NaN);flow=new Int16Array(NX*NZ);nb=[];navList=[];NC=cols.length;nearbyBoxes=collisionGrid(cols);const s=cellOf(spawn[0],spawn[2]);if(s<0)throw new Error('Region spawn outside navigation grid');navH[s]=spawn[1];const q=[s];while(q.length){const c=q.pop(),h=navH[c],ci=c%NX,cj=(c/NX)|0;
+function rebuildNav(spawn=[0,0,54],landings=[]){
+ navH=new Float32Array(NX*NZ).fill(NaN);flow=new Int16Array(NX*NZ);nb=[];navList=[];NC=cols.length;nearbyBoxes=collisionGrid(cols);
+ const s=cellOf(spawn[0],spawn[2]);if(s<0)throw new Error('Region spawn outside navigation grid');
+ navH[s]=spawn[1];const q=[s];
+ // Offshore piers are separate walkable components reached by ferry.
+ for(const [x,y,z] of landings){
+  const c=cellOf(x,z);if(c<0||Number.isFinite(navH[c]))continue;
+  const cx=cellX(c),cz=cellZ(c),floor=groundAt(cx,cz,y+.42,0);
+  if(Math.abs(floor-y)>.42||blocked(cx,cz,floor+.42,floor+1.8,.36))continue;
+  navH[c]=floor;q.push(c);
+ }
+ while(q.length){const c=q.pop(),h=navH[c],ci=c%NX,cj=(c/NX)|0;
   for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){const i=ci+di,j=cj+dj;if(i<0||j<0||i>=NX||j>=NZ)continue;const n=j*NX+i;if(!isNaN(navH[n]))continue;const x=cellX(n),z=cellZ(n),gh=groundAt(x,z,h+.6,0);if(gh<h-.6)continue;if(blocked(x,z,gh+.42,gh+1.8,.36)||!nearbyBoxes.canWalk(cellX(c),h,cellZ(c),x,gh,z))continue;navH[n]=gh;q.push(n);}}
  const connected=(a,b)=>Number.isFinite(navH[b])&&Math.abs(navH[a]-navH[b])<=.6;
  for(let c=0;c<navH.length;c++){
@@ -1133,10 +1271,15 @@ function buildFlow(){let c=cellOf(P.pos.x,P.pos.z);if(c<0||isNaN(navH[c])||Math.
  lastCell=c;flow.fill(32000);flow[c]=0;const q=[c];let h=0;while(h<q.length){const a=q[h++],d=flow[a]+1,l=nb[a];for(let k=0;k<l.length;k++){const n=l[k];if(flow[n]>d){flow[n]=d;q.push(n);}}}}
 
 /* ---------- audio ---------- */
-let AC=null,master,echo,noiseBuf,droneG,fxBus,ambBus,chantBus,chantIn,chantDist,BUS=null;
+let AC=null,master,echo,noiseBuf,droneG,fxBus,ambBus,chantBus,chantIn,chantDist,BUS=null,routeAmbience=1,audioLayer={id:null,ambience:1,fade:0};
 const MIX={fx:.8,amb:.7,chant:.35,chantOn:true,mus:.6};
-function applyMix(){if(!fxBus)return;fxBus.gain.value=MIX.fx;ambBus.gain.value=MIX.amb;chantBus.gain.value=MIX.chantOn?MIX.chant:0;if(musBus)musBus.gain.value=MIX.mus;}
-function initAudio(){if(AC){if(AC.state==='suspended')AC.resume();return;}AC=window.getAC&&window.getAC();if(!AC)return;
+function applyMix(){if(!fxBus)return;fxBus.gain.value=MIX.fx;ambBus.gain.value=MIX.amb*routeAmbience;chantBus.gain.value=MIX.chantOn?MIX.chant:0;if(musBus)musBus.gain.value=MIX.mus;}
+function applyRouteAudioLayer(meta={}){
+ const ambience=clamp(Number(meta.ambience),.4,1.25),fade=clamp(Number(meta.fade)||.6,.15,2);
+ audioLayer={id:String(meta.scene||'unknown'),ambience,fade};routeAmbience=ambience;
+ if(ambBus&&AC){const t=AC.currentTime;ambBus.gain.setTargetAtTime(MIX.amb*ambience,t,fade);}
+}
+function initAudio(){if(AC){feedbackDiagnostics.markAudioContext(AC,{source:'reuse'});if(AC.state==='suspended')AC.resume().catch?.(error=>feedbackDiagnostics.markAudioFailure('resume rejected',error,{source:'reuse'}));return;}AC=window.getAC&&window.getAC();if(!AC){feedbackDiagnostics.markAudioContext(null,{source:'getAC'});return;}feedbackDiagnostics.markAudioContext(AC,{source:'init'});
  master=AC.createGain();master.gain.value=.8;const comp=AC.createDynamicsCompressor();master.connect(comp);comp.connect(AC.destination);
  fxBus=AC.createGain();ambBus=AC.createGain();chantBus=AC.createGain();[fxBus,ambBus,chantBus].forEach(b=>b.connect(master));window.fxOut=fxBus;
  noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -1149,17 +1292,35 @@ function initAudio(){if(AC){if(AC.state==='suspended')AC.resume();return;}AC=win
 function nz(dur,vol,type,freq,pan=0,ech=0,q=.7,delay=0){if(!AC||!fxBus)return;const t=AC.currentTime+delay,s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);const p=AC.createStereoPanner();p.pan.value=clamp(pan,-1,1);s.connect(f);f.connect(g);g.connect(p);p.connect(BUS||fxBus);if(ech){const e=AC.createGain();e.gain.value=ech;p.connect(e);e.connect(echo);}s.start(t,Math.random(),dur+.05);}
 function tone(f,v,d,delay=0,f2=0,type='sine',ech=1,pan=0){if(!AC||!fxBus)return;const t=AC.currentTime+Math.max(0,delay),o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0004,t+d);const p=AC.createStereoPanner();p.pan.value=pan;o.connect(g);g.connect(p);p.connect(BUS||fxBus);if(ech){const e=AC.createGain();e.gain.value=ech;p.connect(e);e.connect(echo);}o.start(t);o.stop(t+d+.05);}
 const sfx={
+ tap(gain=1,pan=0){tone(760,.055*gain,.045,0,620,'triangle',.08,pan);tone(1180,.028*gain,.03,.028,930,'sine',.05,pan);},
+ board(gain=1){tone(165,.08*gain,.11,0,98,'triangle',.12);nz(.07,.07*gain,'bandpass',520,0,0,1.1,.015);},
+ arrive(gain=1){tone(330,.05*gain,.16,0,520,'sine',.1);tone(523,.04*gain,.18,.08,784,'sine',.08);},
  step(){nz(.07,.07,'lowpass',mr(350,650));},land(){nz(.12,.18,'lowpass',260);},
- bell(v=.22){[[98,.5,8],[196,.3,7],[247,.2,5.5],[294,.14,4.5],[412,.08,3],[590,.05,2]].forEach(([f,a,d])=>tone(f,a*v,d));nz(.05,.2*v/.22,'lowpass',900);},
+ oar(gain=1,pan=0){nz(.27,.15*gain,'lowpass',mr(670,850),pan);nz(.18,.045*gain,'bandpass',mr(1250,1600),pan,0,.65,.10);},
+ bell(v=.22,pan=0){[[98,.5,8],[196,.3,7],[247,.2,5.5],[294,.14,4.5],[412,.08,3],[590,.05,2]].forEach(([f,a,d])=>tone(f,a*v,d,0,0,'sine',1,pan));nz(.05,.2*v/.22,'lowpass',900,pan);},
+ entry(gain=.7,pan=-.12){
+  // A quiet three-note rise gives the brand/world stage a distinct sonic
+  // identity before the closer gate bell and the player's first objective.
+  tone(196,.045*gain,.34,0,220,'triangle',.22,pan-.05);
+  tone(294,.038*gain,.38,.13,330,'sine',.2,pan);
+  tone(392,.032*gain,.48,.28,494,'sine',.24,pan+.06);
+ },
  bowl(v=.16){[[392,.55,7],[393.4,.3,7],[1082,.22,4.5],[2118,.08,2.5]].forEach(([f,a,d])=>tone(f,a*v,d));},
  fish(v=1){tone(560,.45*v,.13,0,430,'sine',.2);tone(1130,.1*v,.05,0,900,'sine',0);nz(.025,.28*v,'bandpass',1300,0,0,3);},
  drum(){tone(96,.9,.7,0,42,'triangle',.6);nz(.22,.5,'lowpass',320,0,.5);},
  take(){nz(.18,.12,'bandpass',2800,0,0,1.5);nz(.12,.1,'bandpass',3600,0,0,1.5,.12);},
  light(){nz(.5,.12,'bandpass',1800,0,0,.8);nz(.08,.14,'highpass',4000);},
- greet(){nz(.35,.06,'bandpass',800,0,0,.6);},thud(){nz(.16,.14,'lowpass',200);},
- bird(){BUS=ambBus;const pan=mr(-.9,.9),b=mr(2600,4200),n=2+(Math.random()*4|0);for(let i=0;i<n;i++)tone(b*mr(.9,1.25),.035,mr(.06,.14),i*mr(.1,.16),b*mr(.75,1.5),'sine',.25,pan);BUS=null;},
+ greet(gain=1,pan=0){nz(.35,.06*gain,'bandpass',800,pan,0,.6);},thud(){nz(.16,.14,'lowpass',200);},
+ bird(gain=1,pan=null){BUS=ambBus;const side=Number.isFinite(pan)?pan:mr(-.9,.9),b=mr(2600,4200),n=2+(Math.random()*4|0);for(let i=0;i<n;i++)tone(b*mr(.9,1.25),.035*gain,mr(.06,.14),i*mr(.1,.16),b*mr(.75,1.5),'sine',.25,side);BUS=null;},
  cricket(){BUS=ambBus;const pan=mr(-.9,.9);for(let i=0;i<5;i++)nz(.035,.035,'bandpass',4700,pan,0,14,i*.07);BUS=null;}
 };
+function touchFeedback(kind='action'){
+ if(!TOUCH)return false;
+ initAudio();
+ feedbackDiagnostics.recordAudioCue('tap',{source:'touchFeedback',gain:.72,pan:0});
+ sfx.tap(.72);
+ return haptic.trigger(kind);
+}
 // chanting: a formant-synthesised "南无阿弥陀佛" with wooden-fish pulse
 const VOW={a:[730,1090,2440],o:[570,840,2410],i:[300,2250,2900]};
 const SYL=[['n','a',.52,146.8],['m','o',.52,146.8],['','a',.52,130.8],['m','i',.52,146.8],['t','o',.58,164.8],['f','o',1.15,130.8]];
@@ -1248,26 +1409,44 @@ function applyTod(){const a=TOD[tod.from],b=TOD[tod.i],k=tod.k*tod.k*(3-2*tod.k)
  skyU.glow.value.copy(a.glow).lerp(b.glow,k);scene.fog.color.copy(a.fog).lerp(b.fog,k).lerp(skyU.glow.value,(1-Math.max(curDir.y,0))*.22);scene.fog.density=L(a.dens,b.dens);skyU.sun.value.copy(curDir);skyU.hor.value.copy(scene.fog.color);skyU.zen.value.copy(a.zen).lerp(b.zen,k);skyU.glow.value.copy(a.glow).lerp(b.glow,k);skyU.stars.value=tod.stars=L(a.stars,b.stars);
  renderer.toneMappingExposure=L(a.exp,b.exp);applyEnv(k<.5?tod.from:tod.i);const lamp=tod.lamp=L(a.lamp,b.lamp);M.lantern.emissiveIntensity=.7+lamp*1.3;M.glow.emissiveIntensity=1.2+lamp*2.2;lampL.forEach(l=>l.intensity=l.userData.b*lamp);hallL.forEach(l=>l.intensity=l.userData.b*(.6+lamp*.5));
  cloudM.forEach(m=>m.color.copy(scene.fog.color).lerp(_w,.5-.3*tod.stars));}
-function nextTod(){if(tod.k<1)return;tod.from=tod.i;tod.i=(tod.i+1)%TOD.length;tod.k=0;saveKV({todAt:Date.now()});save();$('tod').textContent=TOD[tod.i].n;msg(['晨光初照','日正当空','暮色归山','月夜山寺'][tod.i]);if(tod.i===0||tod.i===2)sfx.bell();}
+function nextTod(){if(tod.k<1)return;manualLightUntil=Date.now()+72e5;tod.from=tod.i;tod.i=(tod.i+1)%TOD.length;tod.k=0;saveKV({todAt:Date.now()});save();$('tod').textContent=TOD[tod.i].n;msg(['晨光初照','日正当空','暮色归山','月夜山寺'][tod.i]);if(tod.i===0||tod.i===2)sfx.bell();}
 
 /* ---------- player state & save ---------- */
 const SV=(window.loadSave?loadSave():{})||{};
 const NAMES=['松间客','听雨人','云中客','拾叶人','看山人','煮茶客','晚钟客','问月人','踏雪人','观云客','栖霞客','抱琴人','扫阶人','闻香客','渡溪人','守灯人'];
 const P={pos:new V3(0,0,54),vel:new V3(),yaw:0,pitch:0,onG:true,eye:1.65,camY:0,bob:0,stepAcc:0,inc:0,mode:'walk',
- merit:SV.merit|0,sat:+SV.sat||0,bows:SV.bows|0,gongde:SV.gongde|0,name:SV.name||NAMES[Math.random()*NAMES.length|0],gender:$('entryCharacter').querySelector(':checked').value,view:SV.view==='first'?'first':'third',
+ merit:SV.merit|0,sat:+SV.sat||0,bows:SV.bows|0,gongde:SV.gongde|0,name:SV.name||NAMES[Math.random()*NAMES.length|0],gender:$('entryCharacter').querySelector(':checked').dataset.gender,style:$('entryCharacter').querySelector(':checked').value,view:SV.view==='first'?'first':'third',
  prK:0,prT:0,autoBow:false,greetT:0,greetK:0,avYaw:Math.PI,fish:false,sbT:0};
 // A manual pick (T) holds for two hours, then the local clock takes over again.
-if(SV.tod>=0&&SV.tod<TOD.length&&Date.now()-(SV.todAt||0)<72e5){tod.i=tod.from=SV.tod|0;}
+let manualLightUntil=(Number(SV.todAt)||0)+72e5;
+if(SV.tod>=0&&SV.tod<TOD.length&&Date.now()<manualLightUntil){tod.i=tod.from=SV.tod|0;}
 $('tod').textContent=TOD[tod.i].n;
-setInterval(()=>{if(tod.k<1)return;const h=hourIdx();if(h!==tod.i){tod.from=tod.i;tod.i=h;tod.k=0;$('tod').textContent=TOD[h].n;save();}},6e4);
+setInterval(()=>{if(tod.k<1||Date.now()<manualLightUntil)return;const h=hourIdx();if(h!==tod.i){tod.from=tod.i;tod.i=h;tod.k=0;$('tod').textContent=TOD[h].n;save();}},6e4);
 if(SV.mix&&typeof SV.mix==='object'){const old=SV.mix.mus===undefined;Object.assign(MIX,SV.mix);if(old){MIX.mus=.6;MIX.chant=Math.min(MIX.chant,.35);}}
-function save(){WORLD.saveLocation?.();window.saveKV&&saveKV({merit:P.merit,sat:Math.floor(P.sat),tod:tod.i,bows:P.bows,gongde:P.gongde,name:P.name,gender:P.gender,view:P.view,mix:MIX,lamps:P.lamps,laps:P.laps,wishes:P.wishes,qDay:P.qDay,qIdx:P.qIdx,cats:P.cats,tea:P.tea});}
+function save(){WORLD.saveLocation?.();window.saveKV&&saveKV({merit:P.merit,sat:Math.floor(P.sat),tod:tod.i,bows:P.bows,gongde:P.gongde,name:P.name,gender:P.gender,view:P.view,mix:MIX,visualStyle:document.body.dataset.visualStyle||'3d',lamps:P.lamps,laps:P.laps,wishes:P.wishes,qDay:P.qDay,qIdx:P.qIdx,cats:P.cats,tea:P.tea});}
 setInterval(()=>{if(GS.state==='play')save();},15000);
 addEventListener('pagehide',save);
 const GS={state:'menu'},keys={};let tG=0,tA=0,msgT=0,bannerT=0,guide=0;
 let bowT=0,bowB=null,bowYaw=0,bowK=0,seat=null,sitT=0,rise=null,breaths=0,hudHide=false;
 function banner(t,sub=''){t=tr(t);sub=tr(sub);$('banner').innerHTML=t+(sub?`<small>${sub}</small>`:'');$('banner').style.opacity=1;bannerT=4.5;}
 function msg(t){$('msg').textContent=tr(t);$('msg').style.opacity=1;msgT=2.6;}
+const travelStageLabels={preparing:'准备行旅',loading:'载入地形',building:'构建地标',activating:'同步行旅状态',ready:'已抵达',failed:'区域载入失败'};
+const travelRegionLabels=Object.freeze({temple:'少林寺',town:'三四镇',roads:'山间驿道',wudang:'武当',emei:'峨眉',huashan:'华山',kunlun:'昆仑',kongtong:'崆峒',ming:'明教 · 石灯院',beggar:'丐帮 · 河岸会所',escort:'平川镖局',sanjiang:'双溪渡',wushan:'峡口山寨',fivephoenix:'竹溪铁铺',fist:'柳巷拳馆',eagle:'芦湾水驿',sand:'盐湾集',whale:'海门船行',islands:'海岛远行',persia:'西域织市',vajra:'石关驿'});
+const travelRegionName=id=>tr(travelRegionLabels[id]||id||'');
+let travelStatusTimer=0;
+function travelProgress(status){
+ const panel=$('travelStatus');if(!panel||!status)return;
+ const phase=status.phase,step={preparing:0,loading:1,building:2,activating:3,ready:4,failed:4}[phase];
+ $('travelStage').textContent=tr(travelStageLabels[phase]||phase);
+ $('travelFrom').textContent=travelRegionName(status.from||'');
+ $('travelRegion').textContent=travelRegionName(status.id);
+ $('travelProgress').value=Number.isFinite(step)?step:0;
+ $('travelDetail').textContent=status.error?String(status.error):status.cached?(phase==='ready'?tr('快速接入完成'):phase==='preparing'?tr('已预热 · 快速接入'):''):phase==='ready'?tr('行旅已接上当前位置'):'';
+ panel.dataset.phase=phase||'idle';panel.dataset.route=status.from&&status.id?`${status.from}>${status.id}`:'';panel.dataset.cache=status.cached?'warm':'cold';
+ window.entryPreludePhase?.(phase,status.error||travelStageLabels[phase]||phase);
+ panel.hidden=false;clearTimeout(travelStatusTimer);
+ if(phase==='ready'||phase==='failed')travelStatusTimer=setTimeout(()=>{panel.hidden=true;},1300);
+}
 const GUIDE=['过天王殿看三佛 · 大殿向西访六祖堂','到烛台前 · 点燃清香','立于香炉前 · 三拜敬香','入大雄宝殿 · 蒲团静坐','藏经阁后通千佛殿 · 出西侧小径入松林'];
 function setGuide(n){if(WORLD.id!=='temple')return;if(n>guide)guide=n;$('localGuide').innerHTML='<small>'+tr('指引')+'</small>'+tr(GUIDE[guide]);}
 const turn=(a,b,k)=>{let d=b-a;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;return a+d*Math.min(1,k);};
@@ -1298,6 +1477,7 @@ const FG={skirt:new THREE.CylinderGeometry(.19,.33,.95,14).translate(0,.475,0),f
  sleeve:new THREE.CylinderGeometry(.065,.1,.5,10).translate(0,-.25,0),hand:new THREE.SphereGeometry(.045,8,6),mala:new THREE.TorusGeometry(.16,.014,6,24)};
 Object.assign(FM,{lapel:mat(null,1,{c:0xf2ede2,r:1}),bagM:mat(null,1,{c:0xd9b23a,r:1})});Object.assign(FG,{shoulder:new THREE.SphereGeometry(.2,12,8),lapel:new THREE.BoxGeometry(.034,.3,.02),cuff:new THREE.CylinderGeometry(.104,.11,.06,10),bag:new THREE.BoxGeometry(.07,.19,.17),strap:new THREE.TorusGeometry(.2,.011,5,16)});
 const VM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92}),eyeM2=new THREE.MeshBasicMaterial({color:0x17110e}),eyeG2=new THREE.SphereGeometry(.0125,8,6),shoeG=new THREE.SphereGeometry(.06,8,6).scale(.8,.5,1.7),shoeM=new THREE.MeshStandardMaterial({color:0x1d1b19,roughness:1});
+const robeCloth=wovenMaterial(THREE,VM);
 const shoeLeather=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.54});
 const outfits={m:clothingMaterial(THREE,VM,false),f:clothingMaterial(THREE,VM,true)};
 function cg(g,hex){const c=new THREE.Color(hex),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b;}g.setAttribute('color',new THREE.BufferAttribute(a,3));return g;}
@@ -1313,33 +1493,46 @@ try{const {createFigureMotion}=await import('./characters/motion.js');figureMoti
  floor(x,z,y,f){const c=cellOf(x,z),v=f===av?groundAt(x,z,y+.6,0):(c>=0?navH[c]:y);return Number.isFinite(v)&&Math.abs(v-y)<.62?v:y;}});
 }catch(error){console.warn('Character motion unavailable; using existing poses',error);}
 const restingArmAngle=player=>player==='f'?.095:player?.058:0;
-function mkFigure(o){const g=new THREE.Group(),rc=o.school?new THREE.Color(schools[o.school][0]).lerp(o.robe.color,.23).getHex():o.robe.color.getHex(),sc=o.skirt?o.skirt.color.getHex():rc,SK=o.skin||0xc99d7c,HR=o.hairC||0x1b1815,WH=0xf2ede2,DK=0x2b2622,Sp=THREE.SphereGeometry,Cy=THREE.CylinderGeometry,Bx=THREE.BoxGeometry,dark=new THREE.Color(sc).multiplyScalar(.55).getHex();
+function mkFigure(o){if(o.role==='云生')o={...o,bald:true,bun:false,hat:false};const g=new THREE.Group(),rc=o.school?new THREE.Color(schools[o.school][0]).lerp(o.robe.color,.23).getHex():o.robe.color.getHex(),sc=o.skirt?o.skirt.color.getHex():rc,SK=o.skin||0xc99d7c,HR=o.hairC||0x1b1815,WH=0xf2ede2,DK=0x2b2622,Sp=THREE.SphereGeometry,Cy=THREE.CylinderGeometry,Bx=THREE.BoxGeometry,dark=new THREE.Color(sc).multiplyScalar(.55).getHex();
  // One lathe profile: hem at ankle height (so the shoes show), knee, hip, waist, chest.
  const V2p=(x,y)=>new THREE.Vector2(x,y);
  const profile=[V2p(.235,.02),V2p(.245,.06),V2p(.238,.16),V2p(.225,.30),V2p(.213,.46),V2p(.222,.58),V2p(.205,.72),V2p(.178,.84),V2p(.172,.94),V2p(.178,1.0)],dense=[];
  for(let i=0;i<profile.length-1;i++){const n=Math.ceil((profile[i+1].y-profile[i].y)/.05);for(let j=0;j<n;j++)dense.push(profile[i].clone().lerp(profile[i+1],j/n));}dense.push(profile.at(-1));
+ const occupation=roleOf(o),shortCoat=!o.player&&['porter','craft','escort','beggar'].includes(occupation);
  const sk=new THREE.LatheGeometry(dense,o.player==='f'?144:28,0,Math.PI*2),sp=sk.attributes.position;
  for(let i=0;i<sp.count;i++){const x=sp.getX(i),y=sp.getY(i),z=sp.getZ(i),k=1-y/1.0,a=Math.atan2(z,x),
   // folds deepen toward the hem; the hips sit back a little so the figure has a stance
   q=1+.05*k*Math.sin(a*8)+.018*k*Math.sin(a*3+1);
-  const student=o.player==='f',pleat=((a/(Math.PI*2)*18)%1+1)%1,fold=student?1+.13*k*(pleat<.20?1-10*pleat:-1+2*(pleat-.20)/.80):1;sp.setXYZ(i,x*q*fold*(student?1+.09*k:1),student?.32+.68*y:y,z*q*fold*(student?.83:1)*lerp(.93,1,k)*(.99+.03*k));}sk.computeVertexNormals();
+  const student=o.player==='f',pleat=((a/(Math.PI*2)*18)%1+1)%1,fold=student?1+.13*k*(pleat<.20?1-10*pleat:-1+2*(pleat-.20)/.80):1;sp.setXYZ(i,x*q*fold*(student?1+.09*k:1),student?.32+.68*y:o.player?y:.14+.86*y,z*q*fold*(student?.83:1)*lerp(.93,1,k)*(.99+.03*k));}
+ if(!o.player){
+  // The robe falls from the waist over the hips. Folds open below the knee
+  // and travel around the hem to break up parallel, cylindrical sides.
+  for(let i=0;i<sp.count;i++){
+   const x=sp.getX(i),y=sp.getY(i),z=sp.getZ(i),a=Math.atan2(x,z);
+   const hem=1-THREE.MathUtils.smoothstep(y,.16,.9);
+   const pleat=1+hem*(.058*Math.cos(13*a+.8*y)+.028*Math.cos(7*a-2*y));
+   sp.setXYZ(i,x*pleat*(.91+.27*hem),(shortCoat?.39+.61*y:y)+.009*hem*Math.cos(a*7),z*pleat*(.78+.08*hem));
+  }
+ }
+ if(o.style==='cheng'){
+  for(let i=0;i<sp.count;i++){
+   const x=sp.getX(i),y=sp.getY(i),z=sp.getZ(i),a=Math.atan2(x,z);
+   const slit=Math.exp(-((Math.cos(a)/.23)**2)),bottom=.418+.175*slit;
+   sp.setXYZ(i,x*(.94+.16*(1-y)),bottom+(1-bottom)*y,z*(.72+.12*(1-y)));
+  }
+ }sk.computeVertexNormals();
  if(o.player==='f'){sk.rotateY(Math.PI);mapCloth(sk,'lower',y=>(1-y)/.667);}
  const skirtG=P_(sk,o.player==='f'?0xffffff:sc,0,0,0),hemColor=new THREE.Color(dark),skc=skirtG.attributes.color;
- for(let i=0;i<sp.count;i++)if(sp.getY(i)<.065)skc.setXYZ(i,hemColor.r,hemColor.g,hemColor.b);
- skirtG.userData.travelCut=o.player||'robe';
- const skirt=new THREE.Mesh(skirtG,o.player?outfits[o.player]:VM);skirt.castShadow=true;skirt.visible=o.player!=='m';g.add(skirt);
- const feet=new THREE.Group();g.add(feet);for(const s of[-1,1]){const m=o.player?new THREE.Mesh(mergeC(footwear(THREE,P_,o.player==='f',s)),shoeLeather):new THREE.Mesh(shoeG,shoeM);m.position.set(s*.1,.035,0);feet.add(m);}
+ for(let i=0;i<sp.count;i++)if(o.player?sp.getY(i)<.065:sp.getY(i)<.22)skc.setXYZ(i,hemColor.r,hemColor.g,hemColor.b);
+ skirtG.userData.travelCut=o.style==='cheng'?'scholar-coat':o.player||(shortCoat?'short-coat':'robe');
+ const skirt=new THREE.Mesh(skirtG,o.player&&o.style!=='cheng'?outfits[o.player]:robeCloth);skirt.castShadow=true;skirt.visible=o.player!=='m'||o.style==='cheng';g.add(skirt);
+ const feet=new THREE.Group();g.add(feet);for(const s of[-1,1]){const m=o.player?new THREE.Mesh(mergeC(footwear(THREE,P_,o.player==='f',s)),shoeLeather):new THREE.Mesh(mergeC(footwear(THREE,P_,false,s)),shoeLeather);m.position.set(s*.1,.035,0);feet.add(m);}
  const upper=new THREE.Group();upper.position.y=.95;g.add(upper);
- const T=[P_(new Cy(.172,.2,.56,16,2),rc,0,.28,0,1,1,.74),P_(new Sp(.2,14,8),rc,0,.5,0,1.25,.4,.8),P_(new Cy(.208,.208,.075,16,1),DK,0,.035,0,1,1,.76),P_(new Bx(.05,.2,.02),DK,.03,-.07,.156),P_(new Bx(.04,.16,.02),DK,-.03,-.05,.156),
-  P_(new Cy(.05,.056,.1,8,1),SK,0,.6,0),P_(new THREE.TorusGeometry(.075,.017,6,14),WH,0,.585,.008,1,1,1,Math.PI/2-.3)];
- for(const s of[-1,1])T.push(P_(new Bx(.034,.3,.02),WH,s*.05,.42,.136,1,1,1,-.05,0,-s*.42));
- if(o.mala)T.push(P_(new THREE.TorusGeometry(.15,.013,6,22),0x5a2a16,0,.37,.06,1,1,.8,1.25));
- if(o.bag){T.push(P_(new Bx(.07,.19,.17),0xd9b23a,-.235,.02,.02));T.push(P_(new THREE.TorusGeometry(.2,.011,5,16),DK,0,.3,0,1,.8,1,Math.PI/2,0,-.7));}
- if(o.player||o.school){if(o.player)T.splice(0).forEach(part=>part.dispose());T.push(...garments(THREE,P_,o,rc,SK));}
- const torso=new THREE.Mesh(mergeC(T),o.player?outfits[o.player]:VM);torso.castShadow=true;upper.add(torso);
+ const T=o.player?fitTravelJacket(THREE,garments(THREE,P_,o,rc,SK),o.style):residentRobe(THREE,P_,o,rc);
+ if(o.style==='cheng')upper.userData.coatHem=T[0].userData.coatHem;
+ const torso=new THREE.Mesh(mergeC(T),o.player?outfits[o.player]:robeCloth);torso.castShadow=true;upper.add(torso);
  const head=new THREE.Group();head.position.y=o.player?.755:.74;head.scale.setScalar(1.1);upper.add(head);
- const Hd=o.player||o.school?portrait(THREE,P_,o,SK,HR):[P_(new Sp(.115,16,12),SK,0,0,0,.94,1.1,1),P_(new Sp(.09,12,10),SK,0,-.055,.012,.98,1,.95),P_(new Sp(.017,6,5),SK,0,-.012,.113,.9,1.4,1.1),P_(new Bx(.036,.006,.008),0x8a4a40,0,-.06,.1)];
- if(!o.player&&!o.school)for(const s of[-1,1]){Hd.push(P_(new Sp(.028,6,5),SK,s*.106,-.005,-.005,.45,1,.7));Hd.push(P_(new Sp(.02,8,6),0xf4f0ea,s*.043,.008,.097,1.15,.7,.5));Hd.push(P_(new Bx(.038,.007,.01),HR,s*.043,.042,.108,1,1,1,0,0,-s*.12));}
+ const Hd=portrait(THREE,P_,o,SK,HR);
  if(!o.bald)Hd.push(P_(new Sp(.122,14,10,0,6.2832,0,1.45),HR,0,.02,-.008,.96,1.1,1,-.25));
  if(o.bun)Hd.push(P_(new Sp(.055,10,8),HR,0,.118,-.07));
  if(o.dao){Hd.push(P_(new Sp(.046,10,8),HR,0,.138,-.012,1,.85,1));Hd.push(P_(new Cy(.03,.038,.042,8,1),0x1c1a18,0,.158,-.012));Hd.push(P_(new Cy(.0035,.0035,.13,4,1),0xd8c27a,0,.164,-.012,1,1,1,0,0,Math.PI/2));}
@@ -1348,8 +1541,8 @@ function mkFigure(o){const g=new THREE.Group(),rc=o.school?new THREE.Color(schoo
  if(o.hat)for(const s of[-1,1])Hd.push(P_(new Cy(.0035,.0035,.2,4,1),0x3a2c1a,s*.1,-.01,.02,1,1,1,0,0,s*.16));
  const hm=new THREE.Mesh(mergeC(Hd),VM);hm.castShadow=true;head.add(hm);if(o.hat){const h=new THREE.Mesh(hatG,hatM);h.position.set(0,.088,-.012);h.rotation.x=-.12;h.castShadow=true;head.add(h);}
  const blob=new THREE.Mesh(blobG,blobM);blob.position.y=.025;blob.scale.set(.86,1,.72);blob.renderOrder=1;g.add(blob);
- const eyes=[];for(const s of[-1,1]){const e=new THREE.Mesh(eyeG2,eyeM2);e.position.set(s*.043,.008,.108);e.scale.set(1,1.3,.5);if(o.school||o.player){e.position.set(s*.0375*(o.player==='f'||o.school==='emei'?.94:1.02),-.002,.092);e.scale.set(.45,.44,.22);}head.add(e);eyes.push(e);}
- if(o.player){
+ const eyes=[];for(const s of[-1,1]){const e=new THREE.Mesh(eyeG2,eyeM2);e.position.set(s*.043,.008,.108);e.scale.set(1,1.3,.5);{e.position.set(s*.0375*(o.player==='f'||o.school==='emei'?.94:1.02),-.002,.092);e.scale.set(.45,.44,.22);}head.add(e);eyes.push(e);}
+ {
   // Put the pivot at the base of the neck so turning the head keeps it inside the collar.
   head.userData.eyeHeight=.15;
   head.position.y-=head.scale.y*head.userData.eyeHeight;
@@ -1358,29 +1551,43 @@ function mkFigure(o){const g=new THREE.Group(),rc=o.school?new THREE.Color(schoo
  // Two segments: shoulder group carries a short sleeve, elbow group a forearm with a
  // hanging cuff and a flattened hand. 合十 now bends instead of thrusting forward.
  const arm=s=>{const a=new THREE.Group();a.position.set(s*.195,.5,0);upper.add(a);
-  if(o.player){a.position.set(s*(o.player==='f'?.168:.191),o.player==='f'?.491:.476,0);a.scale.y=o.player==='f'?1.035:1.08;const [sleeve,wrist]=tailoredArm(THREE,P_,rc,SK,s,o.player==='f'),el=new THREE.Group();el.position.y=-.26;a.add(new THREE.Mesh(mergeC(sleeve),outfits[o.player]),el);el.add(new THREE.Mesh(mergeC(wrist),outfits[o.player]));return [a,el];}
-  a.add(new THREE.Mesh(mergeC([P_(new Cy(.058,.072,.27,10,1),rc,0,-.13,0,1,1,.8),P_(new Sp(.075,10,7),rc,0,-.02,0,1,.9,.85)]),VM));
-  const el=new THREE.Group();el.position.set(0,-.26,0);a.add(el);
-  el.add(new THREE.Mesh(mergeC([P_(new Sp(.058,9,7),rc,0,0,0),P_(new Cy(.052,.062,.25,10,1),rc,0,-.13,0,1,1,.85),
-   P_(new Cy(o.player?.052:.062,o.player?.05:.092,.11,12,1),o.player?rc:WH,0,-.28,0,1,1,.9),P_(new Sp(.038,8,6),SK,0,-.34,0,1.05,.75,.55)]),VM));
+  if(o.player){a.position.set(s*(o.player==='f'?.168:o.style==='zhou'?.206:o.style==='cheng'?.178:.191),o.player==='f'?.491:.476,0);a.scale.y=o.player==='f'?1.035:1.08;const [sleeve,wrist]=tailoredArm(THREE,P_,rc,SK,s,o.player==='f'),el=new THREE.Group();el.position.y=-.26;a.add(new THREE.Mesh(mergeC(sleeve),outfits[o.player]),el);el.add(new THREE.Mesh(mergeC(wrist),outfits[o.player]));return [a,el];}
+  const el=new THREE.Group();el.position.y=-.26;a.add(el);
+  if(o.role==='沈姨'||o.role==='阿简'){
+   const [upperSleeve,forearm]=workSleeves(THREE,P_,occupation,s,rc,SK);
+   a.position.set(s*(occupation==='kitchen'?.183:.176),occupation==='kitchen'?.481:.475,.002);
+   a.add(new THREE.Mesh(mergeC(upperSleeve),robeCloth));
+   el.add(new THREE.Mesh(mergeC(forearm),robeCloth));return [a,el];
+  }
+  const sleeve=contour(THREE,[[-.28,.055,.058],[-.21,.063,.067],[-.08,.075,.079],[.002,.064,.075,-.002,-s*.012],[.029,.041,.047,-.004,-s*.044],[.044,.011,.018,-.003,-s*.074]],28);
+  const seamColor=new THREE.Color(rc).multiplyScalar(.66).getHex();
+  a.add(new THREE.Mesh(P_(sleeve,rc),robeCloth));
+  const hand=residentHand(THREE,P_,SK,s,o.role==='云生'&&s===1);
+  hand.push(P_(contour(THREE,[[-.246,.047,.050],[-.235,.050,.053],[-.13,.058,.061],[-.035,.06,.064],[.014,.051,.055]],28),rc));
+  hand.push(P_(contour(THREE,[[-.251,.054,.055],[-.247,.055,.056],[-.231,.056,.057],[-.227,.055,.056]],28),seamColor));
+  el.add(new THREE.Mesh(mergeC(hand),robeCloth));
   return [a,el];};
  const [armR,elbR]=arm(1),[armL,elbL]=arm(-1);
  if(o.player){const restingAngle=restingArmAngle(o.player);armR.rotation.z=restingAngle;armL.rotation.z=-restingAngle;elbR.rotation.x=elbL.rotation.x=-.12;}
  const inc=new THREE.Group();inc.position.set(0,.4,.45);upper.add(inc);inc.visible=false;const tips=[];
  for(let i=-1;i<=1;i++){const s=new THREE.Mesh(stickG,stickM);s.position.set(i*.03,.17,0);s.rotation.z=-i*.08;inc.add(s);const t=new THREE.Mesh(tipG,tipM);t.position.set(i*.044,.35,0);t.visible=false;inc.add(t);tips.push(t);}
- const f={g,upper,armL,armR,elbL,elbR,skirt,feet,head,inc,tips,eyes,blob,player:o.player,sit:0,bow:0,palms:0,swing:0,bob:0,moving:false,w:Math.random()*6,bk:Math.random()*4};f.portrait=!!(o.school||o.player);g.name=o.player?(o.player==='f'?'学生装女游客':'中山装男游客'):(o.role||o.school||'行人');figureMotion?.attach(f,o.player==='f'?SK:sc,o.player==='f'?VM:undefined);return f;}
-function poseFig(f,dt=1/60){figureMotion?.step(f,dt);const s=f.sit,p=f.palms;if(f.blob)f.blob.scale.set(.86+s*.42,1,.72+s*.42);f.skirt.scale.set(1+s*.4,1-s*.5,1+s*.4);f.feet.visible=s<.5;
+ const f={g,upper,armL,armR,elbL,elbR,skirt,feet,head,inc,tips,eyes,blob,player:o.player,style:o.style,sit:0,bow:0,palms:0,swing:0,bob:0,moving:false,w:Math.random()*6,bk:Math.random()*4};f.portrait=true;if(!o.player){
+  f.residentLook=residentLook(o);
+  const build={porter:[1.06,.98],craft:[1.05,.97],kitchen:[1.04,.94],scribe:[.94,1.01],medic:[.94,.98],monk:[.98,1]}[occupation];
+  if(build)g.scale.set(build[0],build[1],build[0]);
+ }dressCostume(THREE,P_,mergeC,VM,f,o,rc);g.name=o.player?(o.player==='f'?'学生装女游客':'中山装男游客'):(o.role||o.school||'行人');figureMotion?.attach(f,o.player==='f'?SK:sc,o.player==='f'?VM:o.player==='m'?outfits.m:undefined);return f;}
+function poseFig(f,dt=1/60){if(f.residentLook)updateResidentHead(THREE,f,f.g.position.distanceToSquared(P.pos)<(f.residentFace?.visible?144:100));figureMotion?.step(f,dt);const s=f.sit,p=f.palms;if(f.blob)f.blob.scale.set(.86+s*.42,1,.72+s*.42);f.skirt.scale.set(1+s*.4,1-s*.5,1+s*.4);f.feet.visible=s<.5;
  f.upper.position.y=.95-s*.45+f.bob;f.upper.rotation.x=f.bow*(s>.5?1.15:.75);
  const hang=restingArmAngle(f.player);f.armR.rotation.set(lerp(f.swing,-.55,p),0,lerp(hang,-.28,p));f.armL.rotation.set(lerp(-f.swing,-.55,p),0,lerp(-hang,.28,p));
  if(f.elbR){f.elbR.rotation.set(lerp(-.12,-1.75,p),0,0);f.elbL.rotation.set(lerp(-.12,-1.75,p),0,0);}
  const fc=f.feet.children,sw=f.swing*(1-s);fc[0].position.z=.07+sw*.32;fc[1].position.z=.07-sw*.32;fc[0].position.y=.035+Math.max(0,sw)*.09;fc[1].position.y=.035+Math.max(0,-sw)*.09;
- f.head.rotation.z=Math.sin(tA*.7+f.bk)*.03;if(f.eyes){const phase=(tA*1.1+f.bk)%4.2,b=phase<.13?.15:1.3;f.eyes[0].scale.y=f.eyes[1].scale.y=b*(f.portrait?.34:1);if(f.eyelids)for(const lid of f.eyelids)lid.morphTargetInfluences[0]=phase<.18?Math.sin(Math.PI*phase/.18)**2:0;}figureMotion?.pose(f);if(f.post)f.post(f);if(f===av)WORLD.practice?.pose(f);}
+ f.head.rotation.z=Math.sin(tA*.7+f.bk)*.03;if(f.eyes){const phase=(tA*1.1+f.bk)%4.2,b=phase<.13?.15:1.3;f.eyes[0].scale.y=f.eyes[1].scale.y=b*(f.portrait?.34:1);if(f.eyelids)for(const lid of f.eyelids)lid.morphTargetInfluences[0]=phase<.18?Math.sin(Math.PI*phase/.18)**2:0;}figureMotion?.pose(f);if(f.staff)f.staff.visible=f.palms<.25&&f.sit<.2&&f.bow<.25;if(f.post)f.post(f);if(f===av){WORLD.practice?.pose(f);WORLD.transport?.poseSkiff(f);WORLD.transport?.poseGear(f);}}
 // The avatar is rebuilt when the visitor changes name or gender. Same builder, same tag.
-function avatarFigure(gender){
- const female=gender==='f',figure=mkFigure({player:female?'f':'m',bald:true,robe:{color:new THREE.Color(female?0xa3afc0:0x333a49)},skirt:{color:new THREE.Color(female?0x2c303e:0x393e49)},skin:female?0xd4a88c:0xc89879});
+function avatarFigure(gender,style=gender==='m'?'lu':'lin'){
+ const female=gender==='f',figure=mkFigure({player:female?'f':'m',style,bald:true,robe:{color:new THREE.Color(female?0xa3afc0:0x333a49)},skirt:{color:new THREE.Color(female?0x2c303e:0x393e49)},skin:female?0xd4a88c:0xc89879});
  dressPortrait(THREE,figure);return figure;
 }
-function mkAvatar(){const f=avatarFigure(P.gender);scene.add(f.g);f.g.visible=false;charm(f);tag(f,'我 · '+P.name,true);return f;}
+function mkAvatar(){const f=avatarFigure(P.gender,P.style);scene.add(f.g);f.g.visible=false;charm(f);tag(f,'我 · '+P.name,true);return f;}
 let av=mkAvatar();
 const robeMs=[0x6e6a63,0x7c5b3e,0x3f4b5e,0x5a5f4e,0x8b8478,0x4e3d33,0xb58d8d,0x8fa3b5,0x9db08a,0xc4ae84].map(c=>mat(null,1,{c,r:1})),skirtMs=[0x3a3f52,0x5a3a34,0x44503c].map(c=>mat(null,1,{c,r:1}));
 const POI=[{p:[0,27.4],face:Math.PI,act:'bow'},{p:[0,8.6],face:Math.PI,act:'bow'},{p:[-4,-3.6],face:Math.PI,act:'bow'},{p:[4,-3.6],face:Math.PI,act:'bow'},{p:[0,-43.8],face:Math.PI,act:'bow'},
@@ -1396,6 +1603,7 @@ for(let i=0;i<7&&pois.length;i++){const po=pois[(i*7+3)%pois.length],f=mkFigure(
  q.p.x+=q.ox*.8;q.p.z+=q.oz*.8;npcs.push(q);}
 function pickPoi(q){let np=q.poi;for(let k=0;k<6&&np===q.poi;k++)np=pois[Math.random()*pois.length|0];q.poi=np;q.st='walk';q.tx=-1;const c=cellOf(q.p.x,q.p.z);if(c>=0&&!isNaN(navH[c]))q.ci=c;}
 function updNpc(q,dt){const f=q.f;let walking=false,tb=0,tp=0;
+ if(!q.fixed&&q.reactEvent?.(dt)){f.g.position.copy(q.p);f.g.rotation.y=q.yaw;f.moving=false;poseFig(f,dt);return;}
  if(q.gd>0){q.gd-=dt;if(q.gd<=0)q.greetT=2.2;}
  if(q.greetT>0){q.greetT-=dt;const k=clamp(Math.min((2.2-q.greetT)/.3,q.greetT/.4),0,1);tp=k;tb=k*.35;q.yaw=turn(q.yaw,q.gy,dt*6);}
  else if(q.fixed){q.t+=dt;if(q.upd){const r=q.upd(q,dt);if(r){tp=r[0];tb=r[1];walking=r[2]===true;}}else{f.swing=Math.sin(q.t*2.4)*.5;q.yaw=q.y0+Math.sin(q.t*.6)*.6;}}
@@ -1408,7 +1616,8 @@ function updNpc(q,dt){const f=q.f;let walking=false,tb=0,tp=0;
  else{q.t+=dt;q.yaw=turn(q.yaw,q.poi.face,dt*3);if(q.poi.act==='bow'){tp=1;tb=Math.pow(Math.sin(Math.PI*(q.t%2.4)/2.4),2);}else f.head.rotation.y=Math.sin(q.t*.3)*.5;if(q.t>=q.dur){f.head.rotation.y=0;pickPoi(q);}}
  f.palms+=(tp-f.palms)*Math.min(1,dt*6);f.bow=tb;
  if(walking){f.w+=dt*6.5;f.swing=Math.sin(f.w)*.35;f.bob=Math.abs(Math.sin(f.w))*.025;}else{f.swing*=.85;f.bob*=.8;}
- f.g.position.copy(q.p);f.g.rotation.y=q.yaw;f.moving=walking;poseFig(f,dt);}
+ f.g.position.copy(q.p);f.g.rotation.y=q.yaw;f.moving=walking;
+ if(!updateCrowdDistance(THREE,f,q.p.distanceToSquared(P.pos),fN))poseFig(f,dt);}
 
 /* ---------- interactions ---------- */
 const IA=[...templeReadings];
@@ -1425,7 +1634,7 @@ function findIA(){curIA=null;if(P.mode!=='walk'||BEADS.isOpen()||cardOpen||WORLD
  if(third){_o.set(P.pos.x,P.pos.y+1.4,P.pos.z);_f.set(Math.sin(P.avYaw),0,Math.cos(P.avYaw));}else{_o.copy(camera.position);camera.getWorldDirection(_f);}
  let best=.62;for(const a of IA){const l=a.label();if(!l)continue;_v.copy(a.p).sub(_o);const d=_v.length();if(d>a.r)continue;let s;
   if(third){const h=Math.hypot(_v.x,_v.z)||1;s=(_v.x*_f.x+_v.z*_f.z)/h-d*.06;}else s=_v.dot(_f)/d-d*.06;if(s>best){best=s;curIA=a;a._l=tr(l);}}}
-function interact(){if(GS.state!=='play'||BEADS.isOpen())return;if(WORLD.practice?.active){WORLD.practice.advance();return;}if(cardOpen){if(!cardOpen.opts)closeCard();return;}if(P.mode==='sit'){standUp();return;}if(P.mode==='walk'&&curIA)curIA.act();}
+function interact(){if(GS.state!=='play'||BEADS.isOpen())return;if(P.mode==='flight'){WORLD.transport.land();return;}if(P.mode==='ride'){if(WORLD.transport.travelMode==='skiff')WORLD.transport.dockSkiff();else WORLD.transport.skip();return;}if(WORLD.transport?.mounted){WORLD.transport.dismount();return;}if(WORLD.practice?.active){WORLD.practice.advance();return;}if(cardOpen){if(!cardOpen.opts)closeCard();return;}if(P.mode==='sit'){standUp();return;}if(P.mode==='walk'&&curIA){startActionBeat(curIA);curIA.act();}else if(P.mode==='walk')WORLD.transport?.useGear();}
 function sitOn(c){
  seat={...c,meditation:inShaolin()};P.mode='sit';sitT=0;breaths=0;P.vel.set(0,0,0);
  if(seat.meditation){sfx.bowl();$('vig').style.opacity=.75;$('breath').style.opacity=1;setGuide(4);}
@@ -1456,7 +1665,10 @@ function yawTo(t,k){P.yaw=turn(P.yaw,t,k);}
 
 /* ---------- cards ---------- */
 let cardOpen=null;
-function showCard(o){cardOpen=o;$('cTitle').textContent=tr(o.title||'');$('cSub').textContent=tr(o.sub||'');$('cBody').innerHTML=(o.body||'').replace(/>([^<>]+)</g,(m,x)=>'>'+tr(x)+'<');const el=$('cOpts');el.innerHTML='';
+function showCard(o){cardOpen=o;
+ const portrait=$('casePortrait');portrait.hidden=!o.portrait;$('cardIn').classList.toggle('has-portrait',!!o.portrait);
+ if(o.portrait){portrait.src='characters/cast/npc-'+o.portrait+'.webp';portrait.alt=tr(o.speaker||'');}
+ $('cTitle').textContent=tr(o.title||'');$('cSub').textContent=tr(o.sub||'');$('cBody').innerHTML=(o.body||'').replace(/>([^<>]+)</g,(m,x)=>'>'+tr(x)+'<');const el=$('cOpts');el.innerHTML='';
  (o.opts||[]).forEach((t,i)=>{const b=document.createElement('button');b.innerHTML=`<i>${i+1}</i>${tr(t)}`;const f=e=>{e.preventDefault();e.stopPropagation();pickCard(i);};b.addEventListener('touchstart',f,{passive:false});b.addEventListener('click',f);el.appendChild(b);});
  $('cHint').textContent=tr(o.opts?(TOUCH?'轻触选择 · 点空白处取消':'按数字键选择 · Esc 取消'):(TOUCH?'轻触收起':'按 E 或点击收起'));$('card').style.display='flex';P.vel.x=P.vel.z=0;stopWalk();}
 function closeCard(){cardOpen=null;$('card').style.display='none';}
@@ -1517,6 +1729,15 @@ const eyeG=new THREE.SphereGeometry(.017,8,6),blushG=new THREE.SphereGeometry(.0
 function charm(f){return f;}
 function tag(f,text,gold){text=tr(text);const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font='30px "Kaiti SC","STKaiti","KaiTi","PingFang SC",sans-serif';g.textAlign='center';g.textBaseline='middle';g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=6;g.fillStyle=gold==='peer'?'#a6ecc9':gold?'#f0cf6a':'#ffffff';g.fillText(text,128,34,248);g.fillText(text,128,34,248);
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.set(1.25,.31,1);s.position.y=2.2;f.g.add(s);f.tag=s;}
+function updateNameTags(){
+ for(const q of npcs){
+  const tag=q.f.tag;if(!tag)continue;
+  const squared=q.p.distanceToSquared(camera.position);
+  tag.visible=squared<361;
+  if(tag.visible)tag.material.opacity=clamp((19-Math.sqrt(squared))/3,0,1);
+ }
+ if(av.tag)av.tag.visible=false;
+}
 const pool=NAMES.filter(n=>n!==P.name);
 npcs.forEach((q,i)=>{charm(q.f);q.f.g.scale.setScalar(.93+((i*37)%10)/90);tag(q.f,pool[i%pool.length]);});
 (()=>{const f=charm(mkFigure({robe:M.robe,school:'temple',bald:true,mala:true}));scene.add(f.g);tag(f,'扫地僧');const b=new THREE.Group();b.position.set(0,-.5,.05);b.rotation.x=.9;f.armR.add(b);
@@ -1540,7 +1761,7 @@ const koiG=new THREE.SphereGeometry(.07,8,6),koi=[0xe8672a,0xf2efe6,0xd9482a,0xf
 let petalT=0;
 function updLife(dt){for(const k of koi){const a=tA*k.s+k.o,r=k.r+Math.sin(tA*.4+k.o)*.2;k.m.position.set(SP.pond.x+Math.cos(a)*r,.22+Math.sin(tA*.7+k.o)*.03,SP.pond.z+Math.sin(a)*r);k.m.rotation.y=-a+(k.s>0?0:Math.PI);}
  petalT-=dt;if(petalT<=0){petalT=.4;_h.set(SP.blossom.x+mr(-1.8,1.8),SP.blossom.y+mr(-.4,.6),SP.blossom.z+mr(-1.8,1.8));puff(_h,mr(-.1,.1),-.28,mr(-.1,.1),6,.05,0xffc4d8,.95,0);}
- const cp=camera.position;for(const q of npcs)if(q.f.tag){const d2=q.p.distanceTo(cp),v=d2<19;if(q.f.tag.visible!==v)q.f.tag.visible=v;if(v)q.f.tag.material.opacity=clamp((19-d2)/3,0,1);}if(av.tag)av.tag.visible=false;updCats(dt);
+ updCats(dt);
  for(const m of wishMs)m.rotation.y=Math.sin(tA*1.3+m.userData.k)*.25;}
 
 /* ---------- statue sheen, monks, abbot ---------- */
@@ -1683,7 +1904,7 @@ function updNew(dt){haloM.opacity=clamp(tod.lamp*.42-.03,0,.9);
 
 /* ---------- towers, pagoda, daily practice, stamps, photo, sky lantern, koi ---------- */
 window.EN&&Object.assign(window.EN,{'朝山印记':'Pilgrim stamp'});
-const fadeEl=document.createElement('div');fadeEl.style.cssText='position:fixed;inset:0;background:#05070a;opacity:0;pointer-events:none;z-index:5;transition:opacity .45s';document.body.appendChild(fadeEl);
+const fadeEl=document.createElement('div');fadeEl.id='travelFade';fadeEl.style.cssText='position:fixed;inset:0;background:#05070a;opacity:0;pointer-events:none;z-index:5;transition:opacity .45s';document.body.appendChild(fadeEl);
 TOP.forEach(t=>IA.push({p:t.p,r:2.8,label:()=>t.bell?'撞钟':'击鼓',act(){if(t.bell){sfx.bell(.4);msg('登楼撞钟 · 声闻十里');}else{sfx.drum();setTimeout(()=>sfx.drum(),400);setTimeout(()=>sfx.drum(),800);msg('登楼击鼓 · 声震群山');}}}));
 // daily practice
 const ymd=d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
@@ -1757,6 +1978,22 @@ $('daily').textContent=tr(dailyText());
 const PORT=()=>innerHeight>innerWidth*1.15;
 let walkF=null,walkGoal=null,walkStuck=0;
 const ring=new THREE.Mesh(new THREE.RingGeometry(.26,.36,28),new THREE.MeshBasicMaterial({color:0xe8c45a,transparent:true,opacity:.85,depthWrite:false,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.visible=false;scene.add(ring);
+// A restrained in-world waypoint keeps route finding grounded in the scene.
+// It is a flag and halo at the next physical landmark, never a floating path
+// line or an always-on quest arrow.
+const navBeacon=(()=>{
+ const g=new THREE.Group();g.name='navigation-beacon';
+ const post=new THREE.Mesh(new THREE.CylinderGeometry(.035,.055,1.8,8),new THREE.MeshStandardMaterial({color:0x62472d,roughness:.9}));post.position.y=.9;post.castShadow=true;g.add(post);
+ const flag=new THREE.Mesh(new THREE.PlaneGeometry(.58,.3),new THREE.MeshBasicMaterial({color:0xd7a94d,transparent:true,opacity:.86,side:THREE.DoubleSide,depthWrite:false}));flag.position.set(.27,1.55,0);flag.rotation.y=-.2;g.add(flag);
+ const halo=new THREE.Mesh(new THREE.TorusGeometry(.36,.028,6,20),new THREE.MeshBasicMaterial({color:0xffd778,transparent:true,opacity:.75,side:THREE.DoubleSide,depthWrite:false}));halo.rotation.x=-Math.PI/2;halo.position.y=.05;g.add(halo);
+ const glow=new THREE.Mesh(new THREE.SphereGeometry(.08,8,6),new THREE.MeshBasicMaterial({color:0xffe0a0,transparent:true,opacity:.9,depthWrite:false}));glow.position.set(.02,1.77,0);g.add(glow);
+ g.visible=false;scene.add(g);return {g,halo,glow};
+})();
+function updateNavigationBeacon(){
+ const cue=WORLD.navigationBeacon?.();
+ if(!cue){navBeacon.g.visible=false;return;}
+ navBeacon.g.visible=true;navBeacon.g.position.set(cue.x,cue.y,cue.z);navBeacon.halo.rotation.z=tA*.9;const pulse=1+.12*Math.sin(tA*4.2);navBeacon.halo.scale.set(pulse,pulse,1);navBeacon.glow.scale.setScalar(pulse);
+}
 function stopWalk(){walkF=null;ring.visible=false;}
 function tapWalk(cx,cy){if(GS.state!=='play'||P.mode!=='walk'||BEADS.isOpen()||WORLD.atlas?.isOpen)return;_v.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1,.5).unproject(camera).sub(camera.position).normalize();
  const o=camera.position,h=ray(o.x,o.y,o.z,_v.x,_v.y,_v.z,140);if(h.ax<0)return;const hx=o.x+_v.x*h.t,hy=o.y+_v.y*h.t,hz=o.z+_v.z*h.t;
@@ -1782,7 +2019,8 @@ function unwake(){try{if(wl){wl.release();wl=null;}}catch(e){}}
 
 /* ---------- player update ---------- */
 function updPlayer(dt){
- if(P.mode==='travel'||P.mode==='practice'||P.mode==='qin')return;
+ if(entryDirector?.blocksInput){P.vel.set(0,0,0);return;}
+ if(P.mode==='travel'||P.mode==='practice'||P.mode==='qin'||P.mode==='ride'||P.mode==='flight')return;
  if(P.mode!=="walk"&&walkF)stopWalk();
  if(P.mode==='rise'){rise.t+=dt;const k=clamp(rise.t/.75,0,1),ease=k*k*(3-2*k);P.pos.lerpVectors(rise.from,rise.to,ease);P.camY=P.pos.y;P.eye=lerp(rise.eye,1.65,ease);if(k===1){P.mode='walk';P.vel.set(0,0,0);P.onG=true;save();}return;}
  if(P.mode==='sit'){sitT+=dt;if(seat.meditation)P.sat+=dt;P.pos.x+=(seat.p.x-P.pos.x)*Math.min(1,dt*3);P.pos.z+=(seat.p.z-P.pos.z)*Math.min(1,dt*3);P.pos.y+=((seat.bench?seat.p.y-.5:seat.p.y+.15)-P.pos.y)*Math.min(1,dt*3);P.camY=P.pos.y;P.eye+=((seat.bench?1.38:.8)-P.eye)*Math.min(1,dt*2.5);
@@ -1801,8 +2039,8 @@ function updPlayer(dt){
  bowK=0;P.eye+=(1.65-P.eye)*Math.min(1,dt*5);
  let f=(keys.KeyW?1:0)-(keys.KeyS?1:0),s=(keys.KeyD?1:0)-(keys.KeyA?1:0);if(Math.hypot(joy.x,joy.y)>.15){f-=joy.y;s+=joy.x;}if(BEADS.isOpen()||cardOpen||WORLD.atlas?.isOpen||P.greetT>1.4){f=0;s=0;}
  const fast=((keys.ShiftLeft||keys.ShiftRight)&&f>0)||Math.hypot(joy.x,joy.y)>.96;
- const sp=fast?10:walkSpeed(),l=Math.max(1,Math.hypot(f,s));f/=l;s/=l;const sy=Math.sin(P.yaw),cyw=Math.cos(P.yaw);let wx=(-sy*f+cyw*s)*sp,wz=(-cyw*f-sy*s)*sp;if(walkF){if(f||s||BEADS.isOpen())stopWalk();else{const w=autoWalk(dt);if(w){wx=w[0];wz=w[1];}}}const acc=Math.min(1,dt*(P.onG?10:2));
- P.vel.x+=(wx-P.vel.x)*acc;P.vel.z+=(wz-P.vel.z)*acc;P.vel.y-=18*dt;if(keys.Space&&P.onG){P.vel.y=5.4;P.onG=false;keys.Space=false;}
+ const sp=WORLD.transport?.mounted?(fast?17:8):fast?10:walkSpeed(),l=Math.max(1,Math.hypot(f,s));f/=l;s/=l;const sy=Math.sin(P.yaw),cyw=Math.cos(P.yaw);let wx=(-sy*f+cyw*s)*sp,wz=(-cyw*f-sy*s)*sp;if(walkF){if(f||s||BEADS.isOpen())stopWalk();else{const w=autoWalk(dt);if(w){wx=w[0];wz=w[1];}}}const acc=Math.min(1,dt*(P.onG?10:2));
+ P.vel.x+=(wx-P.vel.x)*acc;P.vel.z+=(wz-P.vel.z)*acc;P.vel.y-=18*dt;if(keys.Space&&P.onG&&!WORLD.transport?.mounted){P.vel.y=5.4;P.onG=false;keys.Space=false;}
  const wasG=P.onG;
  // Use the last supported height during a jump. Resolve each short movement
  // before an unsupported axis can carry the visitor off a bridge or cliff.
@@ -1813,6 +2051,11 @@ function updPlayer(dt){
   const x=P.pos.x,z=P.pos.z;
   P.pos.x+=P.vel.x*dt/steps;P.pos.z+=P.vel.z*dt/steps;
   collideXZ(P.pos,.35,1.8);collideXZ(P.pos,.35,1.8);
+  if(WORLD.active?.carriers?.blocks(P.pos.x,P.pos.y,P.pos.z)){
+   if(!WORLD.active.carriers.blocks(P.pos.x,P.pos.y,z)){P.pos.z=z;P.vel.z=0;}
+   else if(!WORLD.active.carriers.blocks(x,P.pos.y,P.pos.z)){P.pos.x=x;P.vel.x=0;}
+   else{P.pos.x=x;P.pos.z=z;P.vel.x=P.vel.z=0;}
+  }
   if(!supported(P.pos.x,P.pos.z)){
    if(supported(P.pos.x,z)){P.pos.z=z;P.vel.z=0;}
    else if(supported(x,P.pos.z)){P.pos.x=x;P.vel.x=0;}
@@ -1828,28 +2071,179 @@ function updPlayer(dt){
  if(Math.abs(P.pos.y-P.camY)>1.2||!P.onG)P.camY=P.pos.y;else P.camY+=(P.pos.y-P.camY)*Math.min(1,dt*16);}
 
 /* ---------- camera ---------- */
-let smokeT=0,incT=0,handK=0,camD=3.4,camBase=innerHeight>innerWidth*1.15?4.8:3.4;const _h=new V3(),_r=new V3(),_u=new V3(),_t=new V3(),_cd=new V3();
+let smokeT=0,incT=0,handK=0,camD=3.4,camBase=innerHeight>innerWidth*1.15?4.8:3.4,entryDirector=null,directorRuns=0,lastDirectorKind='',actionBeat=null,actionBeatRuns=0,actionBeatCooldown=0,cameraReturn=null;const _h=new V3(),_r=new V3(),_u=new V3(),_t=new V3(),_cd=new V3(),_cameraTargetPos=new V3(),_cameraReturnPos=new V3(),_cameraTargetQ=new THREE.Quaternion(),_cameraReturnQ=new THREE.Quaternion();
+let wasFramingCarriage=false;
+function startActionBeat(target){
+ if(entryDirector||!target?.p||actionBeatCooldown>0)return false;
+ const p=target.p;actionBeat=createActionBeat([p.x,p.y,p.z]);if(!actionBeat)return false;
+ actionBeatRuns++;actionBeatCooldown=.16;return true;
+}
+function cancelActionBeat(){actionBeat=null;}
+function applyCameraReturn(dt){
+ if(!cameraReturn)return;
+ const next=stepCameraRecovery(cameraReturn,dt),k=next?cameraRecoveryEnvelope(next):1;
+ _cameraTargetPos.copy(camera.position);_cameraReturnPos.fromArray(cameraReturn.position);camera.position.copy(_cameraReturnPos).lerp(_cameraTargetPos,k);
+ _cameraTargetQ.copy(camera.quaternion);_cameraReturnQ.fromArray(cameraReturn.quaternion);camera.quaternion.copy(_cameraReturnQ).slerp(_cameraTargetQ,k);
+ camera.fov=lerp(cameraReturn.fov,camera.fov,k);cameraReturn=next;
+}
+function applyActionBeat(dt){
+ actionBeatCooldown=Math.max(0,actionBeatCooldown-Math.max(0,dt));
+ actionBeat=stepActionBeat(actionBeat,dt);if(!actionBeat)return;
+ const k=actionBeatEnvelope(actionBeat);if(k<=0)return;
+ _h.set(actionBeat.focus[0]-camera.position.x,(actionBeat.focus[1]-camera.position.y)*.28,actionBeat.focus[2]-camera.position.z);
+ const d=_h.length();if(d>.01)camera.position.addScaledVector(_h,.26*k/Math.max(d,1));
+ camera.fov-=1.8*k;
+}
+function finishEntryDirector(){
+ if(!entryDirector)return;
+ const director=entryDirector,old=director.old;cameraReturn=createCameraRecovery({position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),fov:camera.fov});entryDirector=null;document.body.dataset.cinematic='';$('entryCinematic').style.setProperty('--cine-bar','0vh');P.view=old.view;P.yaw=old.yaw;P.pitch=old.pitch;if(director.blocksInput)P.vel.set(0,0,0);if(old.avatarVisible!==undefined)av.g.visible=old.avatarVisible;$('acts').style.visibility=old.acts;$('touch').style.display=old.touch;if(director.doneMessage)msg(director.doneMessage);
+}
+const ENTRY_INTROS=Object.freeze({
+ town:Object.freeze({title:'三四镇',message:'首个差事 · 南门找沈姨接赈茶单',duration:3}),
+ ridge:Object.freeze({title:'华山关前',message:'登岭起步 · 沿石阶上山，认准削壁台',duration:2.6}),
+ air:Object.freeze({title:'驿道风口',message:'木鸢巡山 · 走近风口，检查木鸢与缆绳',duration:2.6}),
+ coast:Object.freeze({title:'海门船行',message:'货帆出港 · 先到船行木栈，再随潮出港',duration:2.6}),
+ skiff:Object.freeze({title:'双溪渡',message:'掌舵出发 · 在舢板旁起橹，驶向另一处栈台',duration:2.6})
+});
+function beginEntryPrelude(route='town'){
+ const intro=ENTRY_INTROS[route]||ENTRY_INTROS.town,traveller=travellers[P.style];
+ window.entryPreludeStart?.({route,title:intro.title,role:traveller?.[1]||'行旅人',objective:intro.message});
+ window.entryPreludePhase?.('world','正在把人物、地点和第一项承诺接在一起');
+ initAudio();sfx.entry(.72,-.12);feedbackDiagnostics.recordAudioCue('entry-motif',{source:'entryPrelude',gain:.72,pan:-.12});sfx.bell(.08,-.18);
+}
+function startEntryDirector(route='town'){
+ if(entryDirector||GS.state!=='play'||P.mode!=='walk')return;
+ const intro=ENTRY_INTROS[route]||ENTRY_INTROS.town;
+ window.entryPreludePhase?.('handoff',intro.message);window.entryPreludeEnd?.(intro.message);
+ cancelActionBeat();
+ // The entry handoff has three readable beats. The target is deliberately
+ // only a few metres ahead of the spawn, so the camera can establish the
+ // local terrain and first objective without inventing a waypoint.
+ const fx=P.pos.x-Math.sin(P.yaw)*5.5,fz=P.pos.z-Math.cos(P.yaw)*5.5;
+ entryDirector={kind:'entry',blocksInput:true,duration:intro.duration,time:0,startedAt:performance.now(),phase:'establish',focus:{x:fx,y:P.camY+1.1,z:fz},doneMessage:intro.message,old:{view:P.view,yaw:P.yaw,pitch:P.pitch,acts:$('acts').style.visibility,touch:$('touch').style.display,avatarVisible:av.g.visible}};directorRuns++;
+ document.body.dataset.cinematic='entry';$('entryCinematic').style.setProperty('--cine-bar','7vh');
+ P.view='third';P.vel.set(0,0,0);av.g.visible=true;$('acts').style.visibility='hidden';$('touch').style.display='none';
+ const traveller=travellers[P.style];
+ banner(intro.title,`${traveller?.[1]||'行旅人'} · ${traveller?.[2]||'行旅人'}`);
+ // Give the first camera beat its own sonic handoff: a close bell marks the
+ // town gate, followed by a left-of-camera bird call from the river lane.
+ // Both cues use the already-unlocked entry AudioContext and are guarded by
+ // the live play state so skipping or pausing cannot leave a delayed sound.
+ sfx.bell(.14,-.12);feedbackDiagnostics.recordAudioCue('entry-bell',{source:'entryDirector',gain:.14,pan:-.12});setTimeout(()=>{if(GS.state==='play'&&WORLD.id==='town'){sfx.bird(.16,-.24);feedbackDiagnostics.recordAudioCue('entry-bird',{source:'entryDirector',gain:.16,pan:-.24});}},620);
+ msg('入场镜头 · 建立山河 · 按 Esc 跳过');
+}
+function startSettlementDirector(opts={}){
+ if(entryDirector||WORLD.id!=='town'||GS.state!=='play'||P.mode!=='walk')return false;
+ cancelActionBeat();
+ const x=Number.isFinite(opts.x)?opts.x:P.pos.x,z=Number.isFinite(opts.z)?opts.z:P.pos.z,y=Number.isFinite(opts.y)?opts.y:P.camY+1.1;
+ const kind=typeof opts.kind==='string'&&opts.kind?opts.kind:'settlement';
+ entryDirector={kind,blocksInput:false,duration:Math.max(.65,Math.min(2.2,Number(opts.duration)||1.2)),time:0,startedAt:performance.now(),focus:{x,y,z},old:{view:P.view,yaw:P.yaw,pitch:P.pitch,acts:$('acts').style.visibility,touch:$('touch').style.display,avatarVisible:av.g.visible}};directorRuns++;lastDirectorKind=kind;
+ P.vel.set(0,0,0);av.g.visible=true;msg(opts.message||'交货结算 · 阿简验封');return true;
+}
+function startBoardingDirector(opts={}){
+ if(entryDirector||GS.state!=='play'||(P.mode!=='ride'&&!WORLD.transport?.mounted))return false;
+ cancelActionBeat();
+ const x=Number.isFinite(opts.x)?opts.x:P.pos.x,z=Number.isFinite(opts.z)?opts.z:P.pos.z,y=Number.isFinite(opts.y)?opts.y:P.camY+1.1;
+ const message=opts.message||'登乘 · 行旅接上路线';
+ entryDirector={kind:'boarding',blocksInput:false,duration:Math.max(.45,Math.min(1.1,Number(opts.duration)||.72)),time:0,startedAt:performance.now(),focus:{x,y,z},message,doneMessage:opts.doneMessage||'',old:{view:P.view,yaw:P.yaw,pitch:P.pitch,acts:$('acts').style.visibility,touch:$('touch').style.display,avatarVisible:av.g.visible}};directorRuns++;lastDirectorKind='boarding';
+ P.view='third';P.vel.set(0,0,0);av.g.visible=true;msg(message);return true;
+}
+function startTaskHandoff(opts={}){
+ if(entryDirector||WORLD.id!=='town'||GS.state!=='play'||P.mode!=='walk')return false;
+ cancelActionBeat();
+ const x=Number.isFinite(opts.x)?opts.x:P.pos.x,z=Number.isFinite(opts.z)?opts.z:P.pos.z,y=Number.isFinite(opts.y)?opts.y:P.camY+1.1;
+ entryDirector={kind:'handoff',phase:'establish',blocksInput:false,duration:Math.max(.9,Math.min(1.8,Number(opts.duration)||1.35)),time:0,startedAt:performance.now(),focus:{x,y,z},old:{view:P.view,yaw:P.yaw,pitch:P.pitch,acts:$('acts').style.visibility,touch:$('touch').style.display,avatarVisible:av.g.visible}};directorRuns++;lastDirectorKind='handoff';
+ document.body.dataset.cinematic='task';$('entryCinematic').style.setProperty('--cine-bar','3.5vh');
+ P.view='third';P.vel.set(0,0,0);av.g.visible=true;msg(opts.message||'任务交接 · 路线已接入');return true;
+}
+function updateEntryDirector(dt){
+ if(!entryDirector)return false;
+ entryDirector.time=Math.max(entryDirector.time,(performance.now()-entryDirector.startedAt)/1000);const k=clamp(entryDirector.time/(entryDirector.duration||3),0,1),e=k*k*(3-2*k);
+ if(entryDirector.kind==='entry'){
+  const bar=k<.72?lerp(7,3,k/.72):lerp(3,0,(k-.72)/.28);
+  $('entryCinematic').style.setProperty('--cine-bar',`${bar.toFixed(2)}vh`);
+ }
+ if(entryDirector.kind==='entry'){
+  // Keep the stages explicit in runtime state so QA and accessibility tools
+  // can tell which handoff beat is currently on screen.
+  const phase=k<.34?'establish':k<.72?'objective':'handoff';
+  if(entryDirector.phase!==phase){entryDirector.phase=phase;msg(phase==='establish'?'入场镜头 · 山河定位':phase==='objective'?'入场镜头 · 第一项承诺':'入场镜头 · 交还行旅');}
+ }
+ if(entryDirector.kind==='boarding'&&entryDirector.message){$('msg').textContent=tr(entryDirector.message);$('msg').style.opacity=1;msgT=Math.max(msgT,.35);}
+ if(entryDirector.kind==='entry'){
+  const f=entryDirector.focus,px=P.pos.x,pz=P.pos.z;
+  if(k<.34){
+   camera.position.set(px+lerp(8,7,e),P.camY+lerp(4.6,3.8,e),pz+lerp(10,8,e));
+   camera.lookAt(f.x,f.y,f.z);
+  }else if(k<.72){
+   const q=clamp((k-.34)/.38,0,1),qe=q*q*(3-2*q);
+   camera.position.set(f.x+lerp(7,4.6,qe),f.y+lerp(3.8,2.7,qe),f.z+lerp(8,4.1,qe));
+   camera.lookAt(f.x,f.y,f.z);
+  }else{
+   const q=clamp((k-.72)/.28,0,1),qe=q*q*(3-2*q);
+   camera.position.set(px+lerp(4.6,4,qe),P.camY+lerp(2.7,2.35,qe),pz+lerp(5.4,5,qe));
+   camera.lookAt(px,P.camY+1.45,pz-lerp(1,7,qe));
+  }
+  camera.fov=lerp(59,70,e);camera.updateProjectionMatrix();
+  if(k>=1)finishEntryDirector();
+  return true;
+ }
+ if(entryDirector.kind==='handoff'){
+  const phase=k<.34?'establish':k<.72?'objective':'handoff';
+  if(entryDirector.phase!==phase){entryDirector.phase=phase;msg(phase==='establish'?'交接镜头 · 目标定位':phase==='objective'?'交接镜头 · 路线提示':'交接镜头 · 交还行旅');}
+  const bar=k<.72?lerp(3.5,2.2,k/.72):lerp(2.2,0,(k-.72)/.28);
+  $('entryCinematic').style.setProperty('--cine-bar',`${bar.toFixed(2)}vh`);
+ }
+ if(entryDirector.kind==='settlement'||entryDirector.kind==='incident'||entryDirector.kind==='handoff'||entryDirector.kind==='boarding'){
+  const f=entryDirector.focus,dx=f.x-P.pos.x,dz=f.z-P.pos.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d,
+    r=entryDirector.kind==='incident'?lerp(5.4,4.2,e):entryDirector.kind==='handoff'?lerp(4.6,3.25,e):entryDirector.kind==='boarding'?lerp(4.9,3.55,e):lerp(4.8,3.4,e),
+    lift=entryDirector.kind==='incident'?lerp(3.2,2.5,e):entryDirector.kind==='handoff'?lerp(2.7,2.05,e):entryDirector.kind==='boarding'?lerp(2.9,2.15,e):lerp(2.8,2.1,e);
+  camera.position.set(f.x-ux*r,f.y+lift,f.z-uz*r);camera.lookAt(f.x,f.y+(entryDirector.kind==='incident'?.75:.9),f.z);camera.fov=lerp(61,70,e);
+ }else{
+  const x=P.pos.x+lerp(8,4,e),y=P.camY+lerp(4.6,2.35,e),z=P.pos.z+lerp(10,5,e);
+  camera.position.set(x,y,z);camera.lookAt(P.pos.x+lerp(-1,0,e),P.camY+1.45,P.pos.z+lerp(1,-7,e));camera.fov=lerp(60,72,e);
+ }
+ camera.updateProjectionMatrix();
+ if(k>=1)finishEntryDirector();
+ return true;
+}
 function updCamera(dt){const hs=Math.hypot(P.vel.x,P.vel.z),bobA=P.mode==='walk'&&P.onG?Math.min(1,hs/3.1):0,br=P.mode==='sit'?Math.sin(sitT*Math.PI/6-.5)*.012:0,third=P.view==='third';
+ if(updateEntryDirector(dt))return;
  if(P.greetT>0)P.greetT=Math.max(0,P.greetT-dt);P.greetK=P.greetT>0?clamp(Math.min((2.2-P.greetT)/.3,P.greetT/.4),0,1):0;
+ const carriage=third&&WORLD.transport?.travelMode==='carriage';
  av.g.visible=third;
- if(third){const f=av;f.g.position.set(P.pos.x,P.mode==='sit'?P.pos.y:P.camY,P.pos.z);
+ if(third){const f=av;f.g.position.set(P.pos.x,(P.mode==='sit'?P.pos.y:P.camY)+(WORLD.transport?.mounted?1.15:0),P.pos.z);
   let ty=P.avYaw;if(P.mode==='bow'&&bowB)ty=Math.atan2(bowB.x-P.pos.x,bowB.z-P.pos.z);else if((P.mode==='sit'||P.mode==='rise')&&seat)ty=seat.yaw+Math.PI;else if(hs>.4)ty=Math.atan2(P.vel.x,P.vel.z);
   P.avYaw=turn(P.avYaw,ty,dt*8);f.g.rotation.y=P.avYaw;
-  if(seat?.bench&&(P.mode==='sit'||P.mode==='rise')){f.bench=1;f.sit=benchAmount();}else{f.sit+=((P.mode==='sit'?1:0)-f.sit)*Math.min(1,dt*4);if(f.sit<.01||P.mode==='sit')f.bench=0;}f.bow=Math.max(bowK,P.prK,P.greetK*.35);
+  if(P.mode==='ride'||P.mode==='flight'||WORLD.transport?.mounted){f.bench=1;f.sit=1;}else if(seat?.bench&&(P.mode==='sit'||P.mode==='rise')){f.bench=1;f.sit=benchAmount();}else{f.sit+=((P.mode==='sit'?1:0)-f.sit)*Math.min(1,dt*4);if(f.sit<.01||P.mode==='sit')f.bench=0;}f.bow=Math.max(bowK,P.prK,P.greetK*.35);
   const tp=Math.max(P.greetK,P.inc>0?.85:0,P.mode==='sit'&&(P.autoBow||P.prK>.02)?1:0,BEADS.isOpen()?.6:0);f.palms+=(tp-f.palms)*Math.min(1,dt*8);
   if(P.mode==='walk'&&hs>.3){f.w+=hs*dt*2.1;f.swing=Math.sin(f.w)*.38*Math.min(1,hs/3);f.bob=Math.abs(Math.sin(f.w))*.03*Math.min(1,hs/3);}else{f.swing*=.85;f.bob*=.8;}
   f.moving=P.mode==='walk'&&P.onG&&hs>.3;poseFig(f,dt);f.inc.visible=P.inc>0;f.tips.forEach(t=>t.visible=P.inc===2);
-  _t.set(P.pos.x,P.mode==="sit"?P.pos.y+(PORT()?1.5:1.15):P.camY+(PORT()?2.05:1.6),P.pos.z);const pit=clamp(P.pitch,-1.15,.85),cp=Math.cos(pit);_cd.set(-Math.sin(P.yaw)*cp,Math.sin(pit),-Math.cos(P.yaw)*cp);
-  let want=P.mode==='sit'?Math.min(camBase,2.8):camBase;const h=ray(_t.x,_t.y,_t.z,-_cd.x,-_cd.y,-_cd.z,want+.3);if(h.ax>=0&&h.t<want+.3)want=Math.max(.5,h.t-.3);
+  _t.set(P.pos.x,P.mode==="sit"?P.pos.y+(PORT()?1.5:1.15):P.camY+(PORT()?2.05:1.6)+(WORLD.transport?.mounted ? .95 : 0),P.pos.z);
+  if(carriage){
+   // Aim between the passenger and the horse, at harness height.
+   _t.set(P.pos.x+.55*Math.sin(P.avYaw),P.camY+.78,P.pos.z+.55*Math.cos(P.avYaw));
+  }
+  const pit=clamp(P.pitch,-1.15,.85),cp=Math.cos(pit);_cd.set(-Math.sin(P.yaw)*cp,Math.sin(pit),-Math.cos(P.yaw)*cp);
+  let want=P.mode==='flight'?9.2:P.mode==='ride'||WORLD.transport?.mounted?Math.max(6.5,camBase):P.mode==='sit'?Math.min(camBase,2.8):camBase;
+  if(carriage){
+   // Fit the team's half-length and leave clearance for the wheels and muzzle.
+   const halfWidth=camera.aspect*Math.tan(camera.fov*Math.PI/360);
+   want=Math.max(want,1.65+2.95/halfWidth);
+  }
+  const h=ray(_t.x,_t.y,_t.z,-_cd.x,-_cd.y,-_cd.z,want+.3);if(h.ax>=0&&h.t<want+.3)want=Math.max(.5,h.t-.3);
+  if(carriage&&!wasFramingCarriage)camD=want;
   camD+=(want-camD)*(want<camD?1:Math.min(1,dt*3));camera.position.copy(_t).addScaledVector(_cd,-camD);av.g.visible=camD>.95;camera.rotation.set(pit,P.yaw,0);
   if(P.inc===2){incT-=dt;if(incT<=0){incT=.08;f.tips[Math.random()*3|0].getWorldPosition(_h);puff(_h,mr(-.03,.03),mr(.25,.4),mr(-.03,.03),mr(1.6,2.6),.035,0xdfe2e6,.3,7);}}}
- else{camera.position.set(P.pos.x,P.camY+P.eye+Math.sin(P.bob*2)*.018*bobA-bowK*.24-P.prK*.35+br,P.pos.z);camera.rotation.set(P.pitch-bowK*.6-P.prK*.9,P.yaw,0);}
- camera.fov+=((PORT()?(P.mode==="sit"?84:88):(P.mode==="sit"?64:70))-camera.fov)*Math.min(1,dt*2);camera.updateProjectionMatrix();
+ else{camera.position.set(P.pos.x,P.camY+P.eye+(WORLD.transport?.mounted?1.13:0)+Math.sin(P.bob*2)*.018*bobA-bowK*.24-P.prK*.35+br,P.pos.z);camera.rotation.set(P.pitch-bowK*.6-P.prK*.9,P.yaw,0);}
+ camera.fov+=((PORT()?(P.mode==="sit"?84:88):(P.mode==="sit"?64:70))-camera.fov)*Math.min(1,dt*2);applyActionBeat(dt);camera.updateProjectionMatrix();applyCameraReturn(dt);camera.updateProjectionMatrix();
+ wasFramingCarriage=carriage;
  hand.visible=!third&&P.inc>0;if(hand.visible){handK+=((P.mode==='bow'?1:0)-handK)*Math.min(1,dt*4);hand.position.set(Math.cos(P.bob)*.004*bobA,lerp(-.25,-.15,handK)+Math.abs(Math.sin(P.bob))*.006*bobA+bowK*.03,lerp(-.42,-.36,handK));hand.rotation.x=bowK*.25;hand.userData.tips.forEach(t=>{t.visible=P.inc===2;t.scale.setScalar(1+Math.sin(tA*9+t.id)*.25);});
   if(P.inc===2){incT-=dt;if(incT<=0){incT=.07;camera.getWorldDirection(_f);_r.crossVectors(_f,camera.up).normalize();_u.crossVectors(_r,_f);_h.copy(camera.position).addScaledVector(_f,.62).addScaledVector(_u,lerp(.02,.12,handK)).addScaledVector(_r,mr(-.02,.02));puff(_h,mr(-.03,.03),mr(.25,.4),mr(-.03,.03),mr(1.6,2.6),.035,0xdfe2e6,.3,7);}}}
  const pk=Math.max(P.greetK,P.mode==='sit'&&P.autoBow?1:0);palms.visible=!third&&P.inc===0&&pk>.02;if(palms.visible)palms.position.set(0,-.33+pk*.15,-.36);
  vmSun.position.copy(curDir).applyQuaternion(camera.quaternion.clone().invert());}
 function locName(){
+ if(WORLD.transport?.travelMode==='skiff')return '双溪渡 · 舢板上';
  if(WORLD.id!=='temple')return WORLD.locate(P.pos);
  const {x,y,z}=P.pos;
  if(z<-70){
@@ -1877,6 +2271,7 @@ function locName(){
  return '松径';
 }
 let hudT=0;
+const travelGuideTitles={walk:'步行指引',horse:'骑行指引',carriage:'马车路线',boat:'航线',skiff:'掌舵',flight:'飞行指引'};
 const actBtn=a=>document.querySelector(`#hud [data-a="${a}"]`);
 function showTempleTools(open){
  $('templeTools').hidden=!open;
@@ -1893,68 +2288,134 @@ function toggleTempleTools(){if(inShaolin())showTempleTools($('templeTools').hid
 
 function updHud(dt){hudT-=dt;if(hudT<=0){hudT=.25;
  const step=WORLD.walkingGuide?.()||'';$('localGuide').hidden=!!step;$('walkGuide').hidden=!step;
+ $('prompt').classList.toggle('travelling',(WORLD.transport?.travelMode||'walk')!=='walk');
+ if(step){
+  const title=tr(travelGuideTitles[WORLD.transport?.travelMode||'walk']);
+  if($('travelGuideTitle').textContent!==title)$('travelGuideTitle').textContent=title;
+  const cue=WORLD.walkingCue?.()||'';$('walkCue').hidden=!cue;if($('walkCue').textContent!==cue)$('walkCue').textContent=cue;
+ }
+ const lead=WORLD.caseGuide?.(),entryLead=!lead?WORLD.entryGuide?.():null,compass=$('caseCompass');compass.hidden=!lead&&!entryLead||!!step||!!cardOpen||P.mode!=='walk';
+ if(!compass.hidden){const active=lead||entryLead,title=lead?'天衡之局':(active.title||'首项承诺'),label=tr(active.action),direction=active.direction+' '+active.metres+' m',progress=lead?WORLD.caseProgress?.():null,progressText=progress?`${progress.done}/${progress.total} · ${tr(progress.next)}`:'首项承诺';if($('caseTitle').textContent!==tr(title))$('caseTitle').textContent=tr(title);if($('caseTask').textContent!==label)$('caseTask').textContent=label;if($('caseDirection').textContent!==direction)$('caseDirection').textContent=direction;if($('caseProgress').textContent!==progressText)$('caseProgress').textContent=progressText;}
  const nextStep=tr(step);if($('walkStep').textContent!==nextStep)$('walkStep').textContent=nextStep;
  $('locn').textContent=tr(locName());updateTravelTools();$('mr').textContent=P.merit;$('mb').textContent=P.bows;$('mk').textContent=BEADS.total;$('fc').textContent=tr('功德 '+P.gongde);
   const s=Math.floor(P.sat);$('mt').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
   actBtn('bow').classList.toggle('on',P.autoBow);actBtn('beads').classList.toggle('on',BEADS.isOpen());actBtn('fish').classList.toggle('on',P.fish);actBtn('view').setAttribute('aria-pressed',String(P.view==='third'));
   $('dot').style.opacity=P.view==='first'&&P.mode!=='sit'?1:0;}
- if(P.mode==='sit'&&!seat.meditation&&!TOUCH){$('pl').textContent=tr('起身');$('prompt').style.opacity=1;}else if(curIA){$('pl').textContent=tr(curIA._l);$('prompt').style.opacity=1;}else $('prompt').style.opacity=0;
- if(TOUCH){const l=P.mode==='sit'?'起身':curIA?(curIA.short||curIA._l):'';$('tAct').textContent=tr(l||'');$('tAct').hidden=!l;}
+ let action='';
+ if(P.mode==='ride')action=WORLD.transport.travelMode==='skiff'?WORLD.transport.skiffAction:'直接抵达';
+ else if(P.mode==='flight')action='降落';
+ else if(WORLD.transport?.mounted)action='下马';
+ else if(P.mode==='sit'&&(TOUCH||!seat.meditation))action='起身';
+ else if(curIA)action=(TOUCH&&curIA.short)||curIA._l;
+ else if(P.mode==='walk'&&WORLD.transport?.gearReady)action='展示'+(WORLD.journey?.gear==='staff'?'齐眉棍':WORLD.journey?.gear==='sword'?'练习木剑':WORLD.journey?.gear==='sabre'?'镖局鞘刀':'编藤盾');
+ if(TOUCH){$('tAct').textContent=tr(action||'');$('tAct').hidden=!action;}
+ else{if(action)$('pl').textContent=tr(action);$('prompt').style.opacity=action?1:0;}
  if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').style.opacity=0;}if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner').style.opacity=0;}}
 
 /* ---------- input ---------- */
 const cv=renderer.domElement,joy={x:0,y:0,id:-1,ox:0,oy:0},lookT={id:-1,x:0,y:0};let dragMode=false,wAcc=0,startIntent='free';
-function enterPlay(){if(GS.state==='play')return;const firstEntry=GS.state==='menu';fadeEl.style.opacity=0;GS.state='play';$('ov').style.display='none';$('hud').style.display='block';if(TOUCH){$("touch").style.display="block";if(!hinted){hinted=true;setTimeout(()=>{if(P.mode==='walk')msg("轻点地面即可前往 · 拖动环顾");},5200);}}wake();if(firstEntry){if(startIntent==='resume')WORLD.resume();else WORLD.beginTown();}}
+function enterPlay(){
+ if(GS.state==='play')return;
+ const firstEntry=GS.state==='menu',route=$('entryRoute').value;
+ GS.state='play';resetRuntimeMetrics();$('ov').style.display='none';$('hud').style.display='block';
+ if(TOUCH){$("touch").style.display="block";if(!hinted){hinted=true;setTimeout(()=>{if(P.mode==='walk')msg("轻点地面即可前往 · 拖动环顾");},5200);}}
+ wake();
+ if(!firstEntry)return;
+ if(startIntent!=='resume')beginEntryPrelude(route);
+ fadeEl.style.transition='opacity 2.6s';fadeEl.style.opacity=1;setTimeout(()=>{fadeEl.style.opacity=0;},90);
+ const arrival=startIntent==='resume'?WORLD.resume():WORLD.depart(route);
+ if(startIntent!=='resume')Promise.resolve(arrival).then(()=>{
+  const snap=window.entryPreludeSnapshot?.(),elapsed=snap?.startedAt?performance.now()-snap.startedAt:Infinity,wait=Math.max(0,380-elapsed);
+  return wait?new Promise(resolve=>setTimeout(resolve,wait)):undefined;
+ }).then(()=>startEntryDirector(route));
+}
 function pause(){if(GS.state!=="play")return;WORLD.atlas?.close(false);WORLD.practice?.cancel(false);WORLD.qin?.close(false);MP.flush();unwake();stopWalk();closeCard();showTempleTools(false);$('stats').textContent=tr(locName());$('stats').style.display='block';$('daily').textContent=inShaolin()?tr(dailyText()):'';$('ov').dataset.entryState='paused';if(BEADS.isOpen())BEADS.close();save();GS.state='pause';for(const k in keys)keys[k]=false;joy.x=joy.y=0;joy.id=lookT.id=-1;$('stick').style.display='none';$('ttl').textContent=tr('暂歇');$('sub').textContent=tr('继续行旅');$('go').textContent=tr(TOUCH?'轻触继续':'点击继续');$("ov").style.display="flex";$("touch").style.display="none";$("hud").style.display="none";}
 function toDrag(){dragMode=true;enterPlay();msg('按住鼠标左键拖动以环顾 · Esc 暂停');}
 function lockFail(){if(document.pointerLockElement===cv||dragMode)return;toDrag();}
-function addLook(dx,dy,k){P.yaw-=dx*k;const th=P.view==='third';P.pitch=clamp(P.pitch-dy*k,th?-1.15:-1.45,th?.85:1.45);}
-addEventListener('keydown',e=>{if(GS.state!=='play'||WORLD.atlas?.isOpen||WORLD.qin?.active)return;
+function addLook(dx,dy,k){cancelActionBeat();P.yaw-=dx*k;const th=P.view==='third';P.pitch=clamp(P.pitch-dy*k,th?-1.15:-1.45,th?.85:1.45);}
+addEventListener('keydown',e=>{if(GS.state!=='play'||WORLD.atlas?.isOpen||WORLD.qin?.active)return;if(entryDirector?.blocksInput){if(['Escape','Enter','Space'].includes(e.code)){e.preventDefault();finishEntryDirector();}return;}
  if(WORLD.practice?.active){e.preventDefault();if(!e.repeat){if(e.code==='Escape')WORLD.practice.cancel();else if(['KeyE','Space'].includes(e.code))WORLD.practice.advance();}return;}
  if(e.code==='Escape'){if(cardOpen){closeCard();return;}if(BEADS.isOpen()&&document.pointerLockElement!==cv){BEADS.close();return;}if(dragMode)pause();return;}
- if(['Space','Tab','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();
+ if(['Space','Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
  if(cardOpen){e.preventDefault();if(cardOpen.opts){if(e.code.startsWith('Digit'))pickCard(+e.code.slice(5)-1);}else if(!e.repeat)closeCard();return;}
  if(BEADS.isOpen()){if(['Space','ArrowDown','ArrowUp','KeyJ','KeyW','KeyS'].includes(e.code))BEADS.step();else if(!e.repeat&&['Digit2','KeyE','KeyQ','KeyF'].includes(e.code))BEADS.close();return;}
  if(e.repeat)return;
  if(e.code==='Space'&&P.fish){knock();return;}
  keys[e.code]=true;
- switch(e.code){case'Space':if(P.mode==='sit'){standUp();keys.Space=false;}break;case'KeyE':case'KeyF':interact();break;case'KeyT':nextTod();break;case'KeyH':hudHide=!hudHide;$('hud').classList.toggle('hide',hudHide);break;
+ switch(e.code){case'Space':if(P.mode==='sit'){standUp();keys.Space=false;}break;case'KeyE':case'KeyF':interact();break;case'KeyG':WORLD.transport?.useGear();break;case'KeyT':nextTod();break;case'KeyH':hudHide=!hudHide;$('hud').classList.toggle('hide',hudHide);break;
   case'KeyJ':toggleTempleTools();break;
   case'Digit1':case'Digit2':case'Digit3':case'Digit4':if(inShaolin())[bowKey,openBeads,toggleFish,greet][Number(e.code.slice(5))-1]();break;case'KeyV':toggleView();break;case'KeyP':photo();break;case'KeyB':WORLD.openPurse?.();break;case'KeyM':WORLD.routes();break;}});
 addEventListener('keyup',e=>{keys[e.code]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
-addEventListener('mousedown',e=>{if(GS.state!=='play'||e.button!==0||document.pointerLockElement!==cv)return;if(cardOpen){if(!cardOpen.opts)closeCard();}else if(BEADS.isOpen())BEADS.step();else if(P.fish)knock();else if(P.mode==='walk')interact();});
+addEventListener('mousedown',e=>{if(GS.state!=='play'||entryDirector?.blocksInput||e.button!==0||document.pointerLockElement!==cv)return;if(cardOpen){if(!cardOpen.opts)closeCard();}else if(BEADS.isOpen())BEADS.step();else if(P.fish)knock();else if(P.mode==='walk'||P.mode==='ride'||P.mode==='flight')interact();});
 addEventListener("contextmenu",e=>e.preventDefault());
-let mdn=null;cv.addEventListener("mousedown",e=>{mdn=e.button===0?{x:e.clientX,y:e.clientY}:null;});cv.addEventListener("mouseup",e=>{if(mdn&&dragMode&&document.pointerLockElement!==cv&&Math.hypot(e.clientX-mdn.x,e.clientY-mdn.y)<5)tapWalk(e.clientX,e.clientY);mdn=null;});
-addEventListener('mousemove',e=>{if(GS.state!=='play'||WORLD.qin?.active)return;const locked=document.pointerLockElement===cv;if(BEADS.isOpen()){if(locked)BEADS.drag(-e.movementY);return;}if(P.mode==='bow')return;if(!locked&&!(dragMode&&(e.buttons&1)))return;addLook(e.movementX,e.movementY,locked?.002:.0032);});
-addEventListener('wheel',e=>{if(GS.state!=='play')return;if(BEADS.isOpen()){if(document.pointerLockElement===cv){wAcc+=Math.abs(e.deltaY);if(wAcc>=50){wAcc=0;BEADS.step();}}return;}if(P.view==='third')camBase=clamp(camBase+Math.sign(e.deltaY)*.35,1.8,7);},{passive:true});
+let mdn=null;cv.addEventListener("mousedown",e=>{mdn=e.button===0?{x:e.clientX,y:e.clientY}:null;});cv.addEventListener("mouseup",e=>{if(!entryDirector?.blocksInput&&mdn&&dragMode&&document.pointerLockElement!==cv&&Math.hypot(e.clientX-mdn.x,e.clientY-mdn.y)<5)tapWalk(e.clientX,e.clientY);mdn=null;});
+addEventListener('mousemove',e=>{if(GS.state!=='play'||entryDirector?.blocksInput||WORLD.qin?.active)return;const locked=document.pointerLockElement===cv;if(BEADS.isOpen()){if(locked)BEADS.drag(-e.movementY);return;}if(P.mode==='bow')return;if(!locked&&!(dragMode&&(e.buttons&1)))return;addLook(e.movementX,e.movementY,locked?.002:.0032);});
+addEventListener('wheel',e=>{if(GS.state!=='play'||entryDirector?.blocksInput)return;if(BEADS.isOpen()){if(document.pointerLockElement===cv){wAcc+=Math.abs(e.deltaY);if(wAcc>=50){wAcc=0;BEADS.step();}}return;}if(P.view==='third')camBase=clamp(camBase+Math.sign(e.deltaY)*.35,1.8,7);},{passive:true});
 $('ov').addEventListener('click',e=>{if(!e.target.closest('button[data-entry]:enabled,#go')||$('ov').dataset.entryState==='loading')return;initAudio();if(AC)AC.resume();if(TOUCH||dragMode||!cv.requestPointerLock){if(!TOUCH&&!dragMode)toDrag();else enterPlay();return;}try{const pr=cv.requestPointerLock();if(pr&&pr.catch)pr.catch(lockFail);}catch(e){lockFail();}});
 document.addEventListener('pointerlockerror',lockFail);
 document.addEventListener('pointerlockchange',()=>{if(WORLD.atlas?.isOpen||WORLD.qin?.active||WORLD.practice?.active)return;if(document.pointerLockElement===cv){dragMode=false;enterPlay();}else if(!dragMode&&!TOUCH)pause();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(TOUCH||dragMode))pause();});
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=vmCam.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();vmCam.updateProjectionMatrix();});
 const ACT={purse:()=>WORLD.openPurse?.(),bow:bowKey,beads:openBeads,fish:toggleFish,greet,view:toggleView,rites:toggleTempleTools,world:()=>WORLD.routes()};
+const routeInput=$('entryRoute'),routeButton=document.querySelector('[data-entry=free]');
+const departures={town:['进入三四镇','找沈姨接茶单，或上驿车游镇'],ridge:['从华山出发','沿石阶到山门，途中可岔上削壁台'],air:['从驿道出发','近前登上木鸢，自行转向与升降'],coast:['从海门出发','从木栈登上货帆，随船出港'],skiff:['从双溪渡出发','在码头掌舵，自己划到另一处栈台']};
+const linkedRoute=new URLSearchParams(location.search).get('route');
+if(Object.hasOwn(departures,linkedRoute))routeInput.value=linkedRoute;
+function updateDeparture(){const [title,detail]=departures[routeInput.value]||departures.town;routeButton.querySelector('strong').textContent=tr(title);routeButton.querySelector('small').textContent=tr(detail);}
+routeInput.addEventListener('change',updateDeparture);updateDeparture();
 document.querySelectorAll('[data-entry]').forEach(b=>b.addEventListener('click',e=>{startIntent=b.dataset.entry;}));
-document.querySelectorAll('#hud button[data-a]').forEach(b=>{const fn=()=>{if(GS.state==='play'&&(!b.closest('#templeTools')||inShaolin()))ACT[b.dataset.a]();};b.addEventListener('touchstart',e=>{if(b.dataset.a==='world')return;e.preventDefault();e.stopPropagation();fn();},{passive:false});b.addEventListener('click',e=>{e.stopPropagation();fn();});});
+document.querySelectorAll('#hud button[data-a]').forEach(b=>{let touchAt=0;const fn=()=>{if(GS.state==='play'&&(!b.closest('#templeTools')||inShaolin()))ACT[b.dataset.a]();};b.addEventListener('touchstart',e=>{if(b.dataset.a==='world')return;e.preventDefault();e.stopPropagation();touchAt=performance.now();fn();},{passive:false});b.addEventListener('click',e=>{e.stopPropagation();if(touchAt&&performance.now()-touchAt<700){touchAt=0;return;}fn();});});
 $('fish').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(GS.state==='play')knock();});
 [['vM','mus'],['vC','chant'],['vA','amb'],['vF','fx']].forEach(([id,k])=>{const el=$(id);el.value=MIX[k];el.addEventListener('input',()=>{MIX[k]=+el.value;applyMix();save();});});
 $('cOn').checked=MIX.chantOn;$('cOn').addEventListener('change',()=>{MIX.chantOn=$('cOn').checked;applyMix();save();});
 if(TOUCH){document.body.classList.add('touch');
  const JR=52,tapS={};
  cv.addEventListener('touchstart',e=>{e.preventDefault();for(const t of e.changedTouches){tapS[t.identifier]={x:t.clientX,y:t.clientY,t:performance.now(),m:0};if(t.clientX<innerWidth*.45&&joy.id<0){joy.id=t.identifier;joy.ox=t.clientX;joy.oy=t.clientY;const s=$('stick').style;s.display='block';s.left=t.clientX+'px';s.top=t.clientY+'px';$('knob').style.transform='translate(0,0)';}else if(lookT.id<0){lookT.id=t.identifier;lookT.x=t.clientX;lookT.y=t.clientY;}}},{passive:false});
- cv.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){const ts=tapS[t.identifier];if(ts)ts.m=Math.max(ts.m,Math.hypot(t.clientX-ts.x,t.clientY-ts.y));if(t.identifier===joy.id){let dx=t.clientX-joy.ox,dy=t.clientY-joy.oy;const d=Math.hypot(dx,dy);if(d>JR){dx*=JR/d;dy*=JR/d;}joy.x=dx/JR;joy.y=dy/JR;$('knob').style.transform=`translate(${dx}px,${dy}px)`;}
+ cv.addEventListener('touchmove',e=>{e.preventDefault();if(entryDirector?.blocksInput)return;for(const t of e.changedTouches){const ts=tapS[t.identifier];if(ts)ts.m=Math.max(ts.m,Math.hypot(t.clientX-ts.x,t.clientY-ts.y));if(t.identifier===joy.id){let dx=t.clientX-joy.ox,dy=t.clientY-joy.oy;const d=Math.hypot(dx,dy);if(d>JR){dx*=JR/d;dy*=JR/d;}joy.x=dx/JR;joy.y=dy/JR;$('knob').style.transform=`translate(${dx}px,${dy}px)`;}
    else if(t.identifier===lookT.id){const dx=t.clientX-lookT.x,dy=t.clientY-lookT.y;lookT.x=t.clientX;lookT.y=t.clientY;if(GS.state==='play'&&P.mode!=='bow')addLook(dx,dy,.0052);}}},{passive:false});
- const end=e=>{for(const t of e.changedTouches){const ts=tapS[t.identifier];delete tapS[t.identifier];if(ts&&e.type==="touchend"&&ts.m<10&&performance.now()-ts.t<320)tapWalk(ts.x,ts.y);if(t.identifier===joy.id){joy.id=-1;joy.x=joy.y=0;$('stick').style.display='none';}if(t.identifier===lookT.id)lookT.id=-1;}};
+ const end=e=>{for(const t of e.changedTouches){const ts=tapS[t.identifier];delete tapS[t.identifier];if(!entryDirector?.blocksInput&&ts&&e.type==="touchend"&&ts.m<10&&performance.now()-ts.t<320)tapWalk(ts.x,ts.y);if(t.identifier===joy.id){joy.id=-1;joy.x=joy.y=0;$('stick').style.display='none';}if(t.identifier===lookT.id)lookT.id=-1;}};
  cv.addEventListener('touchend',end);cv.addEventListener('touchcancel',end);
  const btn=(id,fn)=>{$(id).addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();fn();},{passive:false});$(id).addEventListener('click',e=>{e.stopPropagation();});};
- btn('tPhoto',()=>photo());btn('tAct',()=>interact());btn('tTod',()=>nextTod());btn('tPause',()=>pause());}
+ btn('tPhoto',()=>photo());btn('tAct',()=>{if($('tAct').hidden)return;touchFeedback('action');interact();});btn('tTod',()=>{touchFeedback('menu');nextTod();});btn('tPause',()=>{touchFeedback('menu');pause();});}
 /* ---------- loop ---------- */
 const clock=new THREE.Clock();let menuA=0,bellT=50,birdT=3;applyTod();
-const qSel=$('qMode');let QL,pxr,fN=0,fpsT=-4,fpsN=0;
+const qSel=$('qMode'),vSel=$('vMode');let QL,pxr,fN=0,fpsT=-4,fpsN=0;
+let visualStyle='3d';
+function setVisualStyle(value,{persist=true,announce=false}={}){
+ visualStyle=value==='hd2d'?'hd2d':'3d';
+ document.documentElement.dataset.visualStyle=visualStyle;
+ document.body.dataset.visualStyle=visualStyle;
+ if(vSel&&vSel.value!==visualStyle)vSel.value=visualStyle;
+ if(persist)saveKV({visualStyle});
+ if(announce)msg(visualStyle==='hd2d'?'已启用山河 HD-2D':'已恢复三维写实');
+ return visualStyle;
+}
+setVisualStyle(SV.visualStyle,{persist:false});
+vSel?.addEventListener('change',()=>setVisualStyle(vSel.value,{announce:true}));
+const hd2dLandmarks=createHd2dLandmarks(THREE,scene,camera,{style:()=>visualStyle,state:()=>GS.state,region:()=>WORLD.id});
+let perfFrames=0,perfElapsed=0,perfFrameSum=0,perfWorst=0,perfJank=0,perfDropped=0,perfShadowRefresh=0;
+function resetRuntimeMetrics(){perfFrames=0;perfElapsed=0;perfFrameSum=0;perfWorst=0;perfJank=0;perfDropped=0;perfShadowRefresh=0;}
+function recordFrame(raw){
+ if(GS.state!=='play'||document.hidden||!Number.isFinite(raw)||raw<0)return;
+ if(raw>=.5){perfDropped++;return;}
+ const sample=raw;perfFrames++;perfElapsed+=sample;perfFrameSum+=sample;perfWorst=Math.max(perfWorst,sample);
+ if(sample>.0333)perfJank++;
+}
+function runtimeMetrics(){
+ const seconds=perfElapsed,frames=perfFrames;
+ return {sampleSeconds:+seconds.toFixed(2),frames,fps:seconds?+(frames/seconds).toFixed(1):0,
+   avgFrameMs:frames?+(perfFrameSum/frames*1000).toFixed(2):0,worstFrameMs:+(perfWorst*1000).toFixed(2),
+   jankFrames:perfJank,jankRate:frames?+(perfJank/frames).toFixed(3):0,droppedFrames:perfDropped,
+   pixelRatio:pxr||0,quality:qSel?.value||'auto',qualityLevel:QL??null,shadowMapSize:sun.shadow.mapSize.x,shadowRefreshes:perfShadowRefresh,region:WORLD.id||null,
+   travel:typeof WORLD.travelStatus==='function'?WORLD.travelStatus():null,stream:typeof WORLD.streamSnapshot==='function'?WORLD.streamSnapshot():null,audioLayer:{...audioLayer}};
+}
 function setQuality(value){
  QL=value==='smooth'?1:value==='detailed'?2:(TOUCH?1:2);
  pxr=Math.min(devicePixelRatio,value==='smooth'?1:value==='detailed'?2:(TOUCH?1.25:1.5));
- renderer.setPixelRatio(pxr);renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.autoUpdate=QL>=2;
+ const shadowSize=value==='detailed'?(TOUCH?2048:4096):(TOUCH?1024:2048);
+ if(sun.shadow.mapSize.x!==shadowSize){sun.shadow.mapSize.set(shadowSize,shadowSize);sun.shadow.map?.dispose?.();}
+ renderer.setPixelRatio(pxr);renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.autoUpdate=value==='detailed';
  renderer.shadowMap.needsUpdate=true;fpsT=-4;fpsN=0;
 }
 qSel.value=['smooth','detailed'].includes(SV.quality)?SV.quality:'auto';setQuality(qSel.value);
@@ -1963,14 +2424,22 @@ function lowerQ(){if(QL===2){QL=1;renderer.shadowMap.autoUpdate=false;}else if(p
 function chantLevel(){if(WORLD.id!=='temple')return 0;if(P.mode==='sit'||BEADS.isOpen())return 1;const d=Math.hypot(P.pos.x,P.pos.z+7);return d<9&&P.pos.y>2?1:clamp(1-(d-9)/18,0,1)*.4;}
 
 function frame(){requestAnimationFrame(frame);const raw=clock.getDelta(),dt=Math.min(raw,.05);tA+=dt;fN++;
+ recordFrame(raw);
  if(WORLD.atlas?.isOpen){MP.upd(dt);return;}
- if(QL<2&&(tod.k<1||fN<5||fN%(QL?2:8)===0))renderer.shadowMap.needsUpdate=true;
+ // Static architecture uses the same shadow atlas between updates. Sun changes
+ // and region arrivals still invalidate immediately; detailed mode redraws every frame.
+ // Auto quality keeps a slower refresh cadence for moving figures and transport.
+ // A shadow atlas is still invalidated immediately by arrivals, region swaps and
+ // time transitions; the periodic refresh is deliberately sparse because each
+ // update can submit every visible caster in the active whitebox.
+ const shadowCadence=QL===2?18:QL===1?12:20;
+ if(!renderer.shadowMap.autoUpdate&&(tod.k<1||fN<5||fN%shadowCadence===0)){renderer.shadowMap.needsUpdate=true;perfShadowRefresh++;}
  if(GS.state==="play"&&!document.hidden&&raw<.5){fpsT+=raw;fpsN++;if(fpsT<0)fpsN=0;if(fpsT>=4){const fps=fpsN/fpsT;fpsT=0;fpsN=0;if(fps<25&&qSel.value==='auto')lowerQ();}}
  if(ring.visible){const k=1+.14*Math.sin(tA*6);ring.scale.set(k,k,k);}
  if(tod.k<1){tod.k=Math.min(1,tod.k+dt/5);applyTod();}
- if(GS.state==='play'){tG+=dt;updPlayer(dt);WORLD.walkRoad?.();for(const q of npcs)updNpc(q,dt);updCamera(dt);findIA();updHud(dt);if(WORLD.id==='temple'){updLife(dt);
+ if(GS.state==='play'){tG+=dt;updPlayer(dt);WORLD.walkRoad?.();for(const q of npcs)updNpc(q,dt);updCamera(dt);updateNameTags();findIA();updHud(dt);if(WORLD.id==='temple'){updLife(dt);
   icons.update(P.pos,tA);
- }if(WORLD.id==='temple')templeGrove.update(dt);WORLD.tick(dt);MP.upd(dt);
+ }if(WORLD.id==='temple')templeGrove.update(dt);WORLD.tick(dt);updateNavigationBeacon();MP.upd(dt);
   bellT-=dt;if(bellT<=0&&WORLD.id==='temple'){bellT=mr(70,120);sfx.bell(.12);}
   birdT-=dt;if(birdT<=0){birdT=mr(2.5,9);if(tod.stars>.6)sfx.cricket();else if(P.mode!=='bow')sfx.bird();}
   if(AC&&droneG){const inHall=inShaolin()&&P.pos.y>2.2&&Math.abs(P.pos.x)<12&&P.pos.z<-3&&P.pos.z>-13;droneG.gain.setTargetAtTime((P.mode==='sit'&&seat.meditation) ? .035 : (inHall ? .02 : 0),AC.currentTime,1.2);
@@ -1981,6 +2450,7 @@ function frame(){requestAnimationFrame(frame);const raw=clock.getDelta(),dt=Math
   for(let k=0;k<7&&offered.length;k++){const o=offered[Math.random()*offered.length|0];puff(o,mr(-.02,.02),mr(.3,.5),mr(-.02,.02),mr(2.5,4),.04,0xe2e4e8,.28,9);}}
  candleL.forEach((l,i)=>l.intensity=(7+Math.sin(tA*2.3+i*2)*.35+Math.sin(tA*5.1+i)*.2)*(.6+tod.lamp*.5));
  updFx(dt);if(WORLD.id==='temple'){updNew(dt);updFeat(dt);}clouds.forEach((t,i)=>{t.offset.x+=dt*.0016*(i+1);t.offset.y+=dt*.0007*(i+1);});
+ hd2dLandmarks.update();
  renderer.clear();renderer.render(scene,camera);if(GS.state!=='menu'&&P.view==='first'){renderer.clearDepth();renderer.render(vmScene,vmCam);}}
 $('load').style.display='none';
 
@@ -2002,13 +2472,13 @@ const MP=(()=>{
  let ws=null,on=false,ever=false,sendT=0,lastK='',lastS=-9,retry=0,rT=null,wT=null,geo=null,n=0,precise=false,want=SV.mp!==0,world=false,toWorld=false,xn=0,xT=0;
  const lbl=()=>{if(btn)btn.textContent=tr(want?'附近的人 · 开':'附近的人 · 关');if(chip){chip.style.display=want&&url&&(on||ever)?'inline':'none';chip.textContent=(!on?tr('附近 3km · 连接中'):world?tr(({temple:'全山',town:'三四镇',wudang:'武当',ming:'石灯院',beggar:'丐帮会所',emei:'峨眉',huashan:'华山',kunlun:'昆仑',kongtong:'崆峒',roads:'山间驿道',escort:'平川镖局',persia:'西域织市',vajra:'石关驿',wushan:'峡口山寨',sanjiang:'双溪渡',fist:'柳巷拳馆',fivephoenix:'竹溪铁铺',eagle:'芦湾水驿',sand:'盐湾集',whale:'海门船行',islands:'海岛远行'}[realm]||realm)+' · '+n+' 人在线'):tr((precise?'附近 3km · ':'同城 · ')+n+' 人'))+(xn>0?' · '+tr('今日香火')+' '+xn:'');}};
  function drop(id){const q=peers.get(id);if(!q)return;scene.remove(q.f.g);WORLD.practice?.release(q.f);figureMotion?.dispose(q.f);if(q.f.tag){q.f.tag.material.map.dispose();q.f.tag.material.dispose();}peers.delete(id);}
- function add(id,name,k,gender){if(peers.has(id)||peers.size>=MAXP)return;k=k|0;const f=gender==='f'||gender==='m'?avatarFigure(gender):mkFigure({robe:robeMs[k%robeMs.length],hat:k%3===0,bun:k%3===1,long:k%4===2,bag:k%2===0});
+ function add(id,name,k,gender,style){if(peers.has(id)||peers.size>=MAXP)return;k=k|0;const f=gender==='f'||gender==='m'?avatarFigure(gender,travellerStyle(style,gender)):mkFigure({robe:robeMs[k%robeMs.length],hat:k%3===0,bun:k%3===1,long:k%4===2,bag:k%2===0});
   tag(f,'● '+(String(name||'').replace(/[\u0000-\u001f<>]/g,'').slice(0,12)||'香客'),'peer');f.g.visible=false;scene.add(f.g);peers.set(id,{f,t:new V3(),yaw:0,a:[0,0,0],seen:false,last:tA});}
  function onMsg(e){let m;try{m=JSON.parse(e.data);}catch(_){return;}if(!m||typeof m!=='object')return;
   if(m.t==='hi'){on=true;ever=true;retry=0;n=m.n|0;precise=!!m.precise;world=!!m.w;xget();lbl();
    clearTimeout(wT);if(!world)wT=setTimeout(()=>{if(on&&!world&&n===0&&!peers.size){toWorld=true;close();open();}},6000);}
   else if(m.t==='n'){n=m.n|0;lbl();}
-  else if(m.t==='in'){known.set(m.id,[m.name,m.k,m.g]);add(m.id,m.name,m.k,m.g);}
+  else if(m.t==='in'){known.set(m.id,[m.name,m.k,m.g,m.style]);add(m.id,m.name,m.k,m.g,m.style);}
   else if(m.t==='out'){known.delete(m.id);drop(m.id);}
   else if(m.t==='sky'&&realm==='temple'&&WORLD.id==='temple'&&GS.state==='play'&&known.has(m.id)){const release=readSkyRelease(m);if(release)showSky(release,true);}
   else if(m.t==='s'){if(!peers.has(m.id)&&known.has(m.id))add(m.id,...known.get(m.id));const q=peers.get(m.id),p=m.p,a=m.a;if(!q||!Array.isArray(p)||p.length!==3||!p.every(Number.isFinite)||!Number.isFinite(m.r))return;
@@ -2019,7 +2489,7 @@ const MP=(()=>{
  function xget(){xT=300;xreq(false);}
  function open(){if(!url||!want||ws)return;let u=url;if(realm!=='temple')u+=(u.includes('?')?'&':'?')+'r='+encodeURIComponent(realm);if(toWorld)u+=(u.includes('?')?'&':'?')+'c=world';else if(geo)u+=(u.includes('?')?'&':'?')+'c='+Math.floor(geo[0]*2)+'_'+Math.floor(geo[1]*2);
   try{ws=new WebSocket(u);}catch(_){ws=null;return;}
-  ws.onopen=()=>{lastK='';const h={t:'hi',name:P.name,k:(P.name.charCodeAt(0)+P.name.length*7)%60,g:P.gender};if(geo&&!toWorld){h.lat=geo[0];h.lon=geo[1];}ws.send(JSON.stringify(h));};
+  ws.onopen=()=>{lastK='';const h={t:'hi',name:P.name,k:(P.name.charCodeAt(0)+P.name.length*7)%60,g:P.gender,style:P.style};if(geo&&!toWorld){h.lat=geo[0];h.lon=geo[1];}ws.send(JSON.stringify(h));};
   ws.onmessage=onMsg;ws.onclose=()=>{ws=null;on=false;known.clear();[...peers.keys()].forEach(drop);lbl();if(want){retry=Math.min(retry+1,6);rT=setTimeout(open,1000*2**retry);}};ws.onerror=()=>{};lbl();}
  function locate(){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(g=>{geo=[g.coords.latitude,g.coords.longitude];if(want){toWorld=false;close();open();}},()=>{},{maximumAge:6e5,timeout:8000,enableHighAccuracy:false});}
  if(btn&&url){btn.style.display='';btn.addEventListener('click',()=>{want=!want;saveKV({mp:want?1:0});toWorld=false;if(want){open();locate();}else close();lbl();});}
@@ -2040,16 +2510,16 @@ const MP=(()=>{
    // First person never moves the avatar, so pose comes from the player there.
    sendT-=dt;if(sendT<=0){sendT=world?.4:.25;sendPose();}}};
 })();
-function fillSelf(){document.querySelectorAll('#entryCharacter input').forEach(input=>input.checked=input.value===P.gender);$('nmIn').value=P.name;}
+function fillSelf(){document.querySelectorAll('#entryCharacter input').forEach(input=>input.checked=input.value===P.style);$('nmIn').value=P.name;window.updateEntryCharacterStatus?.();}
 window.fillSelf=fillSelf;
 const visitorPicker=$('entryCharacter'),chosenVisitor=visitorPicker.querySelector(':checked').value;
-visitorPicker.onchange=event=>setSelf(P.name,event.target.value);
-if(chosenVisitor!==P.gender)setSelf(P.name,chosenVisitor);
+visitorPicker.onchange=event=>setSelf(P.name,event.target.dataset.gender,event.target.value);
+if(chosenVisitor!==P.style)setSelf(P.name,travellers[chosenVisitor][0],chosenVisitor);
 else fillSelf();
-function setSelf(name,g){
+function setSelf(name,g,style=P.style){
   const n=String(name||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,12);if(n)P.name=n;
   if(g==='m'||g==='f')P.gender=g;
-  saveKV({name:P.name,gender:P.gender});save();
+  P.style=travellers[style]?.[0]===P.gender?style:(P.gender==='m'?'lu':'lin');saveKV({name:P.name,gender:P.gender,traveller:P.style});save();
   if(av){scene.remove(av.g);WORLD.practice?.release(av);figureMotion?.dispose(av);if(av.tag){av.tag.material.map.dispose();av.tag.material.dispose();}}
   av=mkAvatar();av.g.visible=P.view!=='first'&&GS.state==='play';
   MP.refreshIdentity();
@@ -2059,6 +2529,7 @@ if($('nmOk'))$('nmOk').addEventListener('click',()=>setSelf($('nmIn').value,P.ge
 if($('nmIn'))$('nmIn').addEventListener('keydown',e=>{if(e.key==='Enter')setSelf($('nmIn').value,P.gender);});
 // Regions reuse the existing renderer, construction kit, avatar and interaction system.
 try {
+ window.engineProgress?.(64,'构建门派与驿道');
  const {installWorld}=await import('./world/adapter.js');
  const collections={cols,cushions,IA,npcs,pois,extras,LG,NL};
  function releaseCursor(){
@@ -2075,16 +2546,22 @@ try {
  installWorld({THREE,scene,P,GS,WORLD,collections,avatar:()=>av,savedJourney:SV.journey,get navH(){return navH;},cellOf,fieldFrom,turn,
   builders:{THREE,M,at,B,C,G,S,solo,point:wpv,col,roof,headFig,limb,lathe,seatedFig,standFig,hall,plaque,pine,bamboo,boulder,crate,sacks,cushion,lantern,rail,plight,ginkgo,shrub,lstring,wall,
    palette(overrides,fn){const old={};for(const k in overrides){old[k]=M[k];M[k]=overrides[k];}try{return fn();}finally{Object.assign(M,old);}}},
-  shared:o=>o===sun||o===sun.target||o===hemi||o===sky||o===sky2||o===av.g||o===ring||parts.some(p=>p.s===o)||cloudM.includes(o.material)||[...MP.peers.values()].some(p=>p.f.g===o),
-  sharedResources:()=>[...Object.values(M),...Object.values(T),...portraitResources,...Object.values(outfits),shoeLeather,VM,eyeM2,shoeM,hatM,blobM,stickM,tipM,...robeMs,...skirtMs,eyeG2,shoeG,hatG,blobG,stickG,tipG],
+  shared:o=>o===sun||o===sun.target||o===hemi||o===sky||o===sky2||o===av.g||o===ring||o===hd2dLandmarks.root||parts.some(p=>p.s===o)||cloudM.includes(o.material)||[...MP.peers.values()].some(p=>p.f.g===o),
+  sharedResources:()=>[...Object.values(M),...Object.values(T),...portraitResources,...Object.values(outfits),robeCloth,robeCloth.map,shoeLeather,VM,eyeM2,shoeM,hatM,blobM,stickM,tipM,...robeMs,...skirtMs,eyeG2,shoeG,hatG,blobG,stickG,tipG],
   captureNav:()=>({road:xStep===2,nearbyBoxes,h:navH,nb,list:navList,flow,lastCell}),
   restoreNav:n=>{navLayout(n.road);nearbyBoxes=n.nearbyBoxes;NC=cols.length;navH=n.h;nb=n.nb;navList=n.list;flow=n.flow;lastCell=n.lastCell;},
-  rebuildNav:(spawn,id)=>{navLayout(id==='roads');rebuildNav(spawn);lastCell=cellOf(spawn[0],spawn[2]);},safePose:s=>{const[x,y,z]=s.p,c=cellOf(x,z);return c>=0&&Number.isFinite(navH[c])&&Math.abs(y-navH[c])<1.2&&!blocked(x,z,y+.5,y+1.7,.34);},updateCollisionCount:()=>{NC=cols.length;nearbyBoxes=collisionGrid(cols);},flush,
+  travelControls:()=>({
+    steer:clamp(Number(!!(keys.KeyA||keys.ArrowLeft))-Number(!!(keys.KeyD||keys.ArrowRight))-joy.x,-1,1),
+    forward:clamp(Number(!!(keys.KeyW||keys.ArrowUp))-Number(!!(keys.KeyS||keys.ArrowDown))-joy.y,-1,1)
+  }),
+  rebuildNav:(spawn,id,landings)=>{navLayout(id==='roads');rebuildNav(spawn,landings);lastCell=cellOf(spawn[0],spawn[2]);},safePose:s=>{const[x,y,z]=s.p,c=cellOf(x,z);return c>=0&&Number.isFinite(navH[c])&&Math.abs(y-navH[c])<1.2&&!blocked(x,z,y+.5,y+1.7,.34);},updateCollisionCount:()=>{NC=cols.length;nearbyBoxes=collisionGrid(cols);},flush,
   exchangeBuild(next){
    const current={buckets,origin:{...O}};buckets=next?.buckets||new Map();
    if(next)Object.assign(O,next.origin);return current;
   },
-  warmShaders(root){renderer.compileAsync?.(root,camera,scene).catch(()=>{});},
+  // A streamed preview may be evicted immediately. Submit its shader programs
+  // without retaining a polling callback on materials that eviction disposes.
+  warmShaders(root){renderer.compile(root,camera,scene);},
   drainBuild(){const resources=[];for(const[m,a]of buckets)resources.push(m,...a);buckets.clear();return resources;},
   pose:()=>({p:P.pos.toArray(),yaw:P.yaw}),figure:look=>charm(mkFigure({...look,robe:robeMs[look.robe??0]})),tag,
   beginPractice(p,yaw){const old={...releaseCursor(),view:P.view,yaw:P.yaw,pitch:P.pitch,acts:$('acts').style.visibility,touch:$('touch').style.display};stopWalk();for(const k in keys)keys[k]=false;joy.x=joy.y=0;P.vel.set(0,0,0);P.mode='practice';P.view='third';P.pos.copy(p);P.camY=p.y;P.avYaw=yaw;P.yaw=yaw-Math.PI+.5;P.pitch=-.14;P.greetT=0;P.prK=0;bowK=0;av.sit=0;av.palms=0;$('acts').style.visibility='hidden';$('touch').style.display='none';return old;},
@@ -2092,7 +2569,7 @@ try {
   beginQin(p,yaw){const old={view:P.view,yaw:P.yaw,pitch:P.pitch,drag:dragMode,locked:document.pointerLockElement===cv,acts:$('acts').style.visibility,touch:$('touch').style.display};stopWalk();for(const k in keys)keys[k]=false;joy.x=joy.y=0;P.vel.set(0,0,0);P.mode='qin';P.pos.copy(p);if(PORT())P.pos.z+=.75;P.camY=p.y;P.view='first';P.yaw=yaw;P.pitch=PORT()?-.19:-.21;P.eye=1.65;P.avYaw=yaw+Math.PI;P.greetT=0;dragMode=true;if(old.locked)document.exitPointerLock();$('acts').style.visibility='hidden';$('touch').style.display='none';initAudio();if(musBus)musBus.gain.setTargetAtTime(MIX.mus*.08,AC.currentTime,.15);return old;},
   endQin(old,resume){if(resume){cv.tabIndex=-1;cv.focus({preventScroll:true});}P.mode='walk';P.view=old.view;P.yaw=old.yaw;P.pitch=old.pitch;P.vel.set(0,0,0);for(const k in keys)keys[k]=false;$('acts').style.visibility=old.acts;$('touch').style.display=old.touch;dragMode=!!(old.drag||old.locked);applyMix();if(old.locked&&resume&&!document.hidden){try{cv.requestPointerLock()?.catch(()=>{});}catch{}}},
   note:f=>{initAudio();return playQin(AC,fxBus,f);},
-  card:showCard,sit:sitOn,intro:banner,message:msg,sound:name=>sfx[name]?.(),modal:()=>BEADS.isOpen()||!!cardOpen||!!WORLD.atlas?.isOpen||!!WORLD.qin?.active,
+  card:showCard,sit:sitOn,intro:banner,message:msg,travelProgressUI:travelProgress,yieldTravel:()=>new Promise(resolve=>{if(typeof requestAnimationFrame==='function')requestAnimationFrame(resolve);else setTimeout(resolve,0);}),settlementBeat:startSettlementDirector,actionBeat:startActionBeat,taskHandoff:startTaskHandoff,boardingBeat:startBoardingDirector,sound:name=>{feedbackDiagnostics.recordAudioCue(name,{source:'sound'});return sfx[name]?.();},routeSound(name,meta={}){const gain=clamp(Number(meta.gain)||1,0,1.2),pan=clamp(Number(meta.pan)||0,-1,1);if(name==='layer'){applyRouteAudioLayer(meta);feedbackDiagnostics.recordAudioCue(name,{source:'routeSound',gain:meta.ambience,pan:0});return;}feedbackDiagnostics.recordAudioCue(name,{source:'routeSound',gain,pan,kind:meta.kind||null,scene:meta.scene||null});if(name==='bird')sfx.bird(gain,pan);else if(name==='bell')sfx.bell(.22*gain,pan);else if(name==='oar')sfx.oar(gain,pan);else if(name==='greet')sfx.greet(gain,pan);else sfx[name]?.();},modal:()=>BEADS.isOpen()||!!cardOpen||!!WORLD.atlas?.isOpen||!!WORLD.qin?.active,
   shiftWalk(dx,dz){if(!walkGoal||!walkF)return;const x=walkGoal.x+dx,z=walkGoal.z+dz,c=cellOf(x,z);if(c<0||!Number.isFinite(navH[c])){stopWalk();return;}walkGoal={x,z,c};walkF=fieldFrom(c);ring.position.x=x;ring.position.z=z;},
   stopWalk,resetInput(){for(const k in keys)keys[k]=false;joy.x=joy.y=0;},
   beginAtlas(){showTempleTools(false);stopWalk();for(const k in keys)keys[k]=false;joy.x=joy.y=0;joy.id=lookT.id=-1;$('stick').style.display='none';P.vel.set(0,0,0);return releaseCursor();},
@@ -2102,10 +2579,13 @@ try {
   guide:s=>{$('localGuide').innerHTML='<small>'+tr('指引')+'</small>'+tr(WORLD.id==='temple'?GUIDE[guide]:s);},templeGuide:GUIDE[guide],
   switchPresence:id=>MP.setRegion(id),refreshShadows:()=>{renderer.shadowMap.needsUpdate=true;},lamp:()=>tod.lamp,
   receipt(amount){const el=$('coinReceipt');el.textContent='四方钱 +'+amount;el.hidden=false;clearTimeout(el.timer);el.timer=setTimeout(()=>el.hidden=true,3200);},
+  evening:()=>tod.i>=2,
+  dawn(){manualLightUntil=Date.now()+72e5;tod.from=tod.i;tod.i=0;tod.k=0;$('tod').textContent=TOD[0].n;saveKV({tod:0,todAt:Date.now()});sfx.bell();},
   saveJourney:j=>saveKV({journey:j})
  });
 } catch(error) {window.engineFail();throw error;}
-window.__g={WORLD,get avatar(){return av;},setSelf,mkAvatar,MP,tapWalk,get QL(){return QL;},get walking(){return !!walkF;},GS,P,camera,scene,renderer,nextTod,interact,IA,tod,npcs,pois,bowKey,openBeads,toggleFish,greet,toggleView,knock,cushions,SP,cols,get navH(){return navH;},cellOf};
+window.__g={WORLD,get avatar(){return av;},setSelf,mkAvatar,MP,tapWalk,get QL(){return QL;},get visualStyle(){return visualStyle;},setVisualStyle:value=>setVisualStyle(value),hd2dLandmarks:()=>hd2dLandmarks.snapshot(),runtimeMetrics,feedbackDiagnostics:()=>feedbackDiagnostics.snapshot({mix:MIX,buses:{fx:fxBus,amb:ambBus,chant:chantBus,master},touchEnabled:TOUCH}),get walking(){return !!walkF;},get entryPrelude(){return window.entryPreludeSnapshot?.()||null;},get entryCinematic(){const el=$('entryCinematic');return {active:['entry','task'].includes(document.body.dataset.cinematic),bar:getComputedStyle(el).getPropertyValue('--cine-bar').trim()};},get directorKind(){return entryDirector?.kind||null;},get directorPhase(){return entryDirector?.phase||null;},get directorProgress(){return entryDirector?clamp(entryDirector.time/(entryDirector.duration||1),0,1):0;},get directorRuns(){return directorRuns;},get lastDirectorKind(){return lastDirectorKind;},get cameraRecovery(){return cameraReturn?{active:true,elapsed:cameraReturn.elapsed,duration:cameraReturn.duration,envelope:cameraRecoveryEnvelope(cameraReturn)}:{active:false,elapsed:0,duration:0,envelope:1};},get actionBeatActive(){return !!actionBeat;},get actionBeatRuns(){return actionBeatRuns;},startActionBeat,cancelActionBeat,GS,P,camera,scene,renderer,nextTod,interact,IA,tod,npcs,pois,npcSocial:()=>WORLD.npcSocial?.(),bowKey,openBeads,toggleFish,greet,toggleView,knock,cushions,SP,cols,get navH(){return navH;},cellOf};
+window.engineProgress?.(90,'同步行旅状态');
 window.engineReady&&window.engineReady(WORLD.lastStopName?.());
 frame();
 /* ---------- scanned stone lions ----------

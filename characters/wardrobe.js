@@ -40,6 +40,113 @@ export function tailoredArm(THREE,part,color,skin,side,female){
  return [[sleeve],solidTrim([wrist,palm,...fingers,thumb])];
 }
 
+// The survey jacket blouses into a high waist and leaves room over the
+// shoulder blades for a pack. The scholar's straighter fitted jacket meets
+// a split overskirt. Warp all sewn panels together to retain shared seams.
+export function fitTravelJacket(T,pieces,style){
+ if(style!=='zhou'&&style!=='cheng')return pieces;
+ for(const geo of pieces){
+  const pos=geo.attributes.position;
+  for(let i=0;i<pos.count;i++){
+   const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+   const neck=1-T.MathUtils.smoothstep(y,.44,.60);
+   const chest=Math.exp(-(((y-.33)/.20)**2));
+   if(style==='zhou'){
+    const waist=Math.exp(-(((y+.09)/.075)**2));
+    pos.setXYZ(i,x*(1+neck*(.12*chest-.088*waist)), y+.087*(1-T.MathUtils.smoothstep(y,-.11,.12)),
+     z*(1+neck*(.16*chest+.045-.10*waist)));
+   }else{
+    const hip=1-T.MathUtils.smoothstep(y,-.105,.11);
+    pos.setXYZ(i,x*(1-.073*neck+.245*hip),y+.07*hip,z*(1-.055*neck+.23*hip));
+   }
+  }
+  geo.computeVertexNormals();
+ }
+ if(style==='cheng'){
+  const body=pieces[0],columns=body.parameters.widthSegments+1;
+  const start=body.parameters.heightSegments*columns,p=body.attributes.position;
+  body.userData.coatHem=Array.from({length:columns},(_,i)=>new T.Vector3().fromBufferAttribute(p,start+i));
+ }
+ return pieces;
+}
+
+// Shoulder slope, sleeve head and elbow overlap are cut as a pair of cloth
+// sections. Tea work leaves the forearm bare; the clerk has a weighted cuff.
+export function workSleeves(T,part,role,side,color,skin){
+ const kitchen=role==='kitchen';
+ const shaped=(rows,pleats)=>{const geo=contour(T,rows,36),p=geo.attributes.position;
+  for(let i=0;i<p.count;i++){
+   const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(x,z);
+   const fold=1+pleats*(.6*Math.cos(7*a+4*y)+.4*Math.cos(4*a-9*y));
+   p.setXYZ(i,x*fold,y,z*fold);
+  }
+  geo.computeVertexNormals();return geo;
+ };
+ const capRows=kitchen?[
+  [-.28,.048,.051,.006],[-.24,.051,.058,.004],[-.18,.056,.066,0],[-.12,.062,.070,-.003],[-.06,.065,.073,-.005],
+  [-.018,.063,.072,-.006,-side*.009],[.008,.057,.068,-.008,-side*.022],[.029,.049,.06,-.007,-side*.040],
+  [.045,.034,.047,-.006,-side*.06],[.052,.016,.027,-.006,-side*.077],[.053,.004,.008,-.006,-side*.088]
+ ]:[
+  [-.278,.051,.053,.006],[-.215,.053,.059,.003],[-.15,.056,.065],[-.08,.060,.068,-.004],
+  [-.026,.060,.07,-.003,-side*.012],[.005,.053,.064,-.005,-side*.029],[.027,.040,.054,-.006,-side*.049],
+  [.043,.024,.037,-.006,-side*.066],[.049,.004,.009,-.005,-side*.084]
+ ];
+ const sleeve=[part(shaped(capRows,.026),color)];
+ const wrist=residentHand(T,part,skin,side,false);
+ if(kitchen){
+  wrist.push(part(shaped([[-.252,.020,.025,.004],[-.213,.023,.030,.003],[-.16,.032,.041],[-.113,.040,.046],[-.074,.041,.047]],.006),skin));
+  const rollTone=new T.Color(color).lerp(new T.Color(0xc6b796),.34).getHex();
+  wrist.push(part(shaped([[-.124,.048,.050],[-.119,.057,.058],[-.110,.059,.061],[-.102,.055,.057],
+   [-.096,.057,.060],[-.081,.055,.059],[-.068,.049,.053],[-.025,.054,.059],[.021,.048,.052]],.037),rollTone));
+ }else{
+  const cuff=shaped([[-.242,.052,.055,.003],[-.237,.056,.060,.004],[-.22,.059,.061,.002],
+   [-.17,.063,.067,-.005],[-.12,.058,.065,-.007],[-.07,.054,.061,-.004],[-.02,.052,.057],[.019,.048,.052]],.042);
+  const pos=cuff.attributes.position;
+  for(let i=0;i<pos.count;i++){
+   const y=pos.getY(i),bend=1-T.MathUtils.smoothstep(y,-.24,-.115);
+   pos.setY(i,y+.025*bend*Math.sin(Math.atan2(pos.getX(i),pos.getZ(i))*side));
+  }
+  cuff.computeVertexNormals();wrist.push(part(cuff,color));
+ }
+ return [sleeve,wrist];
+}
+
+// A peasant's loose gauntlet ends above a visible wrist. Give each finger
+// a knuckle, a relaxed curl and a rounded pad. The pilgrim's right hand is
+// sculpted in a second pose around his stave, in the same elbow coordinates.
+export function residentHand(T,part,tone,side,grip){
+ const skin=[];
+ const oval=(center,radii,roll=0)=>skin.push(part(new T.SphereGeometry(1,14,10),tone,...center,...radii,0,0,roll));
+ const digit=(points,radii)=>{
+  const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
+  const tube=new T.TubeGeometry(curve,12,1,8,false),v=tube.attributes.position;
+  for(let ring=0;ring<=12;ring++){
+   const t=ring/12,center=curve.getPointAt(t),at=t*(radii.length-1),i=Math.min(radii.length-2,Math.floor(at));
+   const r=T.MathUtils.lerp(radii[i],radii[i+1],at-i);
+   for(let j=0;j<=8;j++){const k=ring*9+j,point=new T.Vector3().fromBufferAttribute(v,k).sub(center).multiplyScalar(r).add(center);v.setXYZ(k,...point.toArray());}
+  }
+  tube.computeVertexNormals();skin.push(part(tube,tone));
+  const r=radii.at(-1);oval(points.at(-1),[r,r,r]);
+ };
+ oval([side*.004,-.254,.001],[.022,.031,.027]);
+ if(grip){
+  oval([side*.008,-.285,.004],[.022,.040,.037],side*.12);
+  for(let i=0;i<4;i++){
+   const y=-.271-.013*i;
+   digit([[side*.011,y,.029],[side*.001,y-.002,.042],[-side*.016,y-.003,.036],[-side*.024,y-.004,.020]],[.010,.009,.008,.0065]);
+  }
+  digit([[side*.014,-.265,-.008],[side*.004,-.268,-.023],[-side*.013,-.273,-.012],[-side*.022,-.279,.005]],[.012,.011,.009,.007]);
+ }else{
+  oval([side*.003,-.281,.002],[.024,.038,.034],-side*.09);
+  for(let i=0;i<4;i++){
+   const z=.026-i*.016,length=[.040,.043,.039,.03][i],x=side*(.011-.005*i);
+   digit([[x,-.297,z],[x+side*.002,-.311,z], [x-side*.004,-.297-length*.76,z+.003],[x-side*.013,-.297-length,z+.006]],[.009,.0095,.0078,.0062]);
+  }
+  digit([[-side*.010,-.269,.022],[-side*.017,-.283,.036],[-side*.016,-.298,.042],[-side*.011,-.306,.044]],[.012,.010,.0088,.0075]);
+ }
+ return skin;
+}
+
 const pumpOpening=[.024,.034,-.080,.073];
 function shoePoint(T,row,angle,side,female,collar=0){
  // Last sections give height, width, heel and toe. Draw in the arch and
@@ -230,4 +337,78 @@ export function garments(THREE,part,look,color,skin){
  if(look.school==='ming')pieces.push(box(trim,0,.33,.153,.115,.024,.014));
  if(look.school==='beggar')for(const [x,y] of [[-.10,.25],[.095,.1],[-.07,.42]])pieces.push(box(trim,x,y,.14,.066,.059,.012,x));
  return pieces;
+}
+
+// Garment sections are in local metres above the hip. The crossed facings
+// and the sash sample the same surface as the cloth, including its folds.
+export function residentRobe(T,part,look,color){
+ const female=look.school==='emei'||/师姐|师妹|娘|妇|沈姨|温如/.test(look.role||'');
+ const rows=[[-.132,.191,.148],[-.086,.194,.153],[.016,.17,.134],[.103,.153,.125],[.19,.159,.128],
+  [.292,.183,.145],[.386,.194,.151],[.456,.205,.136],[.49,.195,.111],[.524,.151,.095],
+  [.556,.106,.076],[.573,.069,.060],[.588,.058,.054]];
+ const work=look.role==='沈姨'?'kitchen':look.role==='阿简'?'scribe':null;
+ if(work){
+  // Carry the slope down from the neck over the deltoid. The tea apron
+  // sits over a rounded work jacket; the clerk wears a narrow long robe.
+  for(const row of rows){
+   const [y]=row,shoulder=Math.exp(-(((y-.473)/.071)**2));
+   row[1]*=1-(work==='kitchen'?.12:.16)*shoulder;
+   row[2]*=1+(work==='kitchen'?.09:-.05)*Math.exp(-(((y-.30)/.22)**2));
+  }
+ }
+ const w=female?.92:1,parts=[],shade=new T.Color(color);
+ const accent=schools[look.school]?.[1]||0xb4a48b;
+ const lining=shade.clone().lerp(new T.Color(accent),.59).getHex();
+ const under=shade.clone().multiplyScalar(.44).getHex();
+ function surface(angle,y,lift=0){
+  let k=1;while(k<rows.length-1&&rows[k][0]<y)k++;
+  const [ay,ax,az]=rows[k-1],[by,bx,bz]=rows[k],t=T.MathUtils.clamp((y-ay)/(by-ay),0,1);
+  const ease=(1-T.MathUtils.smoothstep(y,.38,.545)),fold=ease*(.0028*Math.cos(angle*11+y*4)+.0016*Math.cos(angle*17-y*7));
+  return [Math.sin(angle)*(T.MathUtils.lerp(ax,bx,t)*w+fold+lift),y,
+   Math.cos(angle)*(T.MathUtils.lerp(az,bz,t)+fold+lift)-.005];
+ }
+ function grid(cols,levels,point,tone){
+  const v=[],uv=[],ix=[];
+  for(let j=0;j<=levels;j++)for(let i=0;i<=cols;i++){
+   v.push(...point(i/cols,j/levels));uv.push(i/cols,j/levels);
+   if(j&&i){const k=j*(cols+1)+i;ix.push(k-cols-2,k-cols-1,k,k-cols-2,k,k-1);}
+  }
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(v,3));
+  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(ix);geo.computeVertexNormals();
+  parts.push(part(geo,tone));
+ }
+ grid(48,32,(u,t)=>surface(u*Math.PI*2,-.132+.720*t),color);
+ const trim=(start,finish,from,to,width,lift,tone)=>{
+  // Traverse from hem to collar for outward normals on both front panels.
+  grid(4,36,(u,t)=>{
+   const y=T.MathUtils.lerp(finish,start,t);
+   const angle=T.MathUtils.lerp(to,from,t)+(u-.5)*width;
+   return surface(angle,y,lift+.0014*Math.sin(Math.PI*u));
+  },tone);
+ };
+ trim(.585,.31,1.42,-.24,.35,.003,lining);
+ trim(.585,.095,-1.42,1.38,.42,.0045,lining);
+ trim(.585,.095,-1.60,1.20,.045,.006,under);
+ const belt=(bottom,top,margin,tone)=>grid(48,4,(u,t)=>{
+  const a=u*2*Math.PI,tilt=.01*Math.sin(a+.7);
+  return surface(a,T.MathUtils.lerp(bottom,top,t)+tilt,margin+.002*Math.sin(Math.PI*t));
+ },tone);
+ belt(.064,.122,.009,under);belt(.076,.084,.012,lining);belt(.10,.106,.012,lining);
+ return parts;
+}
+
+export function wovenMaterial(T,base){
+ const size=128,data=new Uint8Array(size*size*4);
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const warp=Math.cos(x*Math.PI/2),weft=Math.cos(y*Math.PI/2);
+  const yarn=((x>>2)+(y>>2))%2?warp:weft;
+  const fleck=Math.sin(x*127.1+y*311.7)*43758.5453;
+  const value=Math.round(224+17*yarn+7*(fleck-Math.floor(fleck))+
+   4*Math.sin(2*Math.PI*(x+2*y)/size));
+  const i=4*(y*size+x);data[i]=data[i+1]=data[i+2]=value;data[i+3]=255;
+ }
+ const tex=new T.DataTexture(data,size,size);tex.wrapS=tex.wrapT=T.RepeatWrapping;
+ tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;
+ tex.repeat.set(6,4);tex.colorSpace=T.SRGBColorSpace;tex.needsUpdate=true;
+ const cloth=base.clone();cloth.map=tex;cloth.roughness=.94;cloth.bumpMap=tex;cloth.bumpScale=.00016;return cloth;
 }

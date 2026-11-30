@@ -1,0 +1,98 @@
+{
+  "title": "三四·天衡之局 白模资产清单",
+  "version": "0.1",
+  "purpose": "把世界、人物、供像、角色、道具、武器与建筑整理成可评审的白模生产单",
+  "units": "1 unit = 1 metre",
+  "camera": {
+    "gameplay": "third-person 4.5–7 m follow camera",
+    "dialogue": "1.2–2.5 m interaction camera",
+    "asset_review": "front, side, back, 3/4 and top orthographic views"
+  },
+  "categories": [
+    {
+      "id": "world-map",
+      "name": "世界地图",
+      "status": "reviewable-whitebox",
+      "assets": [
+        "models/terrain/sansi-relief.glb",
+        "world/atlas-data.js",
+        "world/relief-atlas.js",
+        "world/valley-basin.js",
+        "world/mountain-pass.js",
+        "world/highroad.js"
+      ],
+      "acceptance": ["20个目的地可读", "门派山门有高差", "河流、桥、驿道和山脊可辨", "地图标记与可游路线一致"]
+    },
+    {
+      "id": "npc",
+      "name": "NPC",
+      "status": "reviewable-whitebox",
+      "assets": [
+        "characters/cast/npc-du.webp",
+        "characters/cast/npc-jian.webp",
+        "characters/cast/npc-shen.webp",
+        "characters/cast/npc-yun.webp",
+        "characters/travellers.js",
+        "characters/wardrobe.js",
+        "characters/motion.js"
+      ],
+      "roles": ["门派弟子", "方丈/道长", "掌柜", "船夫", "镖师", "书商", "茶户", "脚夫", "香客", "情报中间人"],
+      "acceptance": ["正侧背轮廓可区分", "职业道具可读", "行走、坐下、练习、交易和对话姿态可复用"]
+    },
+    {
+      "id": "statues",
+      "name": "供像",
+      "status": "reference-plus-procedural-whitebox",
+      "assets": [
+        "models/shaolin/*.glb",
+        "models/schools/*.glb",
+        "art/refs/buddha-main-hall-reference.png",
+        "art/refs/guanyin-reference.png",
+        "art/refs/caishen-reference.png",
+        "art/refs/wenchang-reference.png"
+      ],
+      "sets": ["少林三佛与韦驮", "武当真武", "峨眉普贤", "财神殿赵公明", "文昌阁文昌", "祖师与护法"],
+      "acceptance": ["主尊、陪祀、香案的关系清晰", "供像比例与殿堂轴线一致", "正背完整并能从游客相机识别"]
+    },
+    {
+      "id": "player",
+      "name": "角色",
+      "status": "reviewable-whitebox",
+      "assets": ["characters/visitor-male.glb", "characters/visitor-female.glb", "characters/visitor-head.js", "characters/costume.js"],
+      "variants": ["男行旅人", "女行旅人", "中性远景替身", "门派服饰换装", "商旅服饰换装"],
+      "acceptance": ["头肩腰腿比例稳定", "服装轮廓可换", "第一人称与第三人称不穿模"]
+    },
+    {
+      "id": "props",
+      "name": "道具",
+      "status": "reviewable-whitebox",
+      "sets": ["茶具与茶箱", "账本、印章、算盘", "香炉、香案、木鱼、念珠", "驿车货箱与驮包", "船桨、缆桩、灯标", "琴、钟、鼓、水车、风箱"],
+      "acceptance": ["道具能表达职业与玩法", "可抓取或可读道具的交互点清楚", "远景仍保持功能轮廓"]
+    },
+    {
+      "id": "weapons",
+      "name": "武器与防具",
+      "status": "reviewable-whitebox",
+      "current": ["models/road/sword.glb", "models/road/sabre.glb", "models/road/staff.glb", "models/road/shield.glb"],
+      "next": ["短棍", "长枪", "弓与箭囊", "暗器囊", "护腕与门派腰牌"],
+      "acceptance": ["挂载点、握持点、收纳点统一", "不同器具改变武斗姿态与声响", "武器服务于非致命切磋、护送和威慑玩法"]
+    },
+    {
+      "id": "buildings",
+      "name": "建筑",
+      "status": "reviewable-whitebox",
+      "assets": ["world/town.js", "world/wudang.js", "world/emei.js", "world/huashan.js", "world/kongtong.js", "world/kunlun.js", "world/ming.js", "world/beggar.js", "world/shaolin-halls.js"],
+      "sets": ["山门", "主殿", "祖师殿", "藏经阁", "演武坪", "茶寮", "作坊", "镖局", "客舍", "码头", "驿车场", "钟鼓楼"],
+      "acceptance": ["门、檐、台基、院落层次可读", "山门与山体存在真实高差", "建筑入口、交易点、练习点和观像点可定位"]
+    }
+  ],
+  "playable_transport_whiteboxes": [
+    "models/road/coach.glb",
+    "models/road/freight.glb",
+    "models/road/pack.glb",
+    "models/road/riding.glb",
+    "models/road/skiff.glb",
+    "models/road/barge.glb",
+    "world/survey-kite.js"
+  ]
+}

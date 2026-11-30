@@ -1,6 +1,5 @@
 import {cargo, openWaybills} from './consignment.js';
 import {townSurfaces} from './surfaces.js';
-import {mountainLandscape} from './landscape.js';
 
 export function* buildEscort(b, a) {
   const {THREE:T,M,at,B,C,G,S,col,plaque} = b;
@@ -96,7 +95,7 @@ export function* buildEscort(b, a) {
     line(root,arch,.14,plaster);
   }
  yield;
-  mountainLandscape(T,root,'escort',M.rock);
+
   b.palette({red:plaster},()=>{
     b.wall(-23,28,-23,-28); b.wall(-23,-28,17.8,-28);
     b.wall(-23,28,-3.4,28); b.wall(3.4,28,17.8,28);
@@ -215,25 +214,7 @@ export function* buildEscort(b, a) {
  yield;
   mooring.name='escort:mooring';
 
-  // Covered road cart with spoked wheels, a tilt and a rear loading ledge.
-  at(-10,0,10);
-  for(const side of [-1,1]) {
-    const wheel=new T.TorusGeometry(.76,.075,8,32);wheel.rotateY(Math.PI/2);G(wheel,M.woodDark,side*1.15,.79,0);
-    for(let i=0;i<8;i++) {
-      const spoke=new T.BoxGeometry(.075,1.48,.055);spoke.rotateX(i*Math.PI/8);G(spoke,surfaces.wood,side*1.15,.79,0);
-    }
-    B(.11,.13,3.1,side*.65,.75,2.1,M.woodDark,false);
-  }
- yield;
-  B(2.1,.15,3.5,0,.85,0,M.woodDark);
-  for(const side of [-1,1]) {
-    B(.12,.62,3.3,side*.99,1,0,surfaces.wood,false);
-    for(const z of [-1.2,.3])C(.055,.06,1.57,side*.98,1,z,surfaces.wood,false);
-  }
-  const cartCover = new T.Group();cartCover.position.set(-10,1.82,10);root.add(cartCover);
-  const arch=z=>Array.from({length:13},(_,i)=>[Math.cos(i*Math.PI/12)*1.12,.18+Math.sin(i*Math.PI/12)*.70,z]);
- yield;
-  strip([arch(-1.53),arch(.58)],indigo,cartCover);for(const z of [-1.53,-.5,.58])line(cartCover,arch(z),.035,straw);
+  // The working tea cart, team and traces share the travelling frame.
   board('西路车',-7.75,11);
 
   // Water-side tea and a separate shaded holding bay for pack saddles and feed.
@@ -318,10 +299,11 @@ export function* buildEscort(b, a) {
   function updateCargo() {
     for(const [id,obj] of Object.entries(parcels)){
       const delivered=waybills.done(id),held=waybills.active===id;
-      const parent=delivered&&id==='cups'?boat:root;
+      const wagon=delivered&&id==='books'?root.getObjectByName('road:freight'):null;
+      const parent=delivered?(id==='cups'?boat:wagon||root):root;
       if(obj.group.parent!==parent)parent.add(obj.group);
       obj.wrap.visible=delivered||(held&&waybills.packed);obj.loose.visible=!obj.wrap.visible;
-      if(!held){obj.group.visible=true;obj.group.position.copy(delivered?landed[id]:home[id]);obj.group.rotation.y=0;obj.group.scale.setScalar(1);}
+      if(!held){obj.group.visible=true;if(wagon)obj.group.position.set(-.31,1.23,-.65);else obj.group.position.copy(delivered?landed[id]:home[id]);obj.group.rotation.y=0;obj.group.scale.setScalar(1);}
     }
   }
   function changed(message,sound) {
@@ -344,8 +326,9 @@ export function* buildEscort(b, a) {
     });
   }
  yield;
-  for(const [to,pos,label] of [['boat',[20.4,.88,-3.6],'交东渡船'],['cart',[-9.8,1.18,11.6],'装西路车']]){
-    a.on('escort:send:'+to,point(...pos),2.9,label,()=>{
+  const cartLoading=point(-9.8,1.18,11.6);
+  for(const [to,spot,label] of [['boat',point(20.4,.88,-3.6),'交东渡船'],['cart',cartLoading,'装西路车']]){
+    a.on('escort:send:'+to,spot,2.9,()=>to==='cart'&&!waybills.active?null:label,()=>{
       const id=waybills.active;
       if(!id){a.message('签押房的两张托运单分别通往东岸和西门。');return;}
       if(!waybills.dispatch(to)){a.message(waybills.hint());return;}
@@ -356,7 +339,7 @@ export function* buildEscort(b, a) {
   }
  yield;
   updateCargo();
-  let elapsed=0;
+  let elapsed=0,cart=null;
   return {
     id:'escort',name:'平川镖局',subtitle:'临河总号 · 西车东渡',guide:'签押房领单 · 西库包货 · 西车东渡',
     spawn:{p:[0,0,26],yaw:0},snapshot:waybills.snapshot,
@@ -365,6 +348,9 @@ export function* buildEscort(b, a) {
     tick(dt){
       elapsed+=dt;
       wind.value=elapsed;surfaces.sync();
+      cart??=root.getObjectByName('road:freight');
+      if(cart)cartLoading.set(0,1,-1.18).applyQuaternion(cart.quaternion).add(cart.position);
+      if(waybills.done('books')&&parcels.books.group.parent===root)updateCargo();
       boat.rotation.z=Math.sin(elapsed*.73)*.014;boat.position.y=-.86+Math.sin(elapsed*.92)*.034;
       if(!waybills.active)return;
       const {group}=parcels[waybills.active],visitor=a.visitor();

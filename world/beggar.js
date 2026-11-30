@@ -35,7 +35,28 @@ export function* buildBeggar(b,a){
 
  yield;
  const water=M.water.clone();water.color.setHex(0x668778);water.transparent=false;water.opacity=1;
- const river=mesh(new T.PlaneGeometry(180,620,20,60),water,point(121,-.7,0));river.rotation.x=-Math.PI/2;river.castShadow=false;river.name='beggar:river';
+ // The guild landing stands on the west bank. Above and below the landing,
+ // the channel bends around gravel bars and narrows into the valley streams.
+ const waterVerts=[],waterUv=[],waterIx=[],banks=[],bankIx=[];
+ for(let i=0;i<=86;i++){
+  const t=i/86,z=-137+t*248;
+  const bend=Math.max(0,Math.abs(z)-45)/63,mid=49+Math.sin(z*.043)*4+Math.sin(z*.022+.55)*19*bend;
+  const width=(16+5*Math.sin(z*.061+.17)+3*Math.cos(z*.093))*
+   Math.min(1,(Math.sin(t*Math.PI)**.65)*2.1);
+  const west=Math.abs(z)<53?Math.min(31,mid-width):mid-width,east=Math.max(west+1,mid+width);
+  const level=-.72-Math.max(0,z-69)*.024;
+  waterVerts.push(west,level,z,east,level,z);waterUv.push(west/5,z/5,east/5,z/5);
+  banks.push(west-8,-4.9,z,west-2,level+.46,z,west+.65,level-.24,z,
+             east-.65,level-.24,z,east+2,level+.46,z,east+8,-4.9,z);
+  if(i<86){const n=2*i;waterIx.push(n,n+2,n+1,n+1,n+2,n+3);
+   for(const k of [0,1,3,4]){const m=6*i+k;bankIx.push(m,m+6,m+1,m+1,m+6,m+7);}
+  }
+ }
+ const ribbon=new T.BufferGeometry();ribbon.setAttribute('position',new T.Float32BufferAttribute(waterVerts,3));
+ ribbon.setAttribute('uv',new T.Float32BufferAttribute(waterUv,2));ribbon.setIndex(waterIx);ribbon.computeVertexNormals();
+ const river=mesh(ribbon,water,point(0,0,0));river.castShadow=false;river.name='beggar:river';
+ const bankMesh=new T.BufferGeometry();bankMesh.setAttribute('position',new T.Float32BufferAttribute(banks,3));bankMesh.setIndex(bankIx);bankMesh.computeVertexNormals();
+ const shoal=mesh(bankMesh,new T.MeshStandardMaterial({color:0x585d46,roughness:1}),point(0,0,0));shoal.name='beggar:river-bank';
  at(0,0,0);B(22,.55,7,40,-.1,-24,wood);B(9,.4,14,55,.05,-24,wood);
  // One low step crosses the retaining wall at the dock; its other spans stay closed.
  for(let i=0;i<4;i++)B(1.1,(i+1)*.1125,6,26.1+i*1.1,0,-24,stone);

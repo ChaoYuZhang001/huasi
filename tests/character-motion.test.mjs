@@ -1,19 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../three.module.min.js';
-import {footwear} from '../characters/wardrobe.js';
+import {footwear,fitTravelJacket} from '../characters/wardrobe.js';
+import {sewnJacket} from '../characters/tailoring.js';
 import {createFigureMotion,footCycle,visitorFootCycle} from '../characters/motion.js';
 globalThis.__SHANSI_THREE=T;
 const {mergeGeometries}=await import('../vendor/BufferGeometryUtils.js');
 const motion=createFigureMotion(T,{merge:mergeGeometries,floor:()=>0});
-function figure(player){
+function figure(player,style){
  const g=new T.Group(),upper=new T.Group(),head=new T.Group(),feet=new T.Group(),mat=new T.MeshStandardMaterial({vertexColors:true});
  const piece=()=>new T.Mesh(new T.BoxGeometry(.1,.1,.1),mat),limb=()=>{const a=new T.Group();a.add(piece());return a;};
  const armL=limb(),armR=limb(),elbL=limb(),elbR=limb();armL.add(elbL);armR.add(elbR);head.add(piece());upper.add(piece(),head,armL,armR);feet.add(piece(),piece());
  const profile=player==='f'?Array.from({length:15},(_,i)=>new T.Vector2(.25-.072*i/14,.32+.68*i/14)):
   [new T.Vector2(.24,.02),new T.Vector2(.22,.45),new T.Vector2(.178,1)];
  const skirt=new T.Mesh(new T.LatheGeometry(profile,20),mat);g.add(upper,skirt,feet);
- const f={player,g,upper,head,feet,skirt,armL,armR,elbL,elbR,sit:0,bow:0,palms:0,swing:0,bob:0,moving:false};return motion.attach(f,0x6a4a5c);
+ if(style==='cheng'){
+  const panels=fitTravelJacket(T,sewnJacket(T,geo=>geo,false),style);
+  upper.userData.coatHem=panels[0].userData.coatHem;
+  panels.forEach(geometry=>geometry.dispose());
+ }
+ const f={player,style,g,upper,head,feet,skirt,armL,armR,elbL,elbR,sit:0,bow:0,palms:0,swing:0,bob:0,moving:false};return motion.attach(f,0x6a4a5c);
 }
 test('two-bone solver keeps bone lengths and finite values at reachable and unreachable targets',()=>{
  for(const target of [[0,.08,0],[.1,.12,.4],[-.15,.08,.3],[0,-2,0],[0,.9,0]]){
@@ -235,4 +241,19 @@ test('the bare instep stays sewn to both leather openings through a complete ste
   }
  }
  assert(pitch>.62);motion.dispose(f);
+});
+
+test('the split scholar coat follows the sewn jacket through walking, sitting and bowing',()=>{
+ const f=figure('m','cheng'),skirt=f.skirt.geometry,uv=skirt.attributes.uv;
+ const ring=Array.from({length:uv.count},(_,i)=>i).filter(i=>uv.getY(i)>.999);
+ assert(ring.length>10);
+ for(const [sit,bow,walking] of [[0,0,0],[0,0,1],[.5,0,0],[1,0,0],[0,.9,0]]){
+  f.sit=sit;f.bow=bow;f.motion.blend=walking;f.motion.phase+=.6;motion.pose(f);f.g.updateMatrixWorld();
+  const hem=f.upper.userData.coatHem.map(point=>f.upper.localToWorld(point.clone()));
+  for(const i of ring){
+   const point=f.skirt.localToWorld(f.skirt.getVertexPosition(i,new T.Vector3()));
+   assert(Math.min(...hem.map(anchor=>anchor.distanceTo(point)))<.013);
+  }
+ }
+ motion.dispose(f);
 });
