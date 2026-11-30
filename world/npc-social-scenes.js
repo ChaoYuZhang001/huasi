@@ -12,6 +12,38 @@ const SCENES = Object.freeze({
   sanjiang: Object.freeze({
     day: Object.freeze([{id:'water-check',people:Object.freeze(['理缆水手','双溪船娘']),line:'水尺又涨了一格，船娘把缆头抬到高桩。',cycle:40}]),
     evening: Object.freeze([{id:'berth-sign',people:Object.freeze(['理缆水手','候船脚夫']),line:'夜船留出空舱，候船脚夫把灯号挂到棚下。',cycle:46}])
+  }),
+  wudang: Object.freeze({
+    day: Object.freeze([{id:'cloud-hands',people:Object.freeze(['传习道人','习拳弟子']),line:'教习先松肩，弟子把脚下的虚实站稳。',cycle:44}]),
+    evening: Object.freeze([{id:'corridor-question',people:Object.freeze(['张三丰','问道弟子']),line:'廊下收灯，问道弟子把今天的云手疑问记进袖中。',cycle:50}])
+  }),
+  emei: Object.freeze({
+    day: Object.freeze([{id:'tea-bud-check',people:Object.freeze(['守舍师姐','看茶师姐']),line:'嫩梢要看枝顶，守舍师姐把竹篓向清音学舍挪近。',cycle:46}]),
+    evening: Object.freeze([{id:'cloud-steps',people:Object.freeze(['看茶师姐','歇脚师妹']),line:'暮云压阶，看茶师姐提醒师妹沿石阶慢慢回舍。',cycle:52}])
+  }),
+  huashan: Object.freeze({
+    day: Object.freeze([{id:'sword-yard-reset',people:Object.freeze(['持剑教习','守舍弟子']),line:'剑坪收势，教习把两人的木剑放回东阶。',cycle:45}]),
+    evening: Object.freeze([{id:'cliff-tea',people:Object.freeze(['守舍弟子','煮茶山客']),line:'山风起了，守舍弟子给亭里的煮茶山客指回程石阶。',cycle:51}])
+  }),
+  kunlun: Object.freeze({
+    day: Object.freeze([{id:'qin-window',people:Object.freeze(['守琴人','煨茶客']),line:'琴声停在四弦，煨茶客把雪水添进小壶。',cycle:48}]),
+    evening: Object.freeze([{id:'snow-terrace',people:Object.freeze(['煨茶客','看山人']),line:'听雪入夜，看山人替晚客把望雪台的路灯拨亮。',cycle:54}])
+  }),
+  kongtong: Object.freeze({
+    day: Object.freeze([{id:'punch-yard',people:Object.freeze(['授拳教习','看舍人']),line:'拳坪起拍，看舍人把观山窟的回程路牌摆正。',cycle:46}]),
+    evening: Object.freeze([{id:'grotto-return',people:Object.freeze(['歇脚老者','驿亭主人']),line:'石阶收灯，驿亭主人替歇脚老者留下一盏回山灯。',cycle:53}])
+  }),
+  ming: Object.freeze({
+    day: Object.freeze([{id:'wheel-workshop',people:Object.freeze(['木作匠','水车匠']),line:'木梁和轮叶同时开工，两位匠人先对好水槽尺寸。',cycle:47}]),
+    evening: Object.freeze([{id:'forge-lamp',people:Object.freeze(['守火人','远行客商']),line:'石灯初上，守火人替远行客商指认山口的灯牌。',cycle:55}])
+  }),
+  beggar: Object.freeze({
+    day: Object.freeze([{id:'gruel-line',people:Object.freeze(['分粥人','候粥客']),line:'先到岸的先领碗，候粥客把空碗递回分粥人的桌边。',cycle:43}]),
+    evening: Object.freeze([{id:'river-story',people:Object.freeze(['摆渡客','说书人']),line:'渡头留灯，说书人把最后一段水路故事讲给摆渡客听。',cycle:49}])
+  }),
+  escort: Object.freeze({
+    day: Object.freeze([{id:'cargo-ledger',people:Object.freeze(['账房先生','渡船伙计']),line:'茶庄的货单要垫软，渡船伙计把前舱的空位记给账房。',cycle:45}]),
+    evening: Object.freeze([{id:'yard-close',people:Object.freeze(['账房先生','渡船伙计']),line:'镖局封院，账房先生与渡船伙计把最后一件货单收进木匣。',cycle:52}])
   })
 });
 
