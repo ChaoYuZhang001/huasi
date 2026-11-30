@@ -147,6 +147,31 @@ export function buildSweptChineseArchitecture(THREE, root, buildings, materials,
     mainRoof.translate(cx, roofY, cz);
     roofBuckets[style].push(mainRoof);
 
+    // Helper: sculpted 3-part curved dragon-tail Chiwen finial (鸱吻) instead of flat cube!
+    const addChiwen = (fx, fy, fz, axisX, dirSign, sc = 1.0) => {
+      const base = new THREE.BoxGeometry(0.36 * sc, 0.42 * sc, 0.32 * sc);
+      base.translate(fx, fy + 0.20 * sc, fz);
+      ridgeGeos.push(base);
+      const neck = new THREE.BoxGeometry(0.28 * sc, 0.48 * sc, 0.24 * sc);
+      neck.rotateZ(axisX ? -dirSign * 0.26 : 0);
+      neck.rotateX(axisX ? 0 : dirSign * 0.26);
+      neck.translate(
+        fx + (axisX ? dirSign * 0.10 * sc : 0),
+        fy + 0.56 * sc,
+        fz + (axisX ? 0 : dirSign * 0.10 * sc)
+      );
+      ridgeGeos.push(neck);
+      const crest = new THREE.BoxGeometry(0.34 * sc, 0.30 * sc, 0.20 * sc);
+      crest.rotateZ(axisX ? dirSign * 0.48 : 0);
+      crest.rotateX(axisX ? 0 : -dirSign * 0.48);
+      crest.translate(
+        fx + (axisX ? -dirSign * 0.06 * sc : 0),
+        fy + 0.88 * sc,
+        fz + (axisX ? 0 : -dirSign * 0.06 * sc)
+      );
+      ridgeGeos.push(crest);
+    };
+
     if (isGrand) {
       const uw = w * 0.68, ud = d * 0.68, uy = roofY + rise * 0.58;
       const upperRise = rise * 0.72;
@@ -160,45 +185,112 @@ export function buildSweptChineseArchitecture(THREE, root, buildings, materials,
 
       const topY = uy + 0.9 + upperRise;
       const ridgeLen = Math.max(0.8, Math.abs(uw - ud) + 1.2);
-      const ridge = uw >= ud
+      const axisX = uw >= ud;
+      const ridge = axisX
         ? new THREE.BoxGeometry(ridgeLen, 0.42, 0.36)
         : new THREE.BoxGeometry(0.36, 0.42, ridgeLen);
       ridge.translate(cx, topY + 0.08, cz);
       ridgeGeos.push(ridge);
 
       for (const s of [-1, 1]) {
-        const fin = new THREE.BoxGeometry(0.42, 0.95, 0.42);
-        fin.translate(
-          cx + (uw >= ud ? s * (ridgeLen * 0.5) : 0),
-          topY + 0.45,
-          cz + (uw >= ud ? 0 : s * (ridgeLen * 0.5))
+        addChiwen(
+          cx + (axisX ? s * (ridgeLen * 0.5) : 0),
+          topY + 0.14,
+          cz + (axisX ? 0 : s * (ridgeLen * 0.5)),
+          axisX, s, 1.15
         );
-        ridgeGeos.push(fin);
       }
     } else {
       const topY = roofY + rise;
       const ridgeLen = Math.max(0.8, Math.abs(rw - rd) + 0.6);
-      const ridge = rw >= rd
+      const axisX = rw >= rd;
+      const ridge = axisX
         ? new THREE.BoxGeometry(ridgeLen, 0.34, 0.30)
         : new THREE.BoxGeometry(0.30, 0.34, ridgeLen);
       ridge.translate(cx, topY + 0.06, cz);
       ridgeGeos.push(ridge);
 
       for (const s of [-1, 1]) {
-        const fin = new THREE.BoxGeometry(0.34, 0.72, 0.34);
-        fin.translate(
-          cx + (rw >= rd ? s * (ridgeLen * 0.5) : 0),
-          topY + 0.32,
-          cz + (rw >= rd ? 0 : s * (ridgeLen * 0.5))
+        addChiwen(
+          cx + (axisX ? s * (ridgeLen * 0.5) : 0),
+          topY + 0.10,
+          cz + (axisX ? 0 : s * (ridgeLen * 0.5)),
+          axisX, s, 0.88
         );
-        ridgeGeos.push(fin);
       }
     }
 
-    // Perimeter wooden eave fascia / dougong beam ring directly under the sweeping roof
+    // Perimeter wooden eave fascia + 3D cantilevered Dougong corbel bracket rhythm (斗拱出挑)
     const beam = new THREE.BoxGeometry(w + 0.9, 0.46, d + 0.9);
     beam.translate(cx, roofY - 0.16, cz);
     timberGeos.push(beam);
+
+    const addDougongCorbel = (dx, dz, outX, outZ) => {
+      const block1 = new THREE.BoxGeometry(0.42, 0.24, 0.42);
+      block1.translate(dx, roofY - 0.40, dz);
+      timberGeos.push(block1);
+      const arm = new THREE.BoxGeometry(outX ? 0.96 : 0.30, 0.20, outZ ? 0.96 : 0.30);
+      arm.translate(dx + outX * 0.28, roofY - 0.16, dz + outZ * 0.28);
+      timberGeos.push(arm);
+    };
+    const dgNx = clamp(Math.round(w / 3.4), 2, 7);
+    const dgNz = clamp(Math.round(d / 3.4), 2, 6);
+    for (let i = 0; i <= dgNx; i++) {
+      const dx = cx - w * 0.46 + (i / dgNx) * (w * 0.92);
+      addDougongCorbel(dx, cz + d * 0.5 + 0.34, 0, 1);
+      addDougongCorbel(dx, cz - d * 0.5 - 0.34, 0, -1);
+    }
+    for (let j = 1; j < dgNz; j++) {
+      const dz = cz - d * 0.46 + (j / dgNz) * (d * 0.92);
+      addDougongCorbel(cx + w * 0.5 + 0.34, dz, 1, 0);
+      addDougongCorbel(cx - w * 0.5 - 0.34, dz, -1, 0);
+    }
+
+    // 3D Carved Palace Portal Frame, Threshold Steps & Gilded Lintel Plaque (殿门浮雕与匾额)
+    if (Math.min(w, d) >= 5.2 && h >= 3.2 && b.y1 >= 0.4) {
+      const frontAlongZ = w >= d;
+      const doorW = clamp((frontAlongZ ? w : d) * 0.26, 2.0, 4.2);
+      const doorH = clamp(h * 0.56, 2.3, 3.8);
+      for (const s of [-1, 1]) {
+        const px = frontAlongZ ? cx : cx + s * (w * 0.5 + 0.14);
+        const pz = frontAlongZ ? cz + s * (d * 0.5 + 0.14) : cz;
+        // Carved timber lintel beam + twin door jamb posts
+        const lintel = frontAlongZ
+          ? new THREE.BoxGeometry(doorW + 0.65, 0.34, 0.36)
+          : new THREE.BoxGeometry(0.36, 0.34, doorW + 0.65);
+        lintel.translate(px, b.y0 + doorH + 0.24, pz);
+        timberGeos.push(lintel);
+        for (const ds of [-1, 1]) {
+          const jamb = new THREE.BoxGeometry(0.28, doorH, 0.32);
+          jamb.translate(
+            px + (frontAlongZ ? ds * (doorW * 0.5) : 0),
+            b.y0 + doorH * 0.5 + 0.15,
+            pz + (frontAlongZ ? 0 : ds * (doorW * 0.5))
+          );
+          timberGeos.push(jamb);
+        }
+        // Gilded horizontal entrance plaque perched above the palace portal
+        const plaqueBox = frontAlongZ
+          ? new THREE.BoxGeometry(Math.min(doorW * 0.85, 2.8), 0.72, 0.16)
+          : new THREE.BoxGeometry(0.16, 0.72, Math.min(doorW * 0.85, 2.8));
+        plaqueBox.translate(
+          px + (frontAlongZ ? 0 : s * 0.22),
+          b.y0 + doorH + 0.82,
+          pz + (frontAlongZ ? s * 0.22 : 0)
+        );
+        ridgeGeos.push(plaqueBox);
+        // Stone threshold landing step protruding outside doorway
+        const step = frontAlongZ
+          ? new THREE.BoxGeometry(doorW + 1.1, 0.34, 1.05)
+          : new THREE.BoxGeometry(1.05, 0.34, doorW + 1.1);
+        step.translate(
+          px + (frontAlongZ ? 0 : s * 0.45),
+          b.y0 + 0.17,
+          pz + (frontAlongZ ? s * 0.45 : 0)
+        );
+        baseGeos.push(step);
+      }
+    }
 
     // Carved stone podium plinth base around hall footprint
     const plinthPad = new THREE.BoxGeometry(w + 1.35, 0.42, d + 1.35);

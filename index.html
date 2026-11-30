@@ -628,6 +628,7 @@ import {evaluateSwimming} from './world/openworld-physics.js';
 import {createOpenWorldVfx} from './world/openworld-vfx.js';
 import {createOpenWorldRadar} from './world/openworld-hud.js';
 import {mountTitleAtmosphere} from './world/title-atmosphere.js';
+import {upgradeHeroCharacter,animateHeroCraft} from './world/character-craft.js';
 import {PLACES} from './world/atlas-data.js';
 import {whiteboxAnchor} from './world/whitebox-world-manifest.js';
 const $=id=>document.getElementById(id);
@@ -1729,13 +1730,13 @@ function poseFig(f,dt=1/60){if(f.residentLook)updateResidentHead(THREE,f,f.g.pos
  const hang=restingArmAngle(f.player);f.armR.rotation.set(lerp(f.swing,-.55,p),0,lerp(hang,-.28,p));f.armL.rotation.set(lerp(-f.swing,-.55,p),0,lerp(-hang,.28,p));
  if(f.elbR){f.elbR.rotation.set(lerp(-.12,-1.75,p),0,0);f.elbL.rotation.set(lerp(-.12,-1.75,p),0,0);}
  const fc=f.feet.children,sw=f.swing*(1-s);fc[0].position.z=.07+sw*.32;fc[1].position.z=.07-sw*.32;fc[0].position.y=.035+Math.max(0,sw)*.09;fc[1].position.y=.035+Math.max(0,-sw)*.09;
- f.head.rotation.z=Math.sin(tA*.7+f.bk)*.03;if(f.eyes){const phase=(tA*1.1+f.bk)%4.2,b=phase<.13?.15:1.3;f.eyes[0].scale.y=f.eyes[1].scale.y=b*(f.portrait?.34:1);if(f.eyelids)for(const lid of f.eyelids)lid.morphTargetInfluences[0]=phase<.18?Math.sin(Math.PI*phase/.18)**2:0;}figureMotion?.pose(f);if(f.staff)f.staff.visible=f.palms<.25&&f.sit<.2&&f.bow<.25;animateLivingFigure(f,{time:tA,dt,playerPos:P.pos,isPlayer:f===av,inCombat:Boolean(WORLD.combat?.active),inDialogue:Boolean(cardOpen&&stageDialogue.active),gliding:f===av&&P.glide,mounted:f===av&&(P.steed||Boolean(WORLD.transport?.mounted)),speed:f===av?Math.hypot(P.vel.x,P.vel.z):0,turnRate:f===av?P.turnRate:0,windSpeed:weatherSystem.state.windSpeed});if(f===av){locomotionMachine.step({dt,inCombat:Boolean(WORLD.combat?.active),gliding:P.glide,swimming:P.swimming,mounted:P.steed||Boolean(WORLD.transport?.mounted),onGround:P.onG,speed:Math.hypot(P.vel.x,P.vel.z),velY:P.vel.y,turnRate:P.turnRate});locomotionMachine.applyToFigure(f,tA,weatherSystem.state.windSpeed);}if(f.post)f.post(f);stageDialogue.poseNpc(f);if(f===av){WORLD.practice?.pose(f);WORLD.combat?.posePlayer(f);WORLD.transport?.poseSkiff(f);WORLD.transport?.poseGear(f);}}
+ f.head.rotation.z=Math.sin(tA*.7+f.bk)*.03;if(f.eyes){const phase=(tA*1.1+f.bk)%4.2,b=phase<.13?.15:1.3;f.eyes[0].scale.y=f.eyes[1].scale.y=b*(f.portrait?.34:1);if(f.eyelids)for(const lid of f.eyelids)lid.morphTargetInfluences[0]=phase<.18?Math.sin(Math.PI*phase/.18)**2:0;}figureMotion?.pose(f);if(f.staff)f.staff.visible=f.palms<.25&&f.sit<.2&&f.bow<.25;animateLivingFigure(f,{time:tA,dt,playerPos:P.pos,isPlayer:f===av,inCombat:Boolean(WORLD.combat?.active),inDialogue:Boolean(cardOpen&&stageDialogue.active),gliding:f===av&&P.glide,mounted:f===av&&(P.steed||Boolean(WORLD.transport?.mounted)),speed:f===av?Math.hypot(P.vel.x,P.vel.z):0,turnRate:f===av?P.turnRate:0,windSpeed:weatherSystem.state.windSpeed});if(f===av){locomotionMachine.step({dt,inCombat:Boolean(WORLD.combat?.active),gliding:P.glide,swimming:P.swimming,mounted:P.steed||Boolean(WORLD.transport?.mounted),onGround:P.onG,speed:Math.hypot(P.vel.x,P.vel.z),velY:P.vel.y,turnRate:P.turnRate});locomotionMachine.applyToFigure(f,tA,weatherSystem.state.windSpeed);animateHeroCraft(f,{time:tA,speed:Math.hypot(P.vel.x,P.vel.z),windSpeed:weatherSystem.state.windSpeed,gliding:P.glide,slashing:owSlashAt>0&&(performance.now()-owSlashAt)<380});}if(f.post)f.post(f);stageDialogue.poseNpc(f);if(f===av){WORLD.practice?.pose(f);WORLD.combat?.posePlayer(f);WORLD.transport?.poseSkiff(f);WORLD.transport?.poseGear(f);}}
 // The avatar is rebuilt when the visitor changes name or gender. Same builder, same tag.
 function avatarFigure(gender,style=gender==='m'?'lu':'lin'){
  const female=gender==='f',figure=mkFigure({player:female?'f':'m',style,bald:true,robe:{color:new THREE.Color(female?0xa3afc0:0x333a49)},skirt:{color:new THREE.Color(female?0x2c303e:0x393e49)},skin:female?0xd4a88c:0xc89879});
  dressPortrait(THREE,figure);return figure;
 }
-function mkAvatar(){const f=avatarFigure(P.gender,P.style);scene.add(f.g);f.g.visible=false;charm(f);tag(f,'我 · '+P.name,true);return f;}
+function mkAvatar(){const f=avatarFigure(P.gender,P.style);upgradeHeroCharacter(THREE,f);scene.add(f.g);f.g.visible=false;charm(f);tag(f,'我 · '+P.name,true);return f;}
 let av=mkAvatar();
 const robeMs=[0x6e6a63,0x7c5b3e,0x3f4b5e,0x5a5f4e,0x8b8478,0x4e3d33,0xb58d8d,0x8fa3b5,0x9db08a,0xc4ae84].map(c=>mat(null,1,{c,r:1})),skirtMs=[0x3a3f52,0x5a3a34,0x44503c].map(c=>mat(null,1,{c,r:1}));
 const POI=[{p:[0,27.4],face:Math.PI,act:'bow'},{p:[0,8.6],face:Math.PI,act:'bow'},{p:[-4,-3.6],face:Math.PI,act:'bow'},{p:[4,-3.6],face:Math.PI,act:'bow'},{p:[0,-43.8],face:Math.PI,act:'bow'},

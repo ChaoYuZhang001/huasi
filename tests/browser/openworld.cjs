@@ -20,7 +20,13 @@ async function verify() {
     await page.locator('[data-entry="free"]:enabled').click();
     await page.waitForFunction(() => __g.GS.state === 'play' && __g.WORLD.id === 'openworld', null, { timeout: 120000 });
     await page.waitForFunction(() => !document.body.dataset.cinematic, null, { timeout: 15000 }).catch(() => {});
-    await page.waitForTimeout(1900);
+    await page.waitForFunction(() => {
+      const lm = __g.WORLD.active?.root?.getObjectByName('openworld-sculpted-landmarks');
+      const loaded = lm ? lm.children.filter(c => c.children.length > 0).length : 0;
+      const sword = __g.avatar?.heroEnsemble?.swordHolder?.children?.length || 0;
+      return loaded >= 12 && sword >= 1;
+    }, null, { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(1400);
 
     const startState = await page.evaluate(() => ({
       id: __g.WORLD.id,
@@ -28,6 +34,9 @@ async function verify() {
       onG: __g.P.onG,
       hasContinent: Boolean(__g.WORLD.active?.root?.getObjectByName('openworld-continent')),
       hasSweptArch: Boolean(__g.WORLD.active?.root?.getObjectByName('openworld-swept-architecture')),
+      hasLandmarks: Boolean(__g.WORLD.active?.root?.getObjectByName('openworld-sculpted-landmarks')),
+      landmarksLoaded: (__g.WORLD.active?.root?.getObjectByName('openworld-sculpted-landmarks')?.children || []).filter(c => c.children.length > 0).length,
+      hasHeroSword: (__g.avatar?.heroEnsemble?.swordHolder?.children?.length || 0) > 0,
       hasForest: Boolean(__g.WORLD.active?.root?.getObjectByName('openworld-instanced-forest')),
       hasGrass: Boolean(__g.WORLD.active?.root?.getObjectByName('openworld-grass-carpet')),
       radarVisible: !document.getElementById('owRadarWrap')?.hidden,
@@ -42,11 +51,14 @@ async function verify() {
     assert.equal(startState.id, 'openworld');
     assert.equal(startState.hasContinent, true);
     assert.equal(startState.hasSweptArch, true);
+    assert.equal(startState.hasLandmarks, true);
+    assert.ok(startState.landmarksLoaded >= 15, `expected >=15 sculpted GLB landmarks loaded, got ${startState.landmarksLoaded}`);
+    assert.equal(startState.hasHeroSword, true, 'expected sculpted hero-jian.glb loaded on protagonist');
     assert.equal(startState.hasForest, true);
     assert.equal(startState.hasGrass, true);
     assert.equal(startState.radarVisible, true, 'expected circular GTA-style radar minimap visible');
     assert.equal(startState.spawns, 20);
-    assert.ok(startState.arch && startState.arch.buildingsUpgraded >= 55, `expected >=55 swept halls, got ${JSON.stringify(startState.arch)}`);
+    assert.ok(startState.arch && startState.arch.buildingsUpgraded >= 55 && startState.arch.landmarks >= 20, `expected >=55 swept halls & >=20 sculpted landmarks, got ${JSON.stringify(startState.arch)}`);
     assert.ok(startState.arch.trees >= 1800, `expected >=1800 dense instanced trees, got ${startState.arch.trees}`);
     assert.ok(startState.props && startState.props.total >= 30, `expected interactive physics props, got ${JSON.stringify(startState.props)}`);
     assert.ok(startState.life && startState.life.residents >= 15 && startState.life.crowdStrollers >= 10 && startState.life.encounters >= 2);
@@ -57,6 +69,24 @@ async function verify() {
       await page.evaluate(() => { __g.P.pitch = -0.05; __g.P.view = 'third'; });
       await page.waitForTimeout(450);
       await page.screenshot({ path: path.join(shotDir, '01-ow-valley-lush.png') });
+      // Waterfront showcase from dry hillside bank framing the West-Lake octagonal pavilion, 3-arch stone bridge & mirrored river
+      const savedPos = await page.evaluate(() => [__g.P.pos.x, __g.P.pos.y, __g.P.pos.z, __g.P.yaw]);
+      await page.evaluate(() => {
+        const wy = __g.WORLD.active.floorAt(18, 164, 20);
+        __g.P.pos.set(18, Number.isFinite(wy) ? wy : 0.2, 164);
+        __g.P.camY = __g.P.pos.y;
+        __g.P.yaw = -2.42;
+        __g.P.pitch = -0.06;
+      });
+      await page.waitForTimeout(450);
+      await page.screenshot({ path: path.join(shotDir, '08-ow-waterfront-landmarks.png') });
+      await page.evaluate(([x, y, z, yaw]) => {
+        __g.P.pos.set(x, y, z);
+        __g.P.camY = y;
+        __g.P.yaw = yaw;
+        __g.P.pitch = -0.05;
+      }, savedPos);
+      await page.waitForTimeout(250);
     }
 
     // 1b. Verify free-roam wuxia sword/qi slash combo (F) & wind-step dash (Q) VFX!

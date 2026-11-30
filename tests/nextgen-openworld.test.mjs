@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import * as THREE from '../three.module.min.js';
 
 import { createSweptRoofGeometry, classifyHallStyle, isRoofedHall } from '../world/openworld-architecture.js';
@@ -8,6 +11,9 @@ import { applyPropImpulse, stepPropPhysics, evaluateSwimming } from '../world/op
 import { checkTrafficYield, createReputationSystem, ROADSIDE_ENCOUNTERS } from '../world/openworld-ai.js';
 import { projectSunToScreen } from '../world/cinematic-pipeline.js';
 import { projectRadarPoint } from '../world/openworld-hud.js';
+import { classifyNpcTheme, upgradeHeroCharacter, animateHeroCraft } from '../world/character-craft.js';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 test('swept Chinese roof geometry lifts corners above mid-eave and classifies sect roof styles', () => {
   const g = createSweptRoofGeometry(THREE, 16, 10, 3.2, 0.85);
@@ -132,4 +138,49 @@ test('circular radar projection maps ahead targets to negative Y and clamps dist
   const far = projectRadarPoint(0, -900, 0, 0, 0, 340, 120);
   assert.equal(far.clamped, true);
   assert.ok(Math.abs(Math.hypot(far.x, far.y) - 120) < 0.01);
+});
+
+test('all 10 sculpted next-gen GLB hero assets exist with valid binary glTF headers', () => {
+  const assets = [
+    'paifang-gate.glb',
+    'arch-bridge.glb',
+    'shaolin-pagoda.glb',
+    'golden-pavilion.glb',
+    'ancient-ginkgo.glb',
+    'huangshan-pine.glb',
+    'weeping-willow.glb',
+    'karst-peak.glb',
+    'alpine-crag.glb',
+    'hero-jian.glb'
+  ];
+  for (const file of assets) {
+    const full = path.join(ROOT, 'models', 'nextgen', file);
+    assert.ok(fs.existsSync(full), `missing sculpted GLB asset: ${file}`);
+    const buf = fs.readFileSync(full);
+    assert.ok(buf.length > 5000, `${file} unexpectedly small (${buf.length} bytes)`);
+    assert.equal(buf.subarray(0, 4).toString('ascii'), 'glTF', `${file} missing glTF magic header`);
+  }
+});
+
+test('character craft classifies sect themes and drives flowing hero ribbons & sword draw', () => {
+  assert.equal(classifyNpcTheme({ role: '少林武僧', bald: true }), 'monk');
+  assert.equal(classifyNpcTheme({ role: '武当道长', dao: true }), 'daoist');
+  assert.equal(classifyNpcTheme({ role: '昆仑守雪人', region: 'kunlun' }), 'alpine');
+  assert.equal(classifyNpcTheme({ role: '华山剑客', spar: true }), 'martial');
+  assert.equal(classifyNpcTheme({ role: '茶肆掌柜' }), 'civilian');
+
+  const g = new THREE.Group();
+  const upper = new THREE.Group();
+  const head = new THREE.Group();
+  g.add(upper);
+  upper.add(head);
+  const fig = { g, upper, head };
+  upgradeHeroCharacter(THREE, fig);
+  assert.ok(fig.heroEnsemble && fig.heroEnsemble.ribbons.length === 4);
+  assert.ok(fig.heroEnsemble.swordHolder);
+
+  const restZ = fig.heroEnsemble.swordHolder.rotation.z;
+  animateHeroCraft(fig, { time: 1.5, speed: 12, windSpeed: 1.4, gliding: true, slashing: true });
+  assert.ok(Number.isFinite(fig.heroEnsemble.swordHolder.rotation.z));
+  assert.notEqual(fig.heroEnsemble.swordHolder.rotation.z, restZ);
 });

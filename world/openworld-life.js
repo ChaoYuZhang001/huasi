@@ -6,6 +6,7 @@
 // - Summonable personal steed (H key) using real models/road/riding.glb with gallop physics
 
 import {enhanceRoadPropModel} from './character-polish.js';
+import {upgradeNpcCharacter} from './character-craft.js';
 import {checkTrafficYield, ROADSIDE_ENCOUNTERS} from './openworld-ai.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -172,6 +173,7 @@ export function buildOpenWorldLife({
       long: !!spec.long,
       role: spec.role
     });
+    upgradeNpcCharacter(THREE, fig, spec);
     a.tag(fig, `${spec.role} · ${spec.name}`);
     const baseYaw = Math.atan2(sx - rx, sz - rz);
     fig.g.position.set(rx, ry, rz);
@@ -335,6 +337,7 @@ export function buildOpenWorldLife({
       role: def.role
     });
     if (!fig) continue;
+    upgradeNpcCharacter(THREE, fig, def);
     fig.g.position.set(startPt.x, startY, startPt.z);
     fig.g.rotation.y = startPt.yaw;
     lifeRoot.add(fig.g);
@@ -474,6 +477,7 @@ export function buildOpenWorldLife({
     const ey = floorAt(enc.x, enc.z, 180);
     if (!Number.isFinite(ey) || ey < -1.5) continue;
     const fig = a.figure({ robe: enc.robe, hat: !!enc.hat, bun: !!enc.bun, role: enc.role });
+    upgradeNpcCharacter(THREE, fig, enc);
     a.tag(fig, `${enc.role} · ${enc.name}`);
     fig.g.position.set(enc.x, ey, enc.z);
     lifeRoot.add(fig.g);

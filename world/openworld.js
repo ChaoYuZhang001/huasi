@@ -25,6 +25,7 @@ import {
 } from './openworld-architecture.js';
 import {buildOpenWorldProps} from './openworld-physics.js';
 import {createReputationSystem} from './openworld-ai.js';
+import {buildSculptedOpenWorldLandmarks} from './openworld-landmarks.js';
 
 const OPENWORLD_GLB = '../models/terrain/sansi-world-whitebox-current.glb';
 const WATER_SURFACE_Y = -3.5;
@@ -1073,14 +1074,16 @@ export function createOpenWorldBuilder(asset) {
       glowBulb.position.set(lanX, baseLanY + 2.15, lanZ);
       root.add(glowBulb);
 
-      if (typeof pine === 'function') {
+      const hasSculptedHeroPine = ['town', 'temple', 'kunlun', 'wudang', 'huashan'].includes(place.region);
+      const hasSculptedHeroGinkgo = ['town', 'temple'].includes(place.region);
+      if (typeof pine === 'function' && !hasSculptedHeroPine) {
         const tx1 = sx - 8.2, tz1 = sz - 5.4;
         const ty1 = floorAt(tx1, tz1, sy + 4);
         if (Number.isFinite(ty1) && ty1 > -1.4 && isClearOfBoxes(tx1, tz1, bodyBoxes, 2.4)) {
           pine(tx1, ty1, tz1, place.region === 'kunlun' ? 6.8 : 8.5);
         }
       }
-      if (typeof ginkgo === 'function' && ['town', 'temple', 'wudang', 'emei', 'sanjiang', 'huashan'].includes(place.region)) {
+      if (typeof ginkgo === 'function' && !hasSculptedHeroGinkgo && ['wudang', 'emei', 'sanjiang', 'huashan'].includes(place.region)) {
         const gx1 = sx + 9.2, gz1 = sz - 5.2;
         const gy1 = floorAt(gx1, gz1, sy + 4);
         if (Number.isFinite(gy1) && gy1 > -1.4 && isClearOfBoxes(gx1, gz1, bodyBoxes, 2.8)) {
@@ -1108,6 +1111,17 @@ export function createOpenWorldBuilder(asset) {
     const streetStats = buildSettlementStreetscape(THREE, root, settlementSpawns, floorAt, wU, {
       timber: matTimber,
       stone: matStone
+    });
+
+    // Real-world-inspired sculpted 3D landmarks (Paifang, 3-arch bridge, 7-tier pagoda, lakeside pavilion,
+    // ancient sculpted ginkgo/pine/weeping willows & geological granite/snow mountain crag spires!)
+    const landmarks = buildSculptedOpenWorldLandmarks({
+      THREE,
+      root,
+      settlementSpawns,
+      floorAt,
+      waterY: WATER_SURFACE_Y,
+      weatherUniforms: wU
     });
 
     // True ocean of 6,500 GPU-instanced curved 3D grass clusters (~58,500 tapered wind-rippling blades!)
@@ -1166,7 +1180,8 @@ export function createOpenWorldBuilder(asset) {
         trees: forestStats.trees,
         shrubs: forestStats.shrubs,
         boulders: forestStats.boulders,
-        stalls: streetStats.stalls
+        stalls: streetStats.stalls,
+        landmarks: landmarks.count
       },
       settlementSpawns,
       settlementYaws,
