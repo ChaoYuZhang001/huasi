@@ -258,7 +258,16 @@ body.en #cBody,body.en #cTitle{font-family:Georgia,serif}
   <div id="stats"></div>
   <div id="daily"></div>
 
-  <fieldset id="entryCharacter"><legend>选择行旅人物</legend><label><img src="characters/cast/lu.webp" width="192" height="160" alt=""><input type="radio" name="entryCharacter" value="lu" data-gender="m"><span>陆青<small>中山装</small></span></label><label><img src="characters/cast/zhou.webp" width="192" height="160" alt=""><input type="radio" name="entryCharacter" value="zhou" data-gender="m"><span>周衡<small>勘水员</small></span></label><label><img src="characters/cast/xu.webp" width="192" height="160" alt=""><input type="radio" name="entryCharacter" value="xu" data-gender="m"><span>许舟<small>渡工</small></span></label><label><img src="characters/cast/cheng.webp" width="192" height="160" alt=""><input type="radio" name="entryCharacter" value="cheng" data-gender="m"><span>程砚<small>书客</small></span></label><label><img src="characters/cast/lin.webp" width="192" height="160" alt=""><input type="radio" name="entryCharacter" value="lin" data-gender="f"><span>林澄<small>学生裙</small></span></label><label><img src="characters/cast/song.webp" width="192" height="160" alt=""><input type="radio" name="entryCharacter" value="song" data-gender="f"><span>宋禾<small>采茶人</small></span></label><label><img src="characters/cast/shen.webp" width="192" height="160" alt=""><input type="radio" name="entryCharacter" value="shen" data-gender="f"><span>沈霁<small>账房</small></span></label><label><img src="characters/cast/gu.webp" width="192" height="160" alt=""><input type="radio" name="entryCharacter" value="gu" data-gender="f"><span>顾遥<small>信使</small></span></label></fieldset>
+  <section id="entrySpotlight" aria-label="行旅人物预览">
+    <div class="entry-spotlight-portrait"><img id="entrySpotlightPortrait" src="characters/cast/lu.webp" width="192" height="160" alt="陆青"></div>
+    <div class="entry-spotlight-copy">
+      <small id="entrySpotlightEyebrow">当前行旅人物</small>
+      <strong id="entrySpotlightName">陆青</strong>
+      <span id="entrySpotlightRole">中山装</span>
+      <p id="entrySpotlightLine">沿南门入镇，先熟悉茶单与街巷。</p>
+    </div>
+  </section>
+  <fieldset id="entryCharacter"><legend>选择行旅人物</legend><label data-line="沿南门入镇，先熟悉茶单与街巷。"><img src="characters/cast/lu.webp" width="192" height="160" alt="陆青"><input type="radio" name="entryCharacter" value="lu" data-gender="m"><span>陆青<small>中山装</small></span></label><label data-line="读水尺、认河湾，适合观察路线变化。"><img src="characters/cast/zhou.webp" width="192" height="160" alt="周衡"><input type="radio" name="entryCharacter" value="zhou" data-gender="m"><span>周衡<small>勘水员</small></span></label><label data-line="从渡头起步，熟悉船坞、缆绳和水路。"><img src="characters/cast/xu.webp" width="192" height="160" alt="许舟"><input type="radio" name="entryCharacter" value="xu" data-gender="m"><span>许舟<small>渡工</small></span></label><label data-line="记账、读碑，把每次选择留在行旅簿。"><img src="characters/cast/cheng.webp" width="192" height="160" alt="程砚"><input type="radio" name="entryCharacter" value="cheng" data-gender="m"><span>程砚<small>书客</small></span></label><label data-line="轻装入镇，先从茶圃和人物问候开始。"><img src="characters/cast/lin.webp" width="192" height="160" alt="林澄"><input type="radio" name="entryCharacter" value="lin" data-gender="f"><span>林澄<small>学生裙</small></span></label><label data-line="沿茶圃与南门往返，熟悉赈茶交接。"><img src="characters/cast/song.webp" width="192" height="160" alt="宋禾"><input type="radio" name="entryCharacter" value="song" data-gender="f"><span>宋禾<small>采茶人</small></span></label><label data-line="看货单和账册，关注路线后果与回访。"><img src="characters/cast/shen.webp" width="192" height="160" alt="沈霁"><input type="radio" name="entryCharacter" value="shen" data-gender="f"><span>沈霁<small>账房</small></span></label><label data-line="跑腿传信，连接门派、驿道和河运节点。"><img src="characters/cast/gu.webp" width="192" height="160" alt="顾遥"><input type="radio" name="entryCharacter" value="gu" data-gender="f"><span>顾遥<small>信使</small></span></label></fieldset>
   <p id="entryCharacterStatus" aria-live="polite"></p>
   <label class="entry-route" for="entryRoute">出发地 <select id="entryRoute"><option value="town">三四镇南门 · 赈茶风波</option><option value="ridge">华山关前 · 徒步登岭</option><option value="air">驿道风口 · 木鸢巡山</option><option value="coast">海门船行 · 乘帆出港</option><option value="skiff">双溪渡 · 自驾舢板</option></select></label>
   <div id="entryModes">
@@ -464,14 +473,25 @@ window.loadSave=function(){try{return JSON.parse(localStorage.getItem(SK)||'{}')
 window.saveKV=function(o){try{const s=loadSave();Object.assign(s,o);localStorage.setItem(SK,JSON.stringify(s));}catch(e){}};
 const visitorPicker=$('entryCharacter');
 const pref=loadSave(),choice=[...visitorPicker.querySelectorAll('input')].find(i=>i.value===pref.traveller)||visitorPicker.querySelector(pref.gender==='m'?'[value="lu"]':'[value="lin"]');choice.checked=true;
+function updateEntrySpotlight(input=visitorPicker.querySelector(':checked')){
+ const label=input?.closest('label'),img=label?.querySelector('img'),name=label?.querySelector('span')?.firstChild?.textContent?.trim()||input?.value||'',role=label?.querySelector('small')?.textContent?.trim()||'';
+ const portrait=$('entrySpotlightPortrait'),spotName=$('entrySpotlightName'),spotRole=$('entrySpotlightRole'),spotLine=$('entrySpotlightLine');
+ if(!label||!portrait||!spotName||!spotRole||!spotLine)return;
+ visitorPicker.querySelectorAll('label').forEach(item=>{const selected=item===label;item.dataset.selected=selected?'true':'false';item.setAttribute('aria-selected',selected?'true':'false');});
+ portrait.src=img?.src||portrait.src;portrait.alt=name;spotName.textContent=name;spotRole.textContent=role;spotLine.textContent=label.dataset.line||'';
+ const spotlight=$('entrySpotlight');if(spotlight){spotlight.classList.remove('is-switching');void spotlight.offsetWidth;spotlight.classList.add('is-switching');}
+}
 function updateEntryCharacterStatus(input=visitorPicker.querySelector(':checked')){
  const status=$('entryCharacterStatus');if(!status||!input)return;
  const label=input.closest('label'),name=label?.querySelector('span')?.firstChild?.textContent?.trim()||input.value;
  status.textContent=(window.LANG==='en'?'Selected traveller: ':'当前选择：')+name;
+ updateEntrySpotlight(input);
 }
 window.updateEntryCharacterStatus=updateEntryCharacterStatus;
+window.entryCharacterSnapshot=()=>{const input=visitorPicker.querySelector(':checked'),label=input?.closest('label');return {style:input?.value||'',name:label?.querySelector('span')?.firstChild?.textContent?.trim()||'',role:label?.querySelector('small')?.textContent?.trim()||'',line:label?.dataset.line||'',portrait:$('entrySpotlightPortrait')?.getAttribute('src')||'',selected:[...visitorPicker.querySelectorAll('label[data-selected="true"]')].length};};
 updateEntryCharacterStatus(choice);
 visitorPicker.onchange=e=>{saveKV({gender:e.target.dataset.gender,traveller:e.target.value});updateEntryCharacterStatus(e.target);};
+visitorPicker.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;const inputs=[...visitorPicker.querySelectorAll('input')],current=inputs.indexOf(visitorPicker.querySelector(':checked'));if(current<0)return;const delta=e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1,next=inputs[(current+delta+inputs.length)%inputs.length];next.checked=true;next.dispatchEvent(new Event('change',{bubbles:true}));next.focus();e.preventDefault();});
 let ac=null;
 window.getAC=function(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();}catch(error){window.__feedbackDiagnostics?.markAudioFailure('AudioContext constructor failed',error,{source:'getAC'});return null;}}if(ac.state==='suspended'){const resumed=ac.resume?.();resumed?.catch?.(error=>window.__feedbackDiagnostics?.markAudioFailure('AudioContext resume failed',error,{source:'getAC'}));}return ac;};
 const out=()=>window.fxOut||ac.destination;
