@@ -1550,8 +1550,11 @@ const FG={skirt:new THREE.CylinderGeometry(.19,.33,.95,14).translate(0,.475,0),f
 Object.assign(FM,{lapel:mat(null,1,{c:0xf2ede2,r:1}),bagM:mat(null,1,{c:0xd9b23a,r:1})});Object.assign(FG,{shoulder:new THREE.SphereGeometry(.2,12,8),lapel:new THREE.BoxGeometry(.034,.3,.02),cuff:new THREE.CylinderGeometry(.104,.11,.06,10),bag:new THREE.BoxGeometry(.07,.19,.17),strap:new THREE.TorusGeometry(.2,.011,5,16)});
 const VM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92}),eyeM2=new THREE.MeshBasicMaterial({color:0x17110e}),eyeG2=new THREE.SphereGeometry(.0125,8,6),shoeG=new THREE.SphereGeometry(.06,8,6).scale(.8,.5,1.7),shoeM=new THREE.MeshStandardMaterial({color:0x1d1b19,roughness:1});
 const robeCloth=wovenMaterial(THREE,VM);
+robeCloth.side=THREE.DoubleSide;
 const shoeLeather=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.54});
 const outfits={m:clothingMaterial(THREE,VM,false),f:clothingMaterial(THREE,VM,true)};
+outfits.m.side=THREE.DoubleSide;
+outfits.f.side=THREE.DoubleSide;
 enhanceCharacterClothMaterial(THREE,robeCloth,{kind:'linen',repeat:11,sheen:.20});
 enhanceCharacterClothMaterial(THREE,VM,{kind:'linen',repeat:9,sheen:.16});
 enhanceCharacterClothMaterial(THREE,outfits.m,{kind:'silk',repeat:12,sheen:.18});
@@ -1580,7 +1583,7 @@ function mkFigure(o){if(o.role==='云生')o={...o,bald:true,bun:false,hat:false}
  for(let i=0;i<sp.count;i++){const x=sp.getX(i),y=sp.getY(i),z=sp.getZ(i),k=1-y/1.0,a=Math.atan2(z,x),
   // folds deepen toward the hem; the hips sit back a little so the figure has a stance
   q=1+.05*k*Math.sin(a*8)+.018*k*Math.sin(a*3+1);
-  const student=o.player==='f',pleat=((a/(Math.PI*2)*18)%1+1)%1,fold=student?1+.13*k*(pleat<.20?1-10*pleat:-1+2*(pleat-.20)/.80):1;sp.setXYZ(i,x*q*fold*(student?1+.09*k:1),student?.32+.68*y:o.player?y:.14+.86*y,z*q*fold*(student?.83:1)*lerp(.93,1,k)*(.99+.03*k));}
+  const student=o.player==='f',pleat=((a/(Math.PI*2)*18)%1+1)%1,fold=student?1+.13*k*(pleat<.20?1-10*pleat:-1+2*(pleat-.20)/.80):1;sp.setXYZ(i,x*q*fold*(student?1+.09*k:1),student?.21+.79*y:o.player?y:.14+.86*y,z*q*fold*(student?.83:1)*lerp(.93,1,k)*(.99+.03*k));}
  if(!o.player){
   // The robe falls from the waist over the hips. Folds open below the knee
   // and travel around the hem to break up parallel, cylindrical sides.
@@ -1598,7 +1601,7 @@ function mkFigure(o){if(o.role==='云生')o={...o,bald:true,bun:false,hat:false}
    sp.setXYZ(i,x*(.94+.16*(1-y)),bottom+(1-bottom)*y,z*(.72+.12*(1-y)));
   }
  }sk.computeVertexNormals();
- if(o.player==='f'){sk.rotateY(Math.PI);mapCloth(sk,'lower',y=>(1-y)/.667);}
+ if(o.player==='f'){sk.rotateY(Math.PI);mapCloth(sk,'lower',y=>(1-y)/.79);}
  const skirtG=P_(sk,o.player==='f'?0xffffff:sc,0,0,0),hemColor=new THREE.Color(dark),skc=skirtG.attributes.color;
  for(let i=0;i<sp.count;i++)if(o.player?sp.getY(i)<.065:sp.getY(i)<.22)skc.setXYZ(i,hemColor.r,hemColor.g,hemColor.b);
  skirtG.userData.travelCut=o.style==='cheng'?'scholar-coat':o.player||(shortCoat?'short-coat':'robe');

@@ -19,22 +19,53 @@ export function createAtlas(h){
  let opened=false,selected='shaolin',zoom=.9,before=null,drag=null,suppressClick=false;
  const svgNS='http://www.w3.org/2000/svg',svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 1000 690');svg.setAttribute('aria-hidden','true');canvas.append(svg);
  function shape(tag,attrs,parent=svg){const node=document.createElementNS(svgNS,tag);for(const [k,v]of Object.entries(attrs))node.setAttribute(k,String(v));parent.append(node);return node;}
- // Quiet contour masses leave the readable destination layer in front.
- shape('path',{d:'M40 80 Q170 -10 310 80 T550 95 Q650 60 800 120 L830 250 Q710 310 620 240 T340 275 Q210 320 50 280 Z',fill:'#d4dac2',opacity:'.65'});
- shape('path',{d:'M55 350 Q190 270 310 335 Q400 400 330 490 L380 630 Q250 680 120 610 L85 465 Z',fill:'#d0d8be',opacity:'.65'});
- shape('path',{d:'M400 510 Q550 460 650 535 L700 660 L410 670 Q470 600 400 510 Z',fill:'#d5dcc5',opacity:'.8'});
- shape('path',{d:'M930 0 Q885 175 935 270 T920 440 Q910 520 960 560 L1000 690 L1000 0 Z',fill:'#c3d5d2',opacity:'.75'});
- shape('path',{d:'M120 330 Q160 400 280 390 T460 460 Q650 400 780 465 T990 510',fill:'none',stroke:'#9ebcb8','stroke-width':12,opacity:'.55'});
- shape('path',{d:'M120 330 Q160 400 280 390 T460 460 Q650 400 780 465 T990 510',fill:'none',stroke:'#d2e1d9','stroke-width':5});
- for(const [x,y,n]of[[60,78,4],[265,70,4],[350,180,3],[605,90,4],[100,510,4],[410,535,3]])for(let i=0;i<n;i++){
-  const px=x+i*24,py=y+Math.sin(i*1.7)*13;shape('path',{d:`M${px-21} ${py+23} L${px} ${py-14} L${px+25} ${py+23} M${px-7} ${py-1} L${px+1} ${py+5} L${px+7} ${py-3}`,fill:'none',stroke:'#9ca98d','stroke-width':1.2,opacity:'.55'});
+ // Painted Qinglü-Shanshui (青绿山水舆图) hand-scroll backdrop: layered mineral ridges,
+ // winding jade waterways, coastal wave ripples and drifting valley mist.
+ const defs=shape('defs',{});
+ const addGrad=(id,x1,y1,x2,y2,stops)=>{const g=shape('linearGradient',{id,x1,y1,x2,y2},defs);for(const [off,color,op]of stops)shape('stop',{offset:off,'stop-color':color,'stop-opacity':op},g);};
+ addGrad('atlasPaper','0%','0%','100%','100%',[['0%','#efe9d4',1],['50%','#e9e3cc',1],['100%','#e0dbc4',1]]);
+ addGrad('atlasHillN','0%','0%','0%','100%',[['0%','#76987c',.48],['65%','#b7c6a4',.36],['100%','#d8dcc6',.04]]);
+ addGrad('atlasHillSW','0%','0%','0%','100%',[['0%','#6c8f82',.44],['70%','#b0c2a4',.32],['100%','#d9dec8',.04]]);
+ addGrad('atlasSea','0%','0%','100%','25%',[['0%','#c5d7d2',.12],['42%','#9fc1bf',.58],['100%','#79a4a7',.78]]);
+ addGrad('atlasMist','0%','0%','100%','0%',[['0%','#f4efe0',0],['50%','#f7f3e4',.68],['100%','#f4efe0',0]]);
+ shape('rect',{x:0,y:0,width:1000,height:690,fill:'url(#atlasPaper)'});
+ shape('rect',{x:10,y:10,width:980,height:670,fill:'none',stroke:'#b7ad93','stroke-width':1.2,opacity:.55});
+ shape('rect',{x:16,y:16,width:968,height:658,fill:'none',stroke:'#c7bea4','stroke-width':.7,opacity:.45});
+ // Layered regional landmass washes
+ shape('path',{d:'M28 96 Q155 8 295 72 Q425 22 575 76 Q700 32 825 112 L845 256 Q720 312 612 248 T340 278 Q195 316 38 265 Z',fill:'url(#atlasHillN)'});
+ shape('path',{d:'M42 355 Q178 272 308 338 Q396 402 332 496 L388 640 Q255 682 115 618 L72 472 Z',fill:'url(#atlasHillSW)'});
+ shape('path',{d:'M395 508 Q548 452 668 532 L718 666 L402 674 Q465 596 395 508 Z',fill:'url(#atlasHillN)',opacity:.9});
+ // Eastern ocean with traditional coastal wave curls (海水纹)
+ shape('path',{d:'M916 0 Q872 162 924 268 T908 438 Q896 525 948 568 L1000 690 L1000 0 Z',fill:'url(#atlasSea)'});
+ for(const [wx,wy]of[[945,140],[932,235],[958,315],[928,415],[956,498],[942,595]]){
+  shape('path',{d:`M${wx-22} ${wy} q11 -6 22 0 t22 0 M${wx-14} ${wy+7} q11 -5 22 0`,fill:'none',stroke:'#6d979a','stroke-width':1.1,opacity:.46});
  }
- const labels=[['西域雪山',172,38],['关陇山道',455,40],['嵩山古寺',748,65],['川江渡口',167,310],['中原市井',560,275],['江南水乡',830,285],['巴蜀云山',215,510],['江汉道山',535,510],['沿海与远洋',850,510]];
- for(const [title,x,y]of labels){const t=shape('text',{x,y,fill:'#6c7d63','font-size':17,'font-family':'serif','letter-spacing':4,'text-anchor':'middle',opacity:'.78'});t.textContent=title;}
+ // Winding main river & mountain tributaries
+ shape('path',{d:'M112 325 Q162 402 282 390 T462 460 Q652 398 784 466 T992 512',fill:'none',stroke:'#84aba8','stroke-width':13,'stroke-linecap':'round',opacity:.52});
+ shape('path',{d:'M112 325 Q162 402 282 390 T462 460 Q652 398 784 466 T992 512',fill:'none',stroke:'#d7e7e0','stroke-width':4.5,'stroke-linecap':'round',opacity:.85});
+ shape('path',{d:'M475 245 Q515 320 490 448 M688 228 Q720 330 745 452',fill:'none',stroke:'#91b5b2','stroke-width':4.2,'stroke-linecap':'round',opacity:.45});
+ // Ink-and-mineral painted mountain clusters (青绿峰峦)
+ for(const [x,y,n,snow]of[[68,94,5,true],[268,78,5,false],[352,186,4,false],[610,96,5,false],[108,522,4,false],[418,540,4,false],[708,332,3,false]]){
+  for(let i=0;i<n;i++){
+   const px=x+i*23,py=y+Math.sin(i*1.65)*14,h=22+((i*7)%12),w=21+((i*5)%9);
+   shape('path',{d:`M${px-w} ${py+18} Q${px-w*.35} ${py-h*.45} ${px} ${py-h} Q${px+w*.38} ${py-h*.4} ${px+w} ${py+18} Z`,fill:snow?'#9cb4ac':'#8da88c',opacity:.28});
+   shape('path',{d:`M${px-w} ${py+18} Q${px-w*.35} ${py-h*.45} ${px} ${py-h} Q${px+w*.38} ${py-h*.4} ${px+w} ${py+18}`,fill:'none',stroke:'#6d8068','stroke-width':1.25,opacity:.55});
+   if(snow)shape('path',{d:`M${px-7} ${py-h+9} L${px} ${py-h} L${px+7} ${py-h+9} Q${px} ${py-h+6} ${px-7} ${py-h+9} Z`,fill:'#f7f6ef',opacity:.7});
+  }
+ }
+ // Drifting valley mist bands
+ for(const [mx,my,mw,mh]of[[110,162,180,22],[490,148,210,20],[715,195,170,18],[225,452,190,22],[575,492,200,20]]){
+  shape('ellipse',{cx:mx,cy:my,rx:mw*.5,ry:mh*.5,fill:'url(#atlasMist)',opacity:.78});
+ }
+ const labels=[['西域雪山',172,42],['关陇山道',455,44],['嵩山古寺',748,68],['川江渡口',167,308],['中原市井',560,275],['江南水乡',824,282],['巴蜀云山',215,510],['江汉道山',535,510],['沿海与远洋',846,512]];
+ for(const [title,x,y]of labels){const t=shape('text',{x,y,fill:'#62735c','font-size':16,'font-family':'"Kaiti SC","STKaiti","Songti SC",serif','letter-spacing':5,'text-anchor':'middle',opacity:'.72'});t.textContent=title;}
  const roads=shape('g',{}),roadNodes=[];
  for(const [a,b,kind]of ROADS){const p=placeById(a),q=placeById(b),dx=q.x-p.x,dy=q.y-p.y,bend=Math.min(45,Math.hypot(dx,dy)*.14),mx=(p.x+q.x)/2-dy/Math.max(1,Math.hypot(dx,dy))*bend,my=(p.y+q.y)/2+dx/Math.max(1,Math.hypot(dx,dy))*bend;
-  const open=!!(p.region&&q.region),n=shape('path',{d:`M${p.x} ${p.y} Q${mx} ${my} ${q.x} ${q.y}`,fill:'none',stroke:kind==='water'?'#7d9da2':'#a6aa91','stroke-width':open?2:1.3,'stroke-dasharray':open?'none':kind==='water'?'7 5':'3 5',opacity:'.75'},roads);roadNodes.push({a,b,n,open,kind});}
- shape('path',{d:'M945 80 L945 35 M936 49 L945 35 L954 49',stroke:'#6f7b68','stroke-width':1.4,fill:'none'});shape('text',{x:945,y:100,'text-anchor':'middle',fill:'#6f7b68','font-size':13}).textContent='北';
+  const open=!!(p.region&&q.region),n=shape('path',{d:`M${p.x} ${p.y} Q${mx} ${my} ${q.x} ${q.y}`,fill:'none',stroke:kind==='water'?'#6d969d':'#9b9374','stroke-width':open?2.1:1.3,'stroke-dasharray':open?'none':kind==='water'?'7 5':'3 5',opacity:'.78'},roads);roadNodes.push({a,b,n,open,kind});}
+ // Traditional vermilion scroll compass seal
+ shape('rect',{x:929,y:28,width:32,height:54,rx:3,fill:'#f5efe0',stroke:'#a34937','stroke-width':1.1,opacity:.82});
+ shape('path',{d:'M945 64 L945 36 M938 46 L945 36 L952 46',stroke:'#9a4433','stroke-width':1.4,fill:'none'});
+ shape('text',{x:945,y:77,'text-anchor':'middle',fill:'#9a4433','font-size':12,'font-family':'"Kaiti SC","STKaiti",serif'}).textContent='北';
  for(const p of PLACES){const b=document.createElement('button');b.className='atlas-place'+(!p.region?' planned':'');b.dataset.place=p.id;b.style.left=p.x/10+'%';b.style.top=p.y/6.9+'%';const name=document.createElement('span');name.textContent=p.name;const status=document.createElement('small');b.append(name,status);canvas.append(b);buttons.set(p.id,b);
   b.addEventListener('click',()=>{if(!suppressClick)select(p.id);});b.addEventListener('focus',()=>select(p.id));
   b.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();const v={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];let best=null,score=Infinity;

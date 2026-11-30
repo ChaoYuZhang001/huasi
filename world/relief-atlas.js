@@ -62,7 +62,7 @@ function createCloudTexture(T) {
 }
 
 function makeQingluTerrainMaterial(T) {
-  const mat=new T.MeshStandardMaterial({color:0xffffff,roughness:.92,metalness:.02});
+  const mat=new T.MeshStandardMaterial({color:0xffffff,roughness:.92,metalness:.02,side:T.DoubleSide});
   mat.onBeforeCompile=shader=>{
     shader.vertexShader=`varying vec3 qWPos;varying vec3 qWNrm;\n`+shader.vertexShader
       .replace('#include <project_vertex>',`#include <project_vertex>
@@ -78,18 +78,19 @@ function makeQingluTerrainMaterial(T) {
         float h=qWPos.y;
         float up=clamp(abs(qWNrm.y),0.0,1.0);
         float slope=1.0-smoothstep(0.62,0.92,up);
-        float n1=qNoise(qWPos.xz*0.012);
-        float n2=qNoise(qWPos.xz*0.045+vec2(4.2,1.7));
-        float brush=n1*0.65+n2*0.35;
+        float n1=qNoise(qWPos.xz*0.011);
+        float n2=qNoise(qWPos.xz*0.042+vec2(4.2,1.7));
+        float n3=qNoise(qWPos.xz*0.0045-vec2(2.1,5.3));
+        float brush=n1*0.62+n2*0.38;
 
         // Qinglü-Shanshui (青绿山水 · 千里江山图) mineral pigment elevation bands
-        vec3 shore=vec3(0.66,0.62,0.47);
-        vec3 plain=vec3(0.45,0.58,0.40);
-        vec3 foothill=vec3(0.24,0.46,0.34);
-        vec3 highland=vec3(0.18,0.38,0.40);
-        vec3 ridge=vec3(0.36,0.49,0.45);
-        vec3 cliff=vec3(0.55,0.48,0.36);
-        vec3 snow=vec3(0.92,0.95,0.94);
+        vec3 shore=vec3(0.68,0.64,0.49);
+        vec3 plain=vec3(0.47,0.60,0.42);
+        vec3 foothill=vec3(0.24,0.47,0.35);
+        vec3 highland=vec3(0.17,0.39,0.41);
+        vec3 ridge=vec3(0.32,0.48,0.44);
+        vec3 cliff=vec3(0.56,0.48,0.35);
+        vec3 snow=vec3(0.93,0.95,0.94);
 
         vec3 col=mix(shore,plain,smoothstep(-3.2,4.5,h));
         col=mix(col,foothill,smoothstep(8.0,36.0,h));
@@ -106,20 +107,120 @@ function makeQingluTerrainMaterial(T) {
         col=mix(col,snow,clamp(max(westSnow,highSnow)*smoothstep(0.42,0.82,up),0.0,0.92));
 
         // Painterly mineral pigment variation & valley ink depth
-        col*=0.88+0.22*brush;
-        float valleyAo=smoothstep(-4.0,20.0,h);
-        col=mix(col*vec3(0.84,0.88,0.86),col,0.35+0.65*valleyAo);
+        col*=0.87+0.24*brush;
+        float valleyAo=smoothstep(-4.0,22.0,h);
+        col=mix(col*vec3(0.84,0.89,0.86),col,0.38+0.62*valleyAo);
 
         // Crisp Song-scroll topographic contour ink lines every 10m
         float level=h/10.0;
         float fw=fwidth(level);
         float contour=1.0-smoothstep(0.0,max(fw*1.15,0.014),abs(fract(level+0.5)-0.5));
         float contourVis=contour*smoothstep(0.002,0.032,fw)*(1.0-0.65*westSnow);
-        col*=1.0-0.14*contourVis;
+        col*=1.0-0.13*contourVis;
+
+        // Soft organic Song-scroll mist feather along outer continent borders
+        // and natural rounded coastline for the offshore island (海岛远行)
+        float islandDist=length(qWPos.xz-vec2(960.0,480.0))+(n1-0.5)*22.0+(n2-0.5)*10.0;
+        float islandMask=1.0-smoothstep(42.0,66.0,islandDist);
+        float onIslandPad=step(885.0,qWPos.x)*step(385.0,qWPos.z);
+        if(onIslandPad>0.5&&islandMask<0.02)discard;
+        float warp=(n3-0.5)*78.0+(n1-0.5)*34.0;
+        float edgeX=smoothstep(795.0,885.0,abs(qWPos.x)+warp);
+        float edgeN=smoothstep(420.0,492.0,-qWPos.z+warp*0.7);
+        float edgeS=smoothstep(428.0,492.0,qWPos.z+warp*0.65);
+        float edgeMist=clamp(max(edgeX,max(edgeN,edgeS))*(1.0-onIslandPad),0.0,0.86);
+        vec3 scrollPaper=vec3(0.865,0.882,0.832);
+        col=mix(col,scrollPaper,edgeMist);
+        if(onIslandPad>0.5){
+          vec3 coastShore=vec3(0.72,0.68,0.54);
+          col=mix(coastShore,col,smoothstep(0.05,0.48,islandMask));
+        }
 
         diffuseColor.rgb=col;`);
   };
-  mat.customProgramCacheKey=()=>'sansi-qinglu-terrain-v2';
+  mat.customProgramCacheKey=()=>'sansi-qinglu-terrain-v4';
+  return mat;
+}
+
+function makeScrollSeaMaterial(T, timeUniform) {
+  const mat=new T.MeshBasicMaterial({color:0xffffff,depthWrite:true});
+  mat.onBeforeCompile=shader=>{
+    shader.uniforms.uMapTime=timeUniform;
+    shader.vertexShader=`varying vec3 sWPos;\n`+shader.vertexShader
+      .replace('#include <project_vertex>',`#include <project_vertex>\n sWPos=(modelMatrix*vec4(transformed,1.0)).xyz;`);
+    shader.fragmentShader=`uniform float uMapTime;varying vec3 sWPos;
+      float sHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+      float sNoise(vec2 p){
+        vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
+        return mix(mix(sHash(i),sHash(i+vec2(1.,0.)),f.x),mix(sHash(i+vec2(0.,1.)),sHash(i+vec2(1.,1.)),f.x),f.y);
+      }\n`+shader.fragmentShader
+      .replace('#include <color_fragment>',`#include <color_fragment>
+        vec3 paper=vec3(0.874,0.890,0.839);
+        float grain=sNoise(sWPos.xz*0.035)*0.028+sNoise(sWPos.xz*0.008)*0.032-0.03;
+        paper+=vec3(grain*0.8,grain*0.9,grain*0.6);
+
+        // Organic eastern & southeastern coastal sea + southern river estuary
+        float coastNoise=(sNoise(sWPos.xz*0.0045)-0.5)*150.0;
+        float eastSea=smoothstep(650.0,920.0,sWPos.x+sWPos.z*0.28+coastNoise);
+        float southBay=smoothstep(390.0,520.0,sWPos.z+coastNoise*0.5)*smoothstep(-160.0,260.0,sWPos.x+coastNoise*0.5);
+        float outerFade=1.0-smoothstep(1080.0,1620.0,length((sWPos.xz-vec2(180.0,120.0))*vec2(0.85,1.25)));
+        float seaMask=clamp(max(eastSea,southBay)*outerFade,0.0,1.0);
+
+        float w1=sin(sWPos.z*0.055-uMapTime*1.1+sin(sWPos.x*0.035)*1.8);
+        float w2=cos(sWPos.x*0.048+sWPos.z*0.03-uMapTime*0.8);
+        float crest=smoothstep(0.62,0.98,0.5+0.26*w1+0.24*w2);
+        vec3 seaShallow=vec3(0.55,0.72,0.71);
+        vec3 seaDeep=vec3(0.36,0.59,0.62);
+        vec3 seaCol=mix(seaShallow,seaDeep,smoothstep(0.25,0.92,seaMask));
+        seaCol=mix(seaCol,vec3(0.84,0.91,0.87),crest*0.28);
+
+        diffuseColor.rgb=mix(paper,seaCol,seaMask*0.86);`);
+  };
+  mat.customProgramCacheKey=()=>'sansi-scroll-sea-v1';
+  return mat;
+}
+
+function makeFerryTownMaterial(T) {
+  const mat=new T.MeshStandardMaterial({color:0xffffff,roughness:.84,metalness:.03});
+  mat.onBeforeCompile=shader=>{
+    shader.vertexShader=`varying vec3 yWPos;varying vec3 yWNrm;\n`+shader.vertexShader
+      .replace('#include <project_vertex>',`#include <project_vertex>
+        yWPos=(modelMatrix*vec4(transformed,1.0)).xyz;
+        yWNrm=normalize(mat3(modelMatrix)*objectNormal);`);
+    shader.fragmentShader=`varying vec3 yWPos;varying vec3 yWNrm;\n`+shader.fragmentShader
+      .replace('#include <color_fragment>',`#include <color_fragment>
+        float h=yWPos.y;
+        float up=clamp(abs(yWNrm.y),0.0,1.0);
+        vec3 quayStone=vec3(0.71,0.68,0.60);
+        vec3 plasterWall=vec3(0.87,0.84,0.76);
+        vec3 slateRoof=vec3(0.22,0.31,0.34);
+        vec3 timberBeam=vec3(0.42,0.29,0.19);
+        float tileRib=0.92+0.08*sin(yWPos.x*2.4+yWPos.z*2.4);
+        vec3 col=mix(quayStone,plasterWall,smoothstep(0.4,1.6,h));
+        col=mix(col,timberBeam,smoothstep(2.6,3.4,h)*(1.0-up)*0.35);
+        float isRoof=smoothstep(3.4,4.8,h)*smoothstep(0.35,0.78,up);
+        col=mix(col,slateRoof*tileRib,isRoof);
+        diffuseColor.rgb=col;`);
+  };
+  mat.customProgramCacheKey=()=>'sansi-ferry-jiangnan-v1';
+  return mat;
+}
+
+function makeTrailMaterial(T) {
+  const mat=new T.MeshStandardMaterial({
+    color:0xc3b088,roughness:.92,metalness:.0,transparent:true,opacity:.74,
+    polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2
+  });
+  mat.onBeforeCompile=shader=>{
+    shader.vertexShader=`varying vec3 tWPos;\n`+shader.vertexShader
+      .replace('#include <project_vertex>',`#include <project_vertex>\n tWPos=(modelMatrix*vec4(transformed,1.0)).xyz;`);
+    shader.fragmentShader=`varying vec3 tWPos;\n`+shader.fragmentShader
+      .replace('#include <color_fragment>',`#include <color_fragment>
+        float wear=0.88+0.14*sin(tWPos.x*0.09)*cos(tWPos.z*0.09);
+        vec3 stoneTrail=mix(vec3(0.73,0.66,0.50),vec3(0.66,0.63,0.52),smoothstep(12.0,75.0,tWPos.y));
+        diffuseColor.rgb=stoneTrail*wear;`);
+  };
+  mat.customProgramCacheKey=()=>'sansi-scroll-trail-v1';
   return mat;
 }
 
@@ -212,8 +313,14 @@ export function reliefAtlas(T, panel, places, choose, playerPosition, hooks={}) 
   function buildClouds() {
     const tex=createCloudTexture(T);
     const placements=[
-      [-520,126,-330,290,115,0.42],[-160,118,-360,320,120,0.36],[260,124,-340,300,112,0.38],
-      [620,112,-210,270,105,0.32],[-340,104,40,260,100,0.26],[410,98,170,280,108,0.24]
+      // High-altitude drifting mountain clouds across the peaks
+      [-560,136,-330,360,140,0.44],[-180,124,-390,390,145,0.38],[260,128,-370,360,135,0.40],
+      [640,118,-230,330,125,0.35],[-340,104,40,300,115,0.24],[420,98,170,310,115,0.22],
+      // Soft Song-scroll perimeter cloud banks dissolving the rectangular continent edges
+      [-860,92,-380,440,220,0.72],[-890,62,-60,420,280,0.68],[-870,56,280,440,260,0.70],
+      [-520,66,-510,480,220,0.66],[0,56,-525,520,210,0.64],[520,88,-500,480,230,0.68],
+      [-580,38,495,520,210,0.66],[-150,24,505,460,190,0.62],[340,34,515,480,200,0.58],
+      [895,62,-160,360,260,0.54],[910,48,140,340,240,0.46],[1040,36,490,340,220,0.42]
     ];
     for (const [x,y,z,sx,sz,op] of placements) {
       const m=new T.Mesh(
@@ -221,9 +328,119 @@ export function reliefAtlas(T, panel, places, choose, playerPosition, hooks={}) 
         new T.MeshBasicMaterial({map:tex,transparent:true,opacity:op,depthWrite:false})
       );
       m.position.set(x,y,z);
-      m.userData={baseX:x,speed:3.2+Math.abs(x%17)*0.18,span:140};
+      m.userData={baseX:x,speed:2.4+Math.abs(x%17)*0.14,span:95};
       scene.add(m);
       clouds.push(m);
+    }
+  }
+
+  function buildScenicForests(root, terrainMeshes) {
+    // Sample real terrain height from 00_Topography so every instanced grove tree
+    // and lantern sits flush on the actual hillside without floating or sinking.
+    const cols=64, rows=40, x0=-900, x1=1020, z0=-520, z1=560;
+    const grid=new Float32Array(cols*rows).fill(-999);
+    const v=new T.Vector3();
+    for (const mesh of terrainMeshes) {
+      mesh.updateWorldMatrix(true,false);
+      const pos=mesh.geometry?.attributes?.position;
+      if (!pos) continue;
+      for (let i=0;i<pos.count;i++) {
+        v.fromBufferAttribute(pos,i).applyMatrix4(mesh.matrixWorld);
+        const cx=Math.floor((v.x-x0)/(x1-x0)*(cols-1));
+        const cz=Math.floor((v.z-z0)/(z1-z0)*(rows-1));
+        if (cx>=0&&cx<cols&&cz>=0&&cz<rows) {
+          const idx=cz*cols+cx;
+          if (v.y>grid[idx]) grid[idx]=v.y;
+        }
+      }
+    }
+    const sampleH=(x,z)=>{
+      const cx=Math.max(0,Math.min(cols-1,Math.round((x-x0)/(x1-x0)*(cols-1))));
+      const cz=Math.max(0,Math.min(rows-1,Math.round((z-z0)/(z1-z0)*(rows-1))));
+      const h=grid[cz*cols+cx];
+      return h>-900?h:null;
+    };
+
+    const pineSpots=[], ginkgoSpots=[], lanternPos=[];
+    let seed=1337;
+    const rand=()=>{ seed=(Math.imul(seed,1664525)+1013904223)|0; return (seed>>>0)/4294967296; };
+    for (const [regionId,[ax,az]] of Object.entries(WHITEBOX_ANCHORS)) {
+      const isSummit=Boolean(SUMMITS[regionId]);
+      const count=isSummit?34:24;
+      for (let i=0;i<count;i++) {
+        const ang=rand()*Math.PI*2;
+        const rad=30+rand()*68;
+        const x=ax+Math.cos(ang)*rad;
+        const z=az+Math.sin(ang)*rad;
+        if (Math.abs(x)>830&&regionId!=='island') continue;
+        if (Math.abs(z)>440&&regionId!=='island') continue;
+        const h=sampleH(x,z);
+        if (h===null || h<1.2) continue;
+        const s=5.0+rand()*5.8;
+        if (rand()<0.22) ginkgoSpots.push([x,h,z,s*0.92]);
+        else pineSpots.push([x,h,z,s]);
+      }
+      const centerH=sampleH(ax,az);
+      if (centerH!==null) {
+        for (let k=0;k<3;k++) {
+          const a=k*2.1+rand()*0.6, d=8+rand()*18;
+          lanternPos.push(ax+Math.cos(a)*d, centerH+7+rand()*3, az+Math.sin(a)*d);
+        }
+      }
+    }
+    const dummy=new T.Object3D(), col=new T.Color();
+    if (pineSpots.length) {
+      // Soft rounded Qinglü pine silhouette matching the native forest massing palette
+      const pineGeo=new T.DodecahedronGeometry(1.0,1);
+      pineGeo.scale(1.05,1.25,1.05);
+      pineGeo.translate(0,0.95,0);
+      const pineMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.94,metalness:.0});
+      const pineMesh=new T.InstancedMesh(pineGeo,pineMat,pineSpots.length);
+      pineMesh.name='relief-scenic-pines';
+      pineMesh.castShadow=false;pineMesh.receiveShadow=true;
+      pineSpots.forEach(([x,y,z,s],i)=>{
+        dummy.position.set(x,y-1.6,z);
+        dummy.rotation.set((rand()-0.5)*0.12,rand()*6.28,(rand()-0.5)*0.12);
+        const sc=s*0.68;
+        dummy.scale.set(sc,sc*(0.9+rand()*0.32),sc);
+        dummy.updateMatrix();
+        pineMesh.setMatrixAt(i,dummy.matrix);
+        const shade=0.72+rand()*0.34;
+        col.setRGB(0.14*shade,0.29*shade,0.19*shade);
+        pineMesh.setColorAt(i,col);
+      });
+      pineMesh.computeBoundingSphere();
+      root.add(pineMesh);
+    }
+    if (ginkgoSpots.length) {
+      const gGeo=new T.DodecahedronGeometry(1.0,1);
+      gGeo.scale(1.18,0.88,1.18);
+      gGeo.translate(0,0.82,0);
+      const gMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.92,metalness:.0});
+      const gMesh=new T.InstancedMesh(gGeo,gMat,ginkgoSpots.length);
+      gMesh.name='relief-scenic-ginkgos';
+      gMesh.castShadow=false;gMesh.receiveShadow=true;
+      ginkgoSpots.forEach(([x,y,z,s],i)=>{
+        dummy.position.set(x,y-1.5,z);
+        dummy.rotation.set(0,rand()*6.28,0);
+        const sc=s*0.62;
+        dummy.scale.set(sc,sc*0.86,sc);
+        dummy.updateMatrix();
+        gMesh.setMatrixAt(i,dummy.matrix);
+        const warm=rand();
+        col.setRGB(0.46+warm*0.18,0.42+warm*0.14,0.18+warm*0.06);
+        gMesh.setColorAt(i,col);
+      });
+      gMesh.computeBoundingSphere();
+      root.add(gMesh);
+    }
+    if (lanternPos.length) {
+      const lGeo=new T.BufferGeometry();
+      lGeo.setAttribute('position',new T.Float32BufferAttribute(lanternPos,3));
+      const lMat=new T.PointsMaterial({color:0xffd47a,size:5.0,sizeAttenuation:false,transparent:true,opacity:0.62,depthWrite:false});
+      const pts=new T.Points(lGeo,lMat);
+      pts.name='relief-village-lanterns';
+      root.add(pts);
     }
   }
 
@@ -488,31 +705,30 @@ export function reliefAtlas(T, panel, places, choose, playerPosition, hooks={}) 
 
   function applyQingluMaterials(root) {
     const matTerrain=makeQingluTerrainMaterial(T);
-    const matSection=new T.MeshStandardMaterial({color:0x605b4e,roughness:.95,metalness:.03});
+    const matScrollSea=makeScrollSeaMaterial(T,uMapTime);
+    const matFerryTown=makeFerryTownMaterial(T);
     const matRiver=makeRiverMaterial(T,uMapTime);
     const matForestTiers=[
-      makeForestMaterial(T,0x2e583b),
-      makeForestMaterial(T,0x3c6844),
-      makeForestMaterial(T,0x4d7447)
+      makeForestMaterial(T,0x295238),
+      makeForestMaterial(T,0x376442),
+      makeForestMaterial(T,0x497146)
     ];
-    const matRoad=new T.MeshStandardMaterial({
-      color:0xc9964f,roughness:.88,metalness:.04,
-      polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2
-    });
-    const matPad=new T.MeshStandardMaterial({color:0x8c987c,roughness:.94,metalness:.0});
-    const matRoofSlate=new T.MeshStandardMaterial({color:0x32484d,roughness:.68,metalness:.10});
-    const matRoofVermilion=new T.MeshStandardMaterial({color:0x8f392c,roughness:.66,metalness:.10});
-    const matRoofRidge=new T.MeshStandardMaterial({color:0xc79a4a,roughness:.48,metalness:.36});
-    const matTimber=new T.MeshStandardMaterial({color:0x6d4a31,roughness:.82,metalness:.04});
-    const matWallPlaster=new T.MeshStandardMaterial({color:0xded4be,roughness:.88,metalness:.0});
-    const matWallTemple=new T.MeshStandardMaterial({color:0x9b3e30,roughness:.84,metalness:.02});
-    const matStone=new T.MeshStandardMaterial({color:0xc7beaa,roughness:.86,metalness:.02});
-    const matStatue=new T.MeshStandardMaterial({color:0xcfa14b,roughness:.38,metalness:.62});
+    const matRoad=makeTrailMaterial(T);
+    const matRoofSlate=new T.MeshStandardMaterial({color:0x2e454a,roughness:.66,metalness:.10});
+    const matRoofJade=new T.MeshStandardMaterial({color:0x2c5658,roughness:.62,metalness:.14});
+    const matRoofVermilion=new T.MeshStandardMaterial({color:0x8c3a2d,roughness:.66,metalness:.10});
+    const matRoofRidge=new T.MeshStandardMaterial({color:0xc99c4c,roughness:.46,metalness:.36});
+    const matTimber=new T.MeshStandardMaterial({color:0x765338,roughness:.82,metalness:.04});
+    const matWallPlaster=new T.MeshStandardMaterial({color:0xe5dcc8,roughness:.88,metalness:.0});
+    const matWallTemple=new T.MeshStandardMaterial({color:0x9c4031,roughness:.84,metalness:.02});
+    const matStone=new T.MeshStandardMaterial({color:0xcec5b1,roughness:.86,metalness:.02});
+    const matStatue=new T.MeshStandardMaterial({color:0xd1a34d,roughness:.38,metalness:.62});
     const matVehicle=new T.MeshStandardMaterial({color:0x6a4932,roughness:.76,metalness:.08});
     const matFigure=new T.MeshStandardMaterial({color:0x4b5c64,roughness:.84,metalness:.0});
     const matProp=new T.MeshStandardMaterial({color:0x8f7958,roughness:.82,metalness:.06});
 
     let forestIdx=0, riverIdx=0;
+    const terrainMeshes=[];
     root.traverse(o=>{
       const path=ancestryOf(o);
       if (/角色\s*·\s*八人可选|角色三视图审查台/.test(path)) {
@@ -520,40 +736,57 @@ export function reliefAtlas(T, panel, places, choose, playerPosition, hooks={}) 
         return;
       }
       if (!o.isMesh) return;
+      // Several southern waystop meshes in the whitebox GLB omit vertex normals;
+      // computing normals prevents MeshStandardMaterial from shading them pitch black.
+      const hadNoNormals=!o.geometry?.attributes?.normal;
+      if (hadNoNormals && o.geometry?.attributes?.position) {
+        o.geometry.computeVertexNormals();
+      }
       const matName=Array.isArray(o.material)?(o.material[0]?.name||''):(o.material?.name||'');
       const role=classifyWorldPart(path,matName);
-      if (role==='review') { o.visible=false; return; }
+      if (role==='review' || role==='section') { o.visible=false; return; }
       o.castShadow=role!=='water'&&role!=='road'&&role!=='pad';
       o.receiveShadow=true;
 
-      if (role==='terrain') o.material=matTerrain;
-      else if (role==='section') o.material=matSection;
+      if (/05_Yanhui_Ferry/.test(path) || (hadNoNormals && /^(西域织市|石关驿|峡口山寨|双溪渡|柳巷拳馆|竹溪铁铺|芦湾水驿|盐湾集|海门船行|海岛远行)$/.test(path))) {
+        o.material=matFerryTown;
+      }
+      else if (role==='terrain') { o.material=matTerrain; terrainMeshes.push(o); }
+      else if (role==='pad') {
+        // Blend settlement base pads seamlessly into Qinglü-Shanshui mountain pigment
+        // instead of stamping hard rectangular khaki slabs onto the hillsides.
+        o.material=matTerrain;
+        terrainMeshes.push(o);
+        if (/竹溪铁铺/.test(path)) o.position.y-=0.18;
+      }
       else if (role==='water') {
         o.material=matRiver;
-        if (riverIdx++>0) o.position.y+=0.08;
+        if (riverIdx++>0) o.position.y+=0.14;
       }
       else if (role==='forest') o.material=matForestTiers[(forestIdx++)%matForestTiers.length];
-      else if (role==='road') { o.material=matRoad; o.position.y+=0.26; }
-      else if (role==='pad') o.material=matPad;
+      else if (role==='road') { o.material=matRoad; o.position.y+=0.22; }
       else if (role==='roof') {
         if (/屋脊/.test(path)) o.material=matRoofRidge;
-        else if (/少林|武当|峨眉|石灯院/.test(path)) o.material=matRoofVermilion;
+        else if (/武当|峨眉/.test(path)) o.material=matRoofJade;
+        else if (/少林|石灯院/.test(path)) o.material=matRoofVermilion;
         else o.material=matRoofSlate;
       }
       else if (role==='timber') o.material=matTimber;
-      else if (role==='wall') o.material=/少林|峨眉|财神/.test(path)?matWallTemple:matWallPlaster;
+      else if (role==='wall') o.material=/少林|石灯院|财神/.test(path)?matWallTemple:matWallPlaster;
       else if (role==='stone') o.material=matStone;
       else if (role==='statue') o.material=matStatue;
       else if (role==='vehicle') o.material=matVehicle;
       else if (role==='figure') o.material=matFigure;
       else o.material=matProp;
     });
-    // Add serene coastal eastern sea beneath the offshore island anchor (海岛远行)
-    const sea=new T.Mesh(new T.PlaneGeometry(340,340).rotateX(-Math.PI/2),matRiver);
-    sea.name='relief-eastern-sea';
-    sea.position.set(950,-4.2,445);
-    sea.receiveShadow=true;
-    root.add(sea);
+    // Vast seamless Qinglü scroll-sea & rice-paper mist backdrop added to scene
+    // so continent bounds stay tightly framed around the landmass.
+    const sea=new T.Mesh(new T.PlaneGeometry(5400,3600).rotateX(-Math.PI/2),matScrollSea);
+    sea.name='relief-scroll-sea';
+    sea.position.set(160,-4.4,60);
+    sea.receiveShadow=false;
+    scene.add(sea);
+    if (usingWhitebox && terrainMeshes.length) buildScenicForests(root, terrainMeshes);
   }
 
   async function load(){

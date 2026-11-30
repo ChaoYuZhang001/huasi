@@ -219,6 +219,26 @@ export function buildHighroad(b,{root,on,card,survey,walkers,riverCase}){
   b.pine(s.x-9,surfaceAt(s.x-9,-15)-.04,-15,6.6);b.boulder(s.x+8.7,surfaceAt(s.x+8.7,-12)-.3,-12,1.35);
   b.shrub(s.x+7.6,surfaceAt(s.x+7.6,-10)-.05,-10,1.1);
  }
+ // Scenic wayside timber rest pavilions (驿道凉亭) & carved stone mileposts between stations,
+ // kept strictly off the 7m road corridor so walking, riding and carriage routes stay untouched.
+ for(const px of [-500,-100,100,500]){
+  const pz=7.4,py=surfaceAt(px,pz);
+  if(Math.abs(pz-riverZ(px))<5.5)continue;
+  at(px,py,pz);
+  B(4.2,.24,4.2,0,0,0,M.ashlar,false);
+  for(const sx of [-1.6,1.6])for(const sz of [-1.6,1.6])C(.09,.11,2.85,sx,.24,sz,M.woodDark,false,8);
+  b.roof?.(5.4,5.4,1.5,.45,0,3.15,0);
+  B(2.2,.10,.48,0,.64,1.15,M.woodDark,false);
+  b.lantern?.(px+2.8,py,pz-2.2);
+ }
+ for(let mx=STATIONS[0].x+100;mx<STATIONS.at(-1).x;mx+=200){
+  const my=surfaceAt(mx,-5.2);
+  at(mx,my,-5.2);
+  B(.52,.18,.42,0,0,0,M.ashlar,false);
+  B(.34,1.25,.22,0,.18,0,M.stele,false);
+  b.boulder(mx-2.6,surfaceAt(mx-2.6,-6.8)-.25,-6.8,1.15);
+  b.pine(mx+3.4,surfaceAt(mx+3.4,-9.5)-.05,-9.5,6.4);
+ }
  // Keep a small stream of travellers on the shared trunk. They stay on the
  // verges so the road remains open, but make the caravan and lamp events
  // visible outside the town as well.

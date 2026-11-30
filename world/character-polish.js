@@ -93,11 +93,12 @@ vChWNrm = normalize( chWn );`);
       .replace('#include <common>', '#include <common>\nvarying vec3 vChWPos;\nvarying vec3 vChWNrm;')
       .replace('#include <tonemapping_fragment>', `{
   vec3 chV = normalize(cameraPosition - vChWPos);
-  vec3 chN = normalize(vChWNrm);
+  vec3 chN = normalize(vChWNrm) * (gl_FrontFacing ? 1.0 : -1.0);
   float chFres = pow(1.0 - clamp(abs(dot(chN, chV)), 0.0, 1.0), 2.5);
   float chUp = smoothstep(-0.3, 0.75, chN.y + 0.35);
   vec3 chSheenTint = mix(vec3(0.76, 0.80, 0.84), vec3(0.98, 0.91, 0.78), chUp);
-  gl_FragColor.rgb += chSheenTint * chFres * ${sheen.toFixed(3)} * (0.45 + 0.55 * chUp);
+  gl_FragColor.rgb *= gl_FrontFacing ? 1.0 : 0.62;
+  gl_FragColor.rgb += chSheenTint * chFres * ${sheen.toFixed(3)} * (0.45 + 0.55 * chUp) * (gl_FrontFacing ? 1.0 : 0.25);
 }
 #include <tonemapping_fragment>`);
   };

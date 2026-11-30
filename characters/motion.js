@@ -61,7 +61,7 @@ export function createFigureMotion(T,h) {
         const hip=new V(side*.1,.9-.45*s-(f.player?.068:.12)*w,0);
         const foot=new V(mix(side*.1,-side*.14,s),.08+cy.lift*w+.1*Math.abs(Math.sin(cy.pitch*w)),mix(cy.z*w,.25+i*.07,s)-.025);
         const r=solve(hip,foot,new V(side*s,0,1-s*.65)),k=r.knee.clone(),e=r.end.clone();
-        for(const [a,b,radius]of[[hip,k,f.player==='f'?.086:.108],[k,e,f.player==='f'?.073:.095]])for(let j=0;j<=12;j++)samples.push({p:a.clone().lerp(b,j/12),r:radius});
+        for(const [a,b,radius]of[[hip,k,f.player==='f'?.098:.118],[k,e,f.player==='f'?.085:.104]])for(let j=0;j<=12;j++)samples.push({p:a.clone().lerp(b,j/12),r:radius});
       }
       return samples;
     }
@@ -106,7 +106,7 @@ export function createFigureMotion(T,h) {
         }
         else if(sitting){tx=x*(1+.45*hem*sitting);ty=mix(y,.025+.475*v,sitting);tz=z*(1+.5*hem*sitting)+.07*hem*sitting;}
         else{ty=y+.012*hem;tz=z+Math.sin(phase)*clamp(x/.15,-1,1)*.035*hem;}
-        if(coverage&&v<.88)[tx,ty,tz]=wrap(tx,ty,tz,coverage);
+        if(coverage&&v<.94)[tx,ty,tz]=wrap(tx,ty,tz,coverage);
         tp.setXYZ(i,tx,ty,tz);
       }
       target.computeVertexNormals();const delta=new Float32Array(base.length),dn=new Float32Array(n.array.length);
@@ -143,8 +143,10 @@ export function createFigureMotion(T,h) {
   function walkingSkirt(geometry,scholar=false){
     const position=geometry.attributes.position,rest=position.array.slice();
     const restNormals=geometry.attributes.normal.array.slice();
-    const directions=32,rows=18,bottom=.32,top=.93;
     const hemHeight=position.getY(0);
+    let maxY=hemHeight;
+    for(let i=0;i<position.count;i++)maxY=Math.max(maxY,rest[i*3+1]);
+    const directions=48,rows=24,bottom=Math.min(.20,hemHeight-.03),top=scholar?.93:Math.min(1.06,maxY-.03);
     const support=new Float32Array(directions*rows);
     const dx=Array.from({length:directions},(_,i)=>Math.cos(i*TAU/directions));
     const dz=Array.from({length:directions},(_,i)=>Math.sin(i*TAU/directions));
@@ -158,7 +160,7 @@ export function createFigureMotion(T,h) {
       const pleat=((18*angle/directions)%1);
       const ridge=pleat<.2?1-pleat/.2:(pleat-.2)/.8;
       vertices.push({i,ring:Math.floor(row),up:row%1,col:Math.floor(angle),along:angle%1,
-        x:x/radius,z:z/radius,y,radius,fall:fall*fall,pleat:.025*fall*ridge});
+        x:x/radius,z:z/radius,y,radius,fall:fall*fall,pleat:.022*fall*ridge});
     }
     let active=false;
     const lastJoints=Array.from({length:6},()=>new V(Infinity,Infinity,Infinity));
@@ -183,25 +185,31 @@ export function createFigureMotion(T,h) {
       }
       active=true;support.fill(0);
       // Include the actual planted ankle on slopes and during turns. Samples
-      // above a hem ring support the falling fabric as well as their own ring.
+      // above a hem ring support the falling fabric as well as their own ring,
+      // with generous thigh & knee clearance so legs never clip through cloth.
+      const addSample=(x,y,z,radius)=>{
+        for(let r=0;r<rows;r++){
+          const height=mix(bottom,top,r/(rows-1)),dy=height-y;
+          if(dy>radius)break;
+          const clearance=dy>0?Math.sqrt(radius*radius-dy*dy):radius+dy*.11;
+          if(clearance<=0)continue;
+          for(let d=0;d<directions;d++){
+            const k=r*directions+d;
+            support[k]=Math.max(support[k],x*dx[d]+z*dz[d]+clearance);
+          }
+        }
+      };
       for(const leg of legs){
         const joints=[leg.hip.position,leg.kneePoint,leg.anklePoint];
         for(let segment=0;segment<2;segment++){
-          const from=joints[segment],to=joints[segment+1],radius=scholar?(segment===0?.115:.104):(segment===0?.095:.084);
-          for(let j=0;j<=8;j++){
-            const t=j/8,x=mix(from.x,to.x,t),y=mix(from.y,to.y,t),z=mix(from.z,to.z,t);
-            for(let r=0;r<rows;r++){
-              const height=mix(bottom,top,r/(rows-1)),dy=height-y;
-              if(dy>radius)break;
-              const clearance=dy>0?Math.sqrt(radius*radius-dy*dy):radius+dy*.13;
-              if(clearance<=0)continue;
-              for(let d=0;d<directions;d++){
-                const k=r*directions+d;
-                support[k]=Math.max(support[k],x*dx[d]+z*dz[d]+clearance);
-              }
-            }
+          const from=joints[segment],to=joints[segment+1],radius=scholar?(segment===0?.120:.108):(segment===0?.114:.096);
+          for(let j=0;j<=10;j++){
+            const t=j/10;
+            addSample(mix(from.x,to.x,t),mix(from.y,to.y,t),mix(from.z,to.z,t),radius);
           }
         }
+        // Extra bolster over the flexing knee cap during stairs/high strides.
+        addSample(leg.kneePoint.x,leg.kneePoint.y,leg.kneePoint.z,scholar?.126:.118);
       }
       // The upper pleats follow the knees; only the free lower cloth trails.
       // Its filtered direction stays in world space when a walker turns.
@@ -210,7 +218,7 @@ export function createFigureMotion(T,h) {
       for(const v of vertices){
         const rear=smooth(clamp(.5-.5*(v.x*dirX+v.z*dirZ),0,1));
         const free=v.fall*rear*drape;
-        const lift=free*(.103+.022*stepRise+.018*crossStep*v.x);
+        const lift=free*(.082+.014*stepRise+.012*crossStep*v.x);
         // Sample support at the displaced height as well as the original ring.
         const raised=clamp(v.ring+v.up+lift*(rows-1)/(top-bottom),0,rows-1.001);
         const colRow=Math.floor(raised),vertical=raised-colRow;
@@ -219,7 +227,7 @@ export function createFigureMotion(T,h) {
         const high=mix(support[k+directions+column],support[k+directions+next],v.along);
         const needed=mix(low,high,vertical)+v.pleat;
         const width=v.radius+Math.max(0,needed-v.radius)*Math.min(1,amount*2)
-          +free*(.125+.021*stepRise+.025*v.x*crossStep);
+          +free*(.096+.016*stepRise+.018*v.x*crossStep);
         position.setXYZ(v.i,v.x*width,v.y+lift,v.z*width);
       }
       position.needsUpdate=true;geometry.computeVertexNormals();
@@ -312,9 +320,18 @@ export function createFigureMotion(T,h) {
         }
         geo.translate(side*.10,y,0);pieces.push(geo);
         const pos=geo.attributes.position;
+        const lining=f.player==='f'?new T.Color(0x232734):null;
         for(let k=0;k<pos.count;k++){
-          const shinWeight=smooth(clamp((.56-pos.getY(k))/.16,0,1));
-          colors.push(tint.r,tint.g,tint.b);
+          const vy=pos.getY(k);
+          const shinWeight=smooth(clamp((.56-vy)/.16,0,1));
+          if(lining){
+            // Dark navy modesty under-culottes cover upper thighs above the knee
+            // so even low-angle cameras or stair climbs never expose bare thighs.
+            const cover=smooth(clamp((vy-.44)/.05,0,1));
+            colors.push(mix(tint.r,lining.r,cover),mix(tint.g,lining.g,cover),mix(tint.b,lining.b,cover));
+          }else{
+            colors.push(tint.r,tint.g,tint.b);
+          }
           const ankleWeight=geo.userData.ankleWeights?.[k%geo.userData.rings]||0;
           indices.push(bone,idx+1,ankleWeight?idx+2:0,0);
           weights.push(1-shinWeight,shinWeight-ankleWeight,ankleWeight,0);

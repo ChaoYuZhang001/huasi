@@ -174,23 +174,24 @@ export function buildTownFlora(THREE, root, excludeRects = []) {
   grassMesh.computeBoundingSphere();
   root.add(grassMesh);
 
-  // Graceful canal-side reed clusters along the river ledges (clear of bridges & piers)
+  // Natural irregular canal-side reed clusters (organic clumps rather than uniform rows)
   const reedSpots = [];
-  for (const [zSide, xRanges] of [
-    [-4.35, [[-50, -6.5], [6.5, 24.5], [45.5, 54]]],
-    [-9.65, [[-50, -6.5], [6.5, 33.5], [45.5, 54]]]
-  ]) {
-    for (const [x0, x1] of xRanges) {
-      for (let x = x0; x <= x1; x += 2.2) {
-        if (hash2(Math.round(x * 3), Math.round(zSide * 5), 903) > 0.72) continue;
-        reedSpots.push({
-          x: x + (hash2(Math.round(x), 11, 907) - 0.5) * 1.1,
-          y: -0.92,
-          z: zSide + (hash2(Math.round(x), 13, 911) - 0.5) * 0.45,
-          s: 0.95 + hash2(Math.round(x), 17, 919) * 0.55,
-          yaw: hash2(Math.round(x), 19, 929) * Math.PI * 2
-        });
-      }
+  const reedClusters = [
+    [-46, -4.4, 4], [-37, -9.5, 5], [-26, -4.3, 4], [-15.5, -9.6, 5], [-8.2, -4.5, 3],
+    [8.4, -9.5, 4], [15.2, -4.4, 5], [22.8, -9.6, 4], [29.4, -4.3, 3], [47.5, -4.4, 4], [51.2, -9.5, 4]
+  ];
+  for (const [cx, cz, count] of reedClusters) {
+    for (let k = 0; k < count; k++) {
+      const h1 = hash2(Math.round(cx * 3) + k, Math.round(cz * 5), 907);
+      const h2 = hash2(Math.round(cx * 3) + k, Math.round(cz * 5) + 7, 911);
+      const h3 = hash2(Math.round(cx * 3) + k, Math.round(cz * 5) + 13, 919);
+      reedSpots.push({
+        x: cx + (h1 - 0.5) * 3.4,
+        y: -0.94,
+        z: cz + (h2 - 0.5) * 0.72,
+        s: 0.78 + h3 * 0.72,
+        yaw: h1 * Math.PI * 2
+      });
     }
   }
   const reedGeo = makeCrossTuftGeometry(THREE, 0.88, 1.28);

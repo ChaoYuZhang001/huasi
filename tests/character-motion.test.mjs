@@ -257,3 +257,40 @@ test('the split scholar coat follows the sewn jacket through walking, sitting an
  }
  motion.dispose(f);
 });
+
+test('walking and sprinting skirt encloses thighs without clipping and shades upper-thigh lining',()=>{
+ const g=new T.Group(),upper=new T.Group(),head=new T.Group(),feet=new T.Group(),mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide});
+ const piece=()=>new T.Mesh(new T.BoxGeometry(.1,.1,.1),mat),limb=()=>{const a=new T.Group();a.add(piece());return a;};
+ const armL=limb(),armR=limb(),elbL=limb(),elbR=limb();armL.add(elbL);armR.add(elbR);head.add(piece());upper.add(piece(),head,armL,armR);feet.add(piece(),piece());
+ const profile=Array.from({length:20},(_,i)=>new T.Vector2(.245-.07*i/19,.21+.79*i/19));
+ const skirt=new T.Mesh(new T.LatheGeometry(profile,48),mat);g.add(upper,skirt,feet);
+ const f=motion.attach({player:'f',style:'lin',g,upper,head,feet,skirt,armL,armR,elbL,elbR,sit:0,bow:0,palms:0,swing:0,bob:0,moving:false},0xd4a88c);
+ const skin=f.motion.mesh,colAttr=skin.geometry.attributes.color,posAttr=skin.geometry.attributes.position;
+ let upperDark=0,lowerSkin=0;
+ for(let i=0;i<posAttr.count;i++){
+  const y=posAttr.getY(i),r=colAttr.getX(i);
+  if(y>.52){assert(r<.28,`upper thigh should wear dark modesty lining at y=${y}`);upperDark++;}
+  if(y>.12&&y<.35){assert(r>.55,`lower calf should preserve natural skin tone at y=${y}`);lowerSkin++;}
+ }
+ assert(upperDark>50&&lowerSkin>50);
+ const ray=new T.Raycaster(),orig=new T.Vector3(),dir=new T.Vector3(),pt=new T.Vector3();
+ for(const [dx,dz] of [[0,3.2/60],[0,10/60],[3.2/60,0],[0,-3.2/60]]){
+  f.g.position.set(0,0,0);f.motion.previous=null;f.moving=true;motion.step(f,1/60);
+  for(let step=0;step<48;step++){
+   f.g.position.x+=dx;f.g.position.z+=dz;motion.step(f,1/60);motion.pose(f);f.g.updateMatrixWorld(true);
+   if(step<16||step%6!==0)continue;
+   for(let i=0;i<posAttr.count;i+=14){
+    skin.getVertexPosition(i,pt);
+    if(pt.y<.42||pt.y>.90)continue;
+    const rLeg=Math.hypot(pt.x,pt.z);if(rLeg<.03)continue;
+    orig.set(0,pt.y,0).applyMatrix4(f.g.matrixWorld);
+    dir.set(pt.x/rLeg,0,pt.z/rLeg).transformDirection(f.g.matrixWorld);
+    ray.set(orig,dir);ray.far=2;
+    const hits=ray.intersectObject(skirt,false);
+    assert(hits.length>0,`thigh/knee exposed at y=${pt.y.toFixed(3)}`);
+    assert(rLeg<=hits[0].distance+.003,`thigh clips skirt by ${((rLeg-hits[0].distance)*1000).toFixed(1)}mm at y=${pt.y.toFixed(3)}`);
+   }
+  }
+ }
+ motion.dispose(f);
+});

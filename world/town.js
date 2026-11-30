@@ -5,6 +5,7 @@ import {townSurfaces} from './surfaces.js';
 import {layPaving} from './street-paving.js';
 import {buildRiverMarket} from './river-market.js';
 import {buildTownFlora} from './world-detail.js';
+import {buildMarketStalls, buildTownAmbience} from './town-ambience.js';
 export function* buildTown(b, a) {
   const {THREE, M, at, B, C, G, S, col, roof, hall, plaque, pine, bamboo,
     boulder, crate, sacks, cushion, lantern, rail, plight, ginkgo:baseGinkgo, shrub, lstring, wall} = b;
@@ -211,29 +212,10 @@ export function* buildTown(b, a) {
   a.npc('南门脚夫',[3.8,0,39],Math.PI,{robe:1,hat:true,bag:true},'南门的扁担和粗绳都在我这儿。要进街送货，先把货脚绑稳。');
   for(const x of [-1,1]){cushion(x,0,-43,Math.PI);a.rest(`town:tree:${x}`,point(x,0,-43),Math.PI,'树下歇脚');}
 
-  // Low shop awnings frame the market lane. Open sides and rear access
-  // stay usable; roofs are supported by posts, with goods on real counters.
-  function stall(x,z,r,text,wares){
-    at(x,0,z,r);B(4.5,.08,4.4,0,0,0,streetM);
-    for(const sx of [-2,2])for(const sz of [-1.6,1.6])C(.07,.09,2.85,sx,.08,sz,M.woodDark,true,8);
-    for(const sz of [-1.6,1.6])B(4.3,.15,.13,0,2.73,sz,M.woodDark,false);
-    // A shallow pitched fabric roof, with no false doorway or solid infill.
-    const cloth=new THREE.PlaneGeometry(4.8,4.2,4,4),p=cloth.attributes.position;
-    for(let i=0;i<p.count;i++){const px=p.getX(i),pz=p.getY(i);p.setXYZ(i,px,2.95+.28*(1-Math.abs(pz)/2.1),pz);}
-    cloth.setIndex([...cloth.index.array].reverse());cloth.computeVertexNormals();G(cloth,canopyM,0,0,0);
-    for(const sx of [-1.7,1.7])B(.1,.9,.1,sx,.08,.8,M.woodDark);
-    B(3.8,.1,1.05,0,.98,.8,M.woodDark);B(3.8,.3,.08,0,.68,1.3,M.woodDark,false);
-    plaque(text,0,2.42,1.65,{h:.37,bg:'#3a3024',fg:'#e6d5ad'});
-    for(let i=0;i<5;i++){
-      const x=-1.35+i*.65;
-      if(wares==='books'){B(.48,.05,.38,x,1.08,.8,M.paper,false);B(.44,.06,.34,x+.03,1.13,.82,M.sack,false);}
-      else if(wares==='jars'){C(.17,.13,.3,x,1.08,.8,M.bronze,false,16);C(.14,.14,.04,x,1.38,.8,M.woodDark,false,12);}
-      else{C(.19,.12,.1,x,1.08,.8,M.marble,false,16);for(let j=0;j<3;j++)S(.07,x+(j-1)*.09,1.22,.8,M.sack,1,.8,1,10,8);}
-    }
-  }
+  // Distinct Jiangnan timber-and-cloth market stalls with curved canopies, dyed valances,
+  // swaying calligraphy banners (幌子), warm lanterns and themed wares (same service spots).
+  const marketStalls = buildMarketStalls(b, a, { streetM, timberM });
  yield;
-  stall(-6.9,34,1,'行旅杂货','jars');stall(6.9,34,3,'热汤面','food');
-  stall(-7.5,27,1,'旧书摊','books');stall(7.5,27,3,'山中茶','jars');
   // Keep the sellers at the outer corners of their stalls so the counter
   // action remains unambiguous when the player stands at the service point.
   a.npc('行旅货郎',[-10.25,.51,34],Math.PI,{robe:0,hat:true,bag:true},'路牌、粗绳和火折都在这儿，缺一样都别急着出镇。');
@@ -301,8 +283,11 @@ export function* buildTown(b, a) {
   // pedestrian lane remains continuously traversable.
   a.walkers([[-2.6,34],[4,16],[6,-18],[8,-39],[40,-16],[36,4],[6,1]],8);
   const townFlora=buildTownFlora(THREE,root,[
-    ...streets,[-24,9,20,21],[-29,-29,31,26],[-11.8,-18.4,11,9],[20,16,15,14],[40,-7,9,15],[0,-7,9,15],[27.5,2.2,4.5,4.5]
+    ...streets,[-24,9,20,21],[-29,-29,31,26],[-11.8,-18.4,11,9],[20,16,15,14],[40,-7,9,15],[0,-7,9,15],[27.5,2.2,4.5,4.5],
+    [-24,43.5,11,3],[25.5,43.8,10.5,3],[17.5,38.5,3.2,3.2],[24.5,34.5,3.5,2.5],[-19.5,36.2,3.5,2.5]
   ]);
+  const townAmbience=buildTownAmbience(b,a);
+  let townClock=0;
 
   return {
     id:'town',name:'三四镇',spawn:{p:[0,0,48],yaw:0},
@@ -314,7 +299,8 @@ export function* buildTown(b, a) {
       if(p.x<-12&&p.z<-17&&p.z>-40)return'三四镇 · 平川驿站';if(p.x>12&&p.z<-17&&p.z>-38)return'三四镇 · 过桥书铺';
       if(p.z<-39)return'三四镇 · 丐帮歇脚处';return'三四镇 · 行旅长街';},
     tick(dt){
-      updateMarket(dt);townFlora.update(dt);surfaces.sync();wealthShrine.tick();
+      townClock+=Math.min(0.05,Math.max(0,dt||0));
+      updateMarket(dt);townFlora.update(dt);marketStalls.update(townClock);townAmbience.update(dt);surfaces.sync();wealthShrine.tick();
       if(!pouring)return;pouring-=dt;
       const k=Math.sin(Math.PI*Math.min(1,Math.max(0,pouring/(teaStep===0?1.5:2.1))));
       kettle.position.set(15.6-k*.7,1.225+k*.45,11.85+k*.15);kettle.rotation.z=k*.8;
