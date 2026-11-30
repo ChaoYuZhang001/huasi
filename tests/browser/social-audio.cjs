@@ -14,10 +14,11 @@ const {chromium}=require('playwright-core');
     await page.waitForFunction(()=>__g.directorKind===null,{timeout:10000});
     await page.evaluate(()=>{__g.tod.i=0;__g.tod.k=0;__g.P.pos.set(16.8,.4,11.8);__g.P.yaw=0;__g.WORLD.tick(.016);});
     await page.waitForFunction(()=>__g.npcSocial?.().scene==='tea-handoff',{timeout:5000});
-    const audio=await page.evaluate(()=>({scene:__g.npcSocial(),cues:__g.feedbackDiagnostics().audio.recentCues.filter(cue=>cue.name==='greet'&&cue.source==='routeSound')}));
+    const audio=await page.evaluate(()=>({scene:__g.npcSocial(),actionBeatRuns:__g.actionBeatRuns,cues:__g.feedbackDiagnostics().audio.recentCues.filter(cue=>cue.name==='greet'&&cue.source==='routeSound')}));
     assert.equal(audio.scene.scene,'tea-handoff',JSON.stringify(audio));
     assert.ok(audio.cues.length>=1,JSON.stringify(audio));
     assert.ok(audio.cues.some(cue=>cue.kind==='social'&&Number.isFinite(cue.pan)),JSON.stringify(audio));
+    assert.ok(audio.actionBeatRuns>=1,JSON.stringify(audio));
     assert.deepEqual(errors,[]);
     console.log('Passed: local NPC scene produced a listener-relative greet cue.',JSON.stringify(audio));
   }finally{await browser.close();}
