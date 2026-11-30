@@ -21,6 +21,8 @@ const {chromium}=require('playwright-core');
   assert.match(prelude.title,/三四镇/);
   assert.match(prelude.role,/周衡/);
   assert.match(prelude.objective,/沈姨|赈茶/);
+  assert.match(prelude.relationship,/沈姨/);
+  assert.equal((await page.locator('#preludeLine').textContent()).trim(),prelude.relationship);
   assert.ok(prelude.stages.some(stage=>stage.phase==='brand'),JSON.stringify(prelude));
   // Production CDN latency can let the short director beat finish before a
   // polling turn observes its active state.  The persistent run counter and
