@@ -91,7 +91,7 @@ export function createFeedbackDiagnostics({now = () => Date.now(), navigatorRef 
       fallback('audio', reason, message || source);
       return item;
     },
-    recordAudioCue(name, {source = 'unknown', gain = null, pan = null, error = null} = {}) {
+    recordAudioCue(name, {source = 'unknown', gain = null, pan = null, error = null, kind = null, scene = null} = {}) {
       audio.cues++;
       audio.lastCue = {
         name: String(name),
@@ -100,6 +100,8 @@ export function createFeedbackDiagnostics({now = () => Date.now(), navigatorRef 
         pan: finite(pan),
         at: capturedAt()
       };
+      if (kind) audio.lastCue.kind=String(kind);
+      if (scene) audio.lastCue.scene=String(scene);
       trim(audio.recentCues).push({...audio.lastCue});
       const message = errorText(error);
       if (message) this.markAudioFailure(`cue:${name}`, error, {source});
