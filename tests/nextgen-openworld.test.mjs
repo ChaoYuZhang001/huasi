@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import * as THREE from '../three.module.min.js';
 
 import { createSweptRoofGeometry, classifyHallStyle, isRoofedHall } from '../world/openworld-architecture.js';
+import { repairBuildingSites } from '../world/openworld-site-repair.js';
 import { resolveLocomotionState, createLocomotionMachine } from '../characters/full-skeleton.js';
 import { applyPropImpulse, stepPropPhysics, evaluateSwimming } from '../world/openworld-physics.js';
 import { checkTrafficYield, createReputationSystem, ROADSIDE_ENCOUNTERS } from '../world/openworld-ai.js';
@@ -127,6 +128,25 @@ test('open-air piers, pools and cliff terraces are excluded from roof generation
   assert.equal(isRoofedHall({ path: '雪崖台-body/building-雪崖台/kunlun-campus', x0: 0, x1: 12, y0: 70, y1: 74, z0: 0, z1: 10 }), false);
   assert.equal(isRoofedHall({ path: '风口栈道-body/building-风口栈道/kunlun-campus', x0: 0, x1: 12, y0: 70, y1: 74, z0: 0, z1: 6 }), false);
   assert.equal(isRoofedHall({ path: '大雄宝殿-body/building-大雄宝殿/temple-campus', x0: 0, x1: 18, y0: 20, y1: 28, z0: 0, z1: 14 }), true);
+});
+
+test('building site repair shifts a whole flat hall and rejects a submerged hall', () => {
+  const makeRoot = () => ({position: {y: 0}, visible: true});
+  const flatRoot = makeRoot();
+  const waterRoot = makeRoot();
+  const flat = {path: '大雄宝殿-body/building-大雄宝殿/temple-campus', x0: 0, x1: 12, y0: 4, y1: 10, z0: 0, z1: 10, root: flatRoot};
+  const water = {path: '客栈-body/building-客栈/town-campus', x0: 30, x1: 42, y0: 2, y1: 8, z0: 30, z1: 40, root: waterRoot};
+  const boxes = [
+    {x0: 0, x1: 12, y0: 4, y1: 10, z0: 0, z1: 10, root: flatRoot},
+    {x0: 30, x1: 42, y0: 2, y1: 8, z0: 30, z1: 40, root: waterRoot}
+  ];
+  const heightfield = {sampleFloor: (x, z) => (x > 20 ? -3.8 : 6.2)};
+  const result = repairBuildingSites([flat, water], boxes, heightfield);
+  assert.equal(result.shifted, 1);
+  assert.equal(flatRoot.position.y, 2.2);
+  assert.equal(boxes[0].y0, 6.2);
+  assert.equal(result.submerged, 1);
+  assert.equal(water.__siteInvalid, 'submerged');
 });
 
 test('circular radar projection maps ahead targets to negative Y and clamps distant targets cleanly', () => {
