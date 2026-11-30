@@ -76,8 +76,9 @@ body.touch #acts kbd,body.touch #templeTools kbd {display:none}
 @media(max-width:600px){
  #ov:not([data-entry-state=paused]) {background:linear-gradient(180deg,#0e1a18a6,transparent 42%,#0c1917eb 82%),url('../tex/sansi-town-arrival.webp') 62% center/cover no-repeat,#253530}
  #guide {top:74px;left:18px;right:auto;text-align:left;max-width:calc(100vw - 120px)}
- #acts {bottom:max(18px,env(safe-area-inset-bottom))}
- #templeTools {bottom:75px}
+ #acts {bottom:max(14px,env(safe-area-inset-bottom));flex-wrap:wrap;justify-content:center;white-space:normal;width:calc(100vw - 16px);gap:2px;padding:3px}
+ #acts button {min-height:36px;padding:5px 8px;font-size:12px}
+ #templeTools {bottom:92px}
  #entryModes button {min-height:48px}
 }
 

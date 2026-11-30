@@ -35,6 +35,7 @@ import {createNpcSocialScenes} from './npc-social-scenes.js';
 import {travelVeilFor} from './travel-veil.js';
 
 import {waystopBuilders} from './waystops.js';
+import {preloadOpenWorldAsset, createOpenWorldBuilder, nearestOpenWorldPlace} from './openworld.js';
 
 const builders={...waystopBuilders,town:buildTown,roads:buildHighroad,wudang:buildWudang,emei:buildEmei,huashan:buildHuashan,kunlun:buildKunlun,kongtong:buildKongtong,ming:buildMing,beggar:buildBeggar,escort:buildEscort};
 
@@ -46,7 +47,17 @@ export function installWorld(h) {
   scene.add(root);WORLD.templeRoot=root;mountRange(THREE,root,'temple',b.M.cliff,[],cols);
   const basin=buildValleyBasin(THREE,STATIONS,origin,b.M.cliff);
   scene.add(basin);WORLD.valleyTerrain=basin;
-  const alignBasin=id=>{const [x,z]=origin(id);basin.position.set(-x,-elevation(id),-z);};
+  const alignBasin=id=>{
+    const open=id==='openworld';
+    basin.visible=!open;
+    if(open){
+      for(const rid of regions.ids){
+        const reg=regions.get(rid);
+        if(reg?.root)reg.root.visible=(rid==='openworld');
+      }
+    }else{const [x,z]=origin(id);basin.position.set(-x,-elevation(id),-z);}
+    h.syncOpenWorld?.(open);
+  };
   // A fixed light count keeps materials on the same shader program across gates.
   // Only sources in the player's active room contribute to this small light pool.
   const lamps=Array.from({length:6},()=>{const l=new THREE.PointLight(0xffffff,0,18,1.8);scene.add(l);return l;});
@@ -83,7 +94,9 @@ export function installWorld(h) {
   journey.entryObjective=journey.entryObjective&&typeof journey.entryObjective==='object'?journey.entryObjective:null;
   journey.npcRelationships=journey.npcRelationships&&typeof journey.npcRelationships==='object'?journey.npcRelationships:{};
   const validPose=(value,id)=>value&&Array.isArray(value.p)&&value.p.length===3&&value.p.every(Number.isFinite)&&
-    Math.abs(value.p[0])<(id==='roads'?814:87)&&value.p[2]>-146&&value.p[2]<72&&value.p[1]>=(id==='roads'?-3:-.5)&&value.p[1]<30&&Number.isFinite(value.yaw)
+    (id==='openworld'
+      ? Math.abs(value.p[0])<1050&&Math.abs(value.p[2])<590&&value.p[1]>=-6&&value.p[1]<240
+      : Math.abs(value.p[0])<(id==='roads'?814:87)&&value.p[2]>-146&&value.p[2]<72&&value.p[1]>=(id==='roads'?-3:-.5)&&value.p[1]<30)&&Number.isFinite(value.yaw)
       ?{p:[...value.p],yaw:value.yaw,pitch:Number.isFinite(value.pitch)?value.pitch:0}:null;
   const capture=()=>({arrays:Object.fromEntries(Object.entries(collections).map(([k,v])=>[k,v.slice()])),nav:h.captureNav()});
   const restore=data=>{for(const [key,list] of Object.entries(data.arrays)){const target=collections[key];target.length=0;for(const item of list)target.push(item);}h.restoreNav(data.nav);};
@@ -349,12 +362,14 @@ export function installWorld(h) {
           gallery.place(file,'carving:'+name,new THREE.Vector3(x,y,z),height,turn,fallback);
         },
         root:nextRoot,on,trade,ledger,riverCase,journey,combat,stageLine:h.stageLine,survey,obstacle:box=>cols.push(box),
+        figure:h.figure,tag:h.tag,pushNpc:q=>npcs.push(q),refreshGuide,
         refreshNavigation(){if(WORLD.active?.root===nextRoot){h.stopWalk();h.rebuildNav(WORLD.active.spawn.p,id);}},
         npc:addNpc,visitor:()=>P,practice,qin,savedState:savedState??journey.states[id],
         checkpoint(){rememberState(WORLD.active);refreshGuide();h.saveJourney(journey);},
         rest(key,p,yaw,label,options={}){on(key,p.clone().add(new THREE.Vector3(0,.6,0)),2.5,label,()=>h.sit({p,yaw,...options}));},
         walkers(points,count){walkerPlans.push({points,count});},
         travel:to=>h.card({title:station(to)?.name||'问路',body:'<p>'+directions(id,to,P.pos.x)+'</p>'}),message:h.message,sound:name=>h.sound(name),
+        enterDetail:to=>regions.go(to),
         card:(title,sub,body)=>title&&typeof title==='object'?h.card(title):h.card({title,sub,body:`<p>${body}</p>`}),
         learn
       });
@@ -373,15 +388,15 @@ export function installWorld(h) {
         }
         definition=result.value;
       }
-      if(id!=='roads'&&id!=='town'){
+      if(id!=='roads'&&id!=='town'&&id!=='openworld'){
         const entry=station(id),side=entry.edge<0?1:-1,z=entry.edge+side*5;
         b.at(-3.9,0,z);b.B(.16,1.4,.16,0,0,0,b.M.woodDark);
         b.plaque('驿车',0,1.22,.1,{h:.48,bg:'#3b3f32',fg:'#efe1be'});
         on(id+':carriage',new THREE.Vector3(-3.25,1.15,z),2.6,'驿车 · 雇车远行',()=>trade.transport(false));
       }
-      const carriers=transport.region(b,nextRoot,id,on);
-      const post=campusPost(b,id,P,h.card);if(post)IA.push(post);
-      addApproachCollision(b,id);
+      const carriers=id==='openworld'?{landingSeeds:[],tick(){},blocks(){return false;},ready(){return true;}}:transport.region(b,nextRoot,id,on);
+      const post=id==='openworld'?null:campusPost(b,id,P,h.card);if(post)IA.push(post);
+      if(id!=='openworld')addApproachCollision(b,id);
       h.flush(nextRoot,id==='town'||id==='wudang');
       for(const child of [...scene.children])if(child!==nextRoot&&!before.has(child))nextRoot.add(child);
       h.rebuildNav(definition.spawn.p,id,carriers.landingSeeds);
@@ -401,7 +416,7 @@ export function installWorld(h) {
         roomLight=new THREE.PointLight(0xffdcab,0,18,1.8);
         roomLight.name='hall-lantern';nextRoot.add(roomLight);
       }
-      mountRange(THREE,nextRoot,id,b.M.cliff,terrainCourts,cols);
+      if(id!=='openworld')mountRange(THREE,nextRoot,id,b.M.cliff,terrainCourts,cols);
       const saved=validPose(journey.places[id],id);
       const regionSources=sources(nextRoot);
       if(carriers.lamp)regionSources.push(carriers.lamp);
@@ -496,9 +511,17 @@ export function installWorld(h) {
       h.travelProgressUI?.(status);
       if(status.phase==='failed')h.message('区域载入失败 · 已保留当前位置');
     },
-    keep:region=>region.id==='roads'||region.root.visible,
-    load:id=>{if(!builders[id])throw new Error('Unknown road');return builders[id];},
+    keep:region=>region.id==='roads'||region.id==='openworld'||region.root.visible,
+    load:async id=>{
+      if(id==='openworld'){
+        const asset=await preloadOpenWorldAsset(THREE);
+        return createOpenWorldBuilder(asset);
+      }
+      if(!builders[id])throw new Error('Unknown road');
+      return builders[id];
+    },
     enter(region,arrival){alignBasin(region.id);region.root.position.set(0,0,0);WORLD.id=region.id;WORLD.active=region;
+      P.glide=false;
       P.pos.fromArray(arrival.p);P.camY=P.pos.y;P.yaw=arrival.yaw;P.pitch=arrival.pitch??-.08;P.avYaw=P.yaw+Math.PI;P.eye=1.65;P.onG=true;
       P.vel.set(0,0,0);h.resetEffects();h.guide(region.guideText?.()||region.guide);h.switchPresence(region.id);h.refreshShadows();
       if(!journey.visited.includes(region.id))journey.visited.push(region.id);journey.last=region.id;h.saveJourney(journey);
@@ -575,6 +598,7 @@ export function installWorld(h) {
   WORLD.walkRoad=()=>{
     if((P.mode!=='walk'&&P.mode!=='flight')||regions.busy)return;
     const current=regions.current;
+    if(current.id==='openworld')return;
     if(current.id==='roads'){
       const near=nearestStation(P.pos.x);
       const ids=['roads',...STATIONS.filter(s=>Math.abs(P.pos.x-s.x)<130).map(s=>s.id)];
@@ -610,9 +634,38 @@ export function installWorld(h) {
     coast:Object.freeze({regionId:'whale',targetId:'whale:board:',title:'货帆出港',action:'登上海门货帆'}),
     skiff:Object.freeze({regionId:'sanjiang',targetId:'sanjiang:helm:',title:'掌舵出发',action:'掌舵自划舢板'})
   });
+  WORLD.openWorld=async targetRegion=>{
+    const anchorRegion=targetRegion||(WORLD.id!=='openworld'&&WORLD.id!=='roads'?WORLD.id:'town');
+    if(WORLD.id!=='openworld'){
+      const ok=await regions.go('openworld');
+      if(!ok)return false;
+    }
+    const spawns=WORLD.active?.settlementSpawns;
+    const yaws=WORLD.active?.settlementYaws;
+    const spot=spawns?.[anchorRegion];
+    if(spot){
+      P.glide=false;P.steed=false;
+      P.pos.set(spot[0],spot[1],spot[2]);P.camY=spot[1];P.vel.set(0,0,0);P.onG=true;
+      const yaw=Number.isFinite(yaws?.[anchorRegion])?yaws[anchorRegion]:0;
+      P.yaw=yaw;P.avYaw=yaw+Math.PI;P.pitch=-.08;
+      h.syncOpenWorld?.(true);
+      h.refreshShadows();
+      const place=PLACES.find(item=>item.region===anchorRegion);
+      if(place){h.intro('全境山河 · '+place.name,'1758 米无缝 3D 大世界 · X 唤马 · G 御风 · R 天时');h.message('已落地全境山河 · '+place.name);}
+      WORLD.saveLocation();
+    }
+    return true;
+  };
+  WORLD.enterNearestDetail=()=>{
+    if(WORLD.id!=='openworld')return false;
+    const near=nearestOpenWorldPlace(P.pos.x,P.pos.z);
+    if(!near?.place?.region)return false;
+    return regions.go(near.place.region);
+  };
   WORLD.depart=async preset=>{
     // Choosing a new departure ends the previous voyage at its last landing.
     delete journey.skiffVoyage;
+    if(preset==='openworld'){journey.entryObjective=null;await WORLD.openWorld('town');return;}
     const starts={
       ridge:{id:'roads',x:station('huashan').x,z:1,yaw:0,title:'华山关前',hint:'前行登山；在石碑旁向西岔上削壁台。'},
       air:{id:'roads',anchor:'roads:launch-kite',title:'驿道风口',hint:'走近木鸢启程，飞过山脊后可降回驿道。'},
@@ -723,9 +776,13 @@ export function installWorld(h) {
     }
     return null;
   };
-  WORLD.atlas=createAtlas({journey,THREE,worldPosition:()=>{const [x,z]=origin(WORLD.id);return [x+P.pos.x,elevation(WORLD.id)+P.pos.y+2,z+P.pos.z];},localPose:()=>[P.pos.x,P.pos.y,P.pos.z],current:()=>regions.current.id,target:()=>destination,mark:id=>{destination=id;},travel:id=>regions.go(id),
-    mapAnchor:()=>regions.current.id==='roads'?nearestStation(P.pos.x,P.pos.z>3.5?SOUTH_STOPS:P.pos.z<-3.5?STATIONS:ALL_STOPS).id:regions.current.id,
-    directions:id=>regions.current.id==='roads'?hint(id):directions(regions.current.id,id,P.pos.x),
+  WORLD.atlas=createAtlas({journey,THREE,worldPosition:()=>{
+      if(WORLD.id==='openworld')return [P.pos.x,P.pos.y,P.pos.z];
+      const [x,z]=origin(WORLD.id);return [x+P.pos.x,elevation(WORLD.id)+P.pos.y+2,z+P.pos.z];
+    },localPose:()=>[P.pos.x,P.pos.y,P.pos.z],current:()=>regions.current.id,target:()=>destination,mark:id=>{destination=id;},travel:id=>regions.go(id),
+    landInOpenWorld:id=>WORLD.openWorld(id),
+    mapAnchor:()=>regions.current.id==='openworld'?(nearestOpenWorldPlace(P.pos.x,P.pos.z)?.place?.region||'town'):regions.current.id==='roads'?nearestStation(P.pos.x,P.pos.z>3.5?SOUTH_STOPS:P.pos.z<-3.5?STATIONS:ALL_STOPS).id:regions.current.id,
+    directions:id=>regions.current.id==='openworld'?'当前位于无缝全境主世界，可直接步行、疾驰或按 G 御风前往。':regions.current.id==='roads'?hint(id):directions(regions.current.id,id,P.pos.x),
     canOpen:()=>GS.state==='play'&&P.mode==='walk'&&!h.modal(),save:()=>WORLD.saveLocation(),begin:h.beginAtlas,end:h.endAtlas});
   WORLD.routes=()=>WORLD.atlas.open();
   WORLD.regions=regions;WORLD.journey=journey;
@@ -733,7 +790,7 @@ export function installWorld(h) {
     if(transport.travelMode==='skiff'){transport.checkpointSkiff();return;}
     if(P.mode==='travel'||P.mode==='ride'||P.mode==='flight')return;
     journey.last=regions.current.id;journey.places[journey.last]=pose();if(!journey.visited.includes(journey.last))journey.visited.push(journey.last);rememberState(regions.current);h.saveJourney(journey);};
-  const lastStop=()=>journey.last==='roads'?{name:'山间驿道'}:PLACES.find(place=>place.region&&place.region===journey.last);
+  const lastStop=()=>journey.last==='openworld'?{name:'全境山河 · 无缝主世界'}:journey.last==='roads'?{name:'山间驿道'}:PLACES.find(place=>place.region&&place.region===journey.last);
   WORLD.lastStopName=()=>journey.last==='sanjiang'&&journey.skiffVoyage?'双溪渡 · 舢板上':lastStop()?.name;
   WORLD.resume=async()=>{if(lastStop()&&journey.last!==WORLD.id){
       const restoreSkiff=journey.last==='sanjiang'&&journey.skiffVoyage;

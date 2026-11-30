@@ -31,6 +31,8 @@
 #journeyAtlas .relief-pin.current {border-color:#b64531;box-shadow:0 0 0 2px #b6453133,0 2px 8px #29332b28}
 #journeyAtlas .relief-pin.current:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#c2442e;margin-right:4px;vertical-align:middle}
 #journeyAtlas .relief-pin.visited {border-bottom:2px solid #4e7a56}
+#journeyAtlas .relief-land{background:#9b4531;border-color:#9b4531;color:#fff7e6;font-weight:600}
+#journeyAtlas .relief-land:hover:not(:disabled){background:#b3513a;color:#fff}
 #journeyAtlas .relief-go{background:var(--ink);border-color:var(--ink);color:#f7efd9;font-weight:600}
 #journeyAtlas .relief-go:hover:not(:disabled){background:#445a47;color:#fff}
 #journeyAtlas .relief-pin{z-index:1;white-space:nowrap}

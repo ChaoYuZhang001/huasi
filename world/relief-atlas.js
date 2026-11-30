@@ -32,6 +32,9 @@ export function classifyWorldPart(ancestry='', materialName='') {
 // Project the player's live world position into either the full-world global
 // coordinate frame (whitebox anchors) or the legacy local relief frame.
 export function projectPlayerToWorldMap({regionId, localPose, worldPos, usingWhitebox} = {}) {
+  if (regionId === 'openworld' && Array.isArray(worldPos) && worldPos.length >= 3 && worldPos.every(Number.isFinite)) {
+    return [worldPos[0], worldPos[1] + 6, worldPos[2]];
+  }
   if (!usingWhitebox && Array.isArray(worldPos) && worldPos.length >= 3 && worldPos.every(Number.isFinite)) {
     return [worldPos[0], worldPos[1], worldPos[2]];
   }
@@ -272,7 +275,7 @@ export function reliefAtlas(T, panel, places, choose, playerPosition, hooks={}) 
   const stage=panel.querySelector('.relief-stage'), labels=stage.querySelector('.relief-labels');
   const status=stage.querySelector('[role=status]'), select=panel.querySelector('select');
   const note=panel.querySelector('.relief-description'), walk=panel.querySelector('[data-relief=walk]');
-  const goBtn=panel.querySelector('[data-relief=go]');
+  const goBtn=panel.querySelector('[data-relief=go]'), landBtn=panel.querySelector('[data-relief=land]');
   const scene=new T.Scene(), camera=new T.OrthographicCamera(-1,1,1,-1,1,6600);
   const focus=new T.Vector3(), targetFocus=new T.Vector3(), point=new T.Vector3();
   const bg=new T.Color(0xdfe3d6);
@@ -488,13 +491,19 @@ export function reliefAtlas(T, panel, places, choose, playerPosition, hooks={}) 
 
   function syncActionButtons() {
     const p=places.find(item=>item.id===selected);
-    if (!goBtn || !p) return;
+    if (!p) return;
     const cur=hooks.currentRegion?.();
     const isHere=p.region && p.region===cur;
-    goBtn.disabled=!p.region;
-    if (!p.region) goBtn.textContent='规划中 · 尚未开放';
-    else if (isHere) goBtn.textContent='你正身处此地';
-    else goBtn.textContent=`启程前往${p.name}`;
+    if (goBtn) {
+      goBtn.disabled=!p.region;
+      if (!p.region) goBtn.textContent='规划中 · 尚未开放';
+      else if (isHere) goBtn.textContent='你正身处此地';
+      else goBtn.textContent=`进${p.name}详图`;
+    }
+    if (landBtn) {
+      landBtn.disabled=!p.region;
+      landBtn.textContent=p.region?`落地${p.name}（大世界）`:'尚未开放';
+    }
   }
 
   function request(){if(visible&&!frame)frame=requestAnimationFrame(draw);}
@@ -671,10 +680,17 @@ export function reliefAtlas(T, panel, places, choose, playerPosition, hooks={}) 
       else choose(selected);
     };
   }
+  if (landBtn) {
+    landBtn.onclick=()=>{
+      const p=places.find(item=>item.id===selected);
+      if (!p?.region) return;
+      hooks.landInOpenWorld?.(p.region);
+    };
+  }
   const buttons=panel.querySelectorAll('button[data-relief]');
   for(const button of buttons){
     const key=button.dataset.relief;
-    if(key==='walk'||key==='go')continue;
+    if(key==='walk'||key==='go'||key==='land')continue;
     button.onclick=()=>{
       if(key==='overview')see(selected,true);
       if(key==='aerial'){targetPitch=.66;targetYaw=-.30;}

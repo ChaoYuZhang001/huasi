@@ -174,15 +174,68 @@ export function computeNpcGazeYaw(npcPos, npcYaw, playerPos, { maxRange = 7.5, m
   return Math.max(-maxAngle, Math.min(maxAngle, rel * 0.68)) * (0.45 + 0.55 * falloff);
 }
 
-// Subtle breathing rhythm + natural NPC proximity gaze (applied safely in poseFig).
-export function animateLivingFigure(f, { time = 0, dt = 0.016, playerPos = null, isPlayer = false, inCombat = false, inDialogue = false } = {}) {
+// Subtle breathing rhythm, dynamic wuxia glide/sprint/mount kinematics + natural NPC gaze.
+export function animateLivingFigure(f, {
+  time = 0,
+  dt = 0.016,
+  playerPos = null,
+  isPlayer = false,
+  inCombat = false,
+  inDialogue = false,
+  gliding = false,
+  mounted = false,
+  speed = 0,
+  turnRate = 0,
+  windSpeed = 1.0
+} = {}) {
   if (!f || !f.upper || !f.head) return;
   const phase = time * 1.85 + (f.bk || 0) * 2.1;
   const breath = Math.sin(phase);
   const idleFactor = f.moving ? 0.25 : 1.0;
 
+  if (isPlayer && gliding && !inCombat) {
+    // Graceful wuxia qinggong wind-glide posture: forward aerodynamic lean, swept-back sleeves, trailing wind flutter
+    const flutter = Math.sin(time * 9.5) * 0.06 * Math.max(1, windSpeed);
+    const diveLean = Math.min(0.46, 0.24 + speed * 0.0045);
+    const bank = Math.max(-0.34, Math.min(0.34, -turnRate * 0.14));
+    f.upper.position.y += 0.05 + Math.sin(time * 3.4) * 0.025;
+    f.upper.rotation.x += diveLean;
+    f.upper.rotation.z += bank;
+    f.head.rotation.x = -diveLean * 0.65;
+    f.armR.rotation.set(0.68 + flutter, 0, 0.56 + Math.abs(flutter) * 0.4);
+    f.armL.rotation.set(0.68 - flutter, 0, -0.56 - Math.abs(flutter) * 0.4);
+    if (f.elbR) { f.elbR.rotation.x = -0.32; f.elbL.rotation.x = -0.32; }
+    if (f.ponytail?.morphTargetInfluences) {
+      f.ponytail.morphTargetInfluences[0] = Math.min(1, 0.85 + Math.sin(time * 11) * 0.15);
+    }
+    return;
+  }
+
+  if (isPlayer && mounted && !inCombat) {
+    // Rider astride posture: torso upright with rhythmic gallop counter-bounce & hands holding reins
+    const gallopCycle = speed > 0.6 ? Math.sin(time * (speed > 12 ? 12.5 : 8.2)) : 0;
+    const lean = Math.min(0.24, speed * 0.011);
+    f.upper.position.y += 0.02 + gallopCycle * 0.022;
+    f.upper.rotation.x += 0.06 + lean;
+    f.upper.rotation.z += Math.max(-0.18, Math.min(0.18, -turnRate * 0.08));
+    f.armR.rotation.set(-0.56 - lean * 0.5, 0, -0.14);
+    f.armL.rotation.set(-0.56 - lean * 0.5, 0, 0.14);
+    if (f.elbR) { f.elbR.rotation.x = -0.68; f.elbL.rotation.x = -0.68; }
+    if (f.ponytail?.morphTargetInfluences) {
+      f.ponytail.morphTargetInfluences[0] = Math.min(1, 0.25 + speed * 0.04 + gallopCycle * 0.12);
+    }
+    return;
+  }
+
   if (!inCombat && f.sit < 0.5 && f.bow < 0.1) {
     f.upper.position.y += breath * 0.0075 * idleFactor;
+    if (isPlayer && f.moving && speed > 4.5) {
+      // Dynamic sprint forward momentum lean & subtle banking into curves
+      const sprintK = Math.min(1, (speed - 4.5) / 10);
+      f.upper.rotation.x += sprintK * 0.16;
+      f.upper.rotation.z += Math.max(-0.16, Math.min(0.16, -turnRate * 0.06 * sprintK));
+      f.head.rotation.x -= sprintK * 0.10;
+    }
     if (f.palms < 0.15 && !inDialogue) {
       f.armR.rotation.z += breath * 0.014 * idleFactor;
       f.armL.rotation.z -= breath * 0.014 * idleFactor;
