@@ -30,3 +30,14 @@ test('social scene resets with a streamed region and needs both participants',()
   assert.equal(scenes.tick({regionId:'sanjiang',phase:'day',dt:.016,npcs:pair}).length,2);
   assert.equal(scenes.tick({regionId:'town',phase:'day',dt:.016,npcs:[person('煮茶人'),person('南门脚夫')]}).length,2);
 });
+
+test('major streamed regions each have authored day and evening pair beats',()=>{
+  for(const region of ['wudang','emei','huashan','kunlun','kongtong','ming','beggar','escort']){
+    for(const phase of ['day','evening']){
+      const specs=socialSceneSpecs(region,phase);
+      assert.equal(specs.length,1,`${region}/${phase} scene count`);
+      assert.equal(specs[0].people.length,2,`${region}/${phase} pair size`);
+      assert.ok(specs[0].line.length>8,`${region}/${phase} authored line`);
+    }
+  }
+});
