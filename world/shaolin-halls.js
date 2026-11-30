@@ -63,8 +63,8 @@ export function buildBuddhaHall({M,at,B,C,col,roof,stairs,plaque,plight}){
  B(3.8,.15,1.12,0,floor+.85,-1.6,M.woodDark);
  for(const x of [-1.55,1.55])for(const z of [-1.98,-1.22])B(.18,.85,.18,x,floor,z,M.wood);
  col(3.8,1,1.12,0,floor,-1.6);
- C(.32,.24,.35,0,floor+1,-1.6,M.bronze,false,12);
- plight(0,4.8,-1.4,0xffc27b,64,20);
+ plight(0,4.8,-1.4,0xffc27b,58,20);
+ plight(0,5.5,-2.9,0xffd18c,14,13);
 }
 
 // A two-storey sutra storehouse stands on the upper terrace. A low cloister and

@@ -11,7 +11,7 @@ export function roleOf(o){
  if(/小满|木匠|铁匠|修具|船坞/.test(n))return 'craft';
  if(/船|渡|脚夫|挑担|盐户|艄公/.test(n))return 'porter';
  if(/书|阿简|账|听证/.test(n))return 'scribe';
- if(/镖|护送/.test(n))return 'escort';
+ if(/镖|护送|郑七|拳|护/.test(n))return 'escort';
  return o.school==='temple'?'monk':o.school||(o.bag?'porter':'traveller');
 }
 
@@ -154,7 +154,15 @@ export function dressCostume(T,part,merge,material,f,o){
   for(const s of [-1,1])add(new T.TorusGeometry(.024,.0024,6,30),ink,s*.038,-.001,.096,head,[1,.82,1]);
   line([[-.013,.003,.097],[0,.009,.103],[.013,.003,.097]],.0024,ink,head);
  }else cap(ink);}
- if(role==='gu'||role==='escort'||role==='huashan'){mantle(0x415768);pack();if(role==='gu')cap(0x82523e);}
+ if(role==='gu'||role==='escort'||role==='huashan'){
+  mantle(role==='escort'&&o.role==='郑七'?0x6b3a2e:0x415768);
+  if(o.role!=='郑七')pack();
+  // Sculpted martial waist sash + brass belt buckle + hanging jade token for richer wuxia silhouette
+  panel([[.015,.186,.156],[.095,.182,.152]],role==='escort'?0x7b3328:0x364752);
+  add(new T.BoxGeometry(.058,.048,.024),0xc99c48,0,.056,.158,chest);
+  add(new T.CylinderGeometry(.024,.024,.012,12),0x75a694,.13,.005,.122,chest,[1,1,1],[Math.PI/2,0,.18]);
+  if(role==='gu')cap(0x82523e);
+ }
  if(role==='monk'){
   // Left shoulder kasaya. The diagonal upper edge falls across the left
   // breast and under the right arm. Vertical stitched fields follow it.

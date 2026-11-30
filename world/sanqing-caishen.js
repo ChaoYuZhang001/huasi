@@ -37,6 +37,16 @@ export function buildSanqing(b,a){
  a.on('wudang:sanqing-practice',stance.clone().add(new T.Vector3(0,1.15,0)),2.2,'随弟子演太极',()=>{
   a.practice.start(stance,Math.PI/2,disciple.f);
  });
+ a.on('wudang:sanqing-spar',new T.Vector3(46,4.85,-2.6),2.4,'演式庭 · 武当推手切磋',()=>{
+  a.combat?.start({
+   foeNpc:disciple,foeName:'武当演式弟子',arenaId:'wudang',hasEvidence:true,
+   sequence:['sweep','feint','overhead'],
+   onDone:r=>{
+    a.stageLine?.({speaker:'武当演式弟子',text:r.outcome==='subdued'?'好一招借力打力！松腰卸劲恰到好处。':'切磋贵在听劲，下次再过两招。',duration:4});
+    a.message(r.outcome==='subdued'?'武当切磋收势 · 听劲更稳了一层':'武当切磋收势 · 抱拳还礼');
+   }
+  });
+ });
  at(43.7,3.6,-9.4);B(.86,.21,.64,0,0,0,M.ashlar);B(.65,1.12,.24,0,.21,0,M.stele);
  b.plaque('演式庭',0,.80,.145,{vertical:true,h:.90,bg:'#39423b',fg:'#e1d7b2'});
  return incense;

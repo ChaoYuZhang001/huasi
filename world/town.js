@@ -4,6 +4,7 @@ import {buildWealthShrine} from './sanqing-caishen.js';
 import {townSurfaces} from './surfaces.js';
 import {layPaving} from './street-paving.js';
 import {buildRiverMarket} from './river-market.js';
+import {buildTownFlora} from './world-detail.js';
 export function* buildTown(b, a) {
   const {THREE, M, at, B, C, G, S, col, roof, hall, plaque, pine, bamboo,
     boulder, crate, sacks, cushion, lantern, rail, plight, ginkgo:baseGinkgo, shrub, lstring, wall} = b;
@@ -12,7 +13,7 @@ export function* buildTown(b, a) {
   // These materials belong to this region; shared temple materials stay intact.
   const surfaces=townSurfaces(THREE,M),{stone:streetM,soil:vergeM,cloth:canopyM,wood:timberM}=surfaces;
  yield;
-  const ginkgo=(...args)=>b.palette({ginkgo:M.gkC},()=>baseGinkgo(...args));
+  const ginkgo=(...args)=>baseGinkgo(...args);
   const point = (x,y,z) => new V3(x,y,z);
   const label = (text,x,y,z,r=0,h=.65) => {at(x,y,z,r);plaque(text,0,0,0,{h,bg:'#302b24',fg:'#e6d2a6'});};
   const house = (x,z,r,w,d,name) => b.palette({red:M.brick,paint:M.woodDark,wood:M.woodDark,gold:M.bronze},
@@ -299,6 +300,9 @@ export function* buildTown(b, a) {
   // Keep the wandering resident beside the centreline so the northbound
   // pedestrian lane remains continuously traversable.
   a.walkers([[-2.6,34],[4,16],[6,-18],[8,-39],[40,-16],[36,4],[6,1]],8);
+  const townFlora=buildTownFlora(THREE,root,[
+    ...streets,[-24,9,20,21],[-29,-29,31,26],[-11.8,-18.4,11,9],[20,16,15,14],[40,-7,9,15],[0,-7,9,15],[27.5,2.2,4.5,4.5]
+  ]);
 
   return {
     id:'town',name:'三四镇',spawn:{p:[0,0,48],yaw:0},
@@ -310,7 +314,7 @@ export function* buildTown(b, a) {
       if(p.x<-12&&p.z<-17&&p.z>-40)return'三四镇 · 平川驿站';if(p.x>12&&p.z<-17&&p.z>-38)return'三四镇 · 过桥书铺';
       if(p.z<-39)return'三四镇 · 丐帮歇脚处';return'三四镇 · 行旅长街';},
     tick(dt){
-      updateMarket(dt);surfaces.sync();wealthShrine.tick();
+      updateMarket(dt);townFlora.update(dt);surfaces.sync();wealthShrine.tick();
       if(!pouring)return;pouring-=dt;
       const k=Math.sin(Math.PI*Math.min(1,Math.max(0,pouring/(teaStep===0?1.5:2.1))));
       kettle.position.set(15.6-k*.7,1.225+k*.45,11.85+k*.15);kettle.rotation.z=k*.8;

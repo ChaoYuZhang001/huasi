@@ -3,12 +3,14 @@ import {SKIFF_MOORINGS} from './skiff-water.js';
 import {airSurvey} from './survey-kite.js';
 // Local transport follows the same streets and water as the walking player.
 import {resourcesOf,releaseRegion} from './resources.js';
+import {enhanceRoadPropModel} from './character-polish.js';
 
 async function roadModel(T, key) {
   globalThis.__SHANSI_THREE = T;
   const {GLTFLoader} = await import('../vendor/GLTFLoader.js');
   const {scene} = await new GLTFLoader().loadAsync(new URL('../models/road/'+key+'.glb', import.meta.url).href);
   scene.traverse(mesh => { if (mesh.isMesh) mesh.castShadow = mesh.receiveShadow = true; });
+  enhanceRoadPropModel(T, scene, key);
   return scene;
 }
 

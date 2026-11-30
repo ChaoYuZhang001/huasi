@@ -22,7 +22,8 @@ import {createQin} from './qin.js';
 import {installGateWalk} from './gate-walk.js';
 import {buildTown} from './town.js';
 import {openRiverCase,riverObjective,riverProgress,riverStations} from './river-case.js';
-import {createNpcSchedule,advanceNpcSchedule,npcScheduleSnapshot,npcNetworkMemory,syncNpcRelationships,npcRelationshipMemory} from './npc-schedule.js';
+import {createNpcSchedule,advanceNpcSchedule,npcScheduleSnapshot,npcNetworkMemory,npcCombatMemory,syncNpcRelationships,npcRelationshipMemory} from './npc-schedule.js';
+import {createCombatController} from './combat.js';
 import {createNpcReactionStore,crowdReactionFor} from './npc-reactions.js';
 import {createRouteAudio} from './route-audio.js';
 import {socialSceneAudioCue} from './social-audio.js';
@@ -149,6 +150,8 @@ export function installWorld(h) {
   const learn=key=>{journey.learned[key]={at:Date.now(),times:(journey.learned[key]?.times||0)+1};rememberState(WORLD.active);refreshGuide();const amount=ledger.earn(key==='fist-match'?'切磋':'完成课业',key==='fist-match'?8:4,key==='fist-match'?14:9);h.receipt(amount);};
   const practice=createPractice({THREE,avatar:h.avatar,canStart:()=>GS.state==='play'&&P.mode==='walk'&&!h.modal(),begin:h.beginPractice,end:h.endPractice,learn,message:h.message,sound:h.sound});
   WORLD.practice=practice;
+  const combat=createCombatController({THREE,scene,avatar:h.avatar,playerPos:()=>P.pos,canStart:()=>GS.state==='play'&&P.mode==='walk'&&!h.modal(),begin:h.beginCombat,end:h.endCombat,setPlayerCombatPose:h.setPlayerCombatPose,sound:h.sound,haptic:h.haptic,stageLine:h.stageLine});
+  WORLD.combat=combat;
   const qin=createQin({canStart:()=>GS.state==='play'&&P.mode==='walk'&&!h.modal(),begin:h.beginQin,end:h.endQin,note:h.note});
   WORLD.qin=qin;
   const transport=WORLD.transport=createTransport({THREE,P,journey,avatar:h.avatar,message:h.message,controls:h.travelControls,sound:h.sound,boardingBeat:h.boardingBeat,bridgeClosed:riverCase.bridgeClosed,lamp:h.lamp,save,
@@ -334,7 +337,7 @@ export function installWorld(h) {
       f.g.position.copy(q.p);f.g.rotation.y=yaw;npcs.push(q);
       if(talk){
         prompt={id:'npc:'+name,p:q.p.clone().add(new THREE.Vector3(0,1.3,0)),r:3.2,label:()=>`问候 · ${name}`,act:()=>{
-          q.greetT=2.2;q.gy=Math.atan2(P.pos.x-q.p.x,P.pos.z-q.p.z);const routine=q.schedule?advanceNpcSchedule(q.schedule,0):null,speech=routine?.speech||talk,stock=routine?.stock,memory=npcNetworkMemory(journey,name),relationship=npcRelationshipMemory(journey,name),reaction=npcReactions.take(name);let eventEcho=null;for(const item of Object.values(journey.worldConsequences)){if(item?.regionId===id)eventEcho=item;}h.card({title:name,body:`<p>${speech}</p>${stock?`<p><small>眼下货架：${stock}</small></p>`:''}${memory?`<p><small>路线回访：${memory.speech}</small></p><p><small>新货：${memory.stock}</small></p>`:''}${relationship?`<p><small>关系承诺：${relationship.speech}</small></p><p><small>互信：${relationship.trust}/3 · 对接 ${relationship.partner}</small></p><p><small>可用物件：${relationship.stock}</small></p>`:''}${reaction?`<p><small>临场反应：${reaction.text}</small></p>`:''}${eventEcho?`<p><small>事件回声：${eventEcho.consequence}</small></p>`:''}`});
+          q.greetT=2.2;q.gy=Math.atan2(P.pos.x-q.p.x,P.pos.z-q.p.z);const routine=q.schedule?advanceNpcSchedule(q.schedule,0):null,speech=routine?.speech||talk,stock=routine?.stock,memory=npcNetworkMemory(journey,name),combatMemory=npcCombatMemory(journey,name),relationship=npcRelationshipMemory(journey,name),reaction=npcReactions.take(name);let eventEcho=null;for(const item of Object.values(journey.worldConsequences)){if(item?.regionId===id)eventEcho=item;}h.card({title:name,speaker:name,npc:q,stage:'dialogue',focus:{x:q.p.x,y:q.p.y,z:q.p.z},body:`<p>${speech}</p>${stock?`<p><small>眼下货架：${stock}</small></p>`:''}${memory?`<p><small>路线回访：${memory.speech}</small></p><p><small>新货：${memory.stock}</small></p>`:''}${combatMemory?`<p><small>桥头风闻：${combatMemory}</small></p>`:''}${relationship?`<p><small>关系承诺：${relationship.speech}</small></p><p><small>互信：${relationship.trust}/3 · 对接 ${relationship.partner}</small></p><p><small>可用物件：${relationship.stock}</small></p>`:''}${reaction?`<p><small>临场反应：${reaction.text}</small></p>`:''}${eventEcho?`<p><small>事件回声：${eventEcho.consequence}</small></p>`:''}`});
         }};
         IA.push(prompt);
       }
@@ -345,14 +348,14 @@ export function installWorld(h) {
         carving(name,x,y,z,height,turn,fallback,file='schools/'+name){
           gallery.place(file,'carving:'+name,new THREE.Vector3(x,y,z),height,turn,fallback);
         },
-        root:nextRoot,on,trade,ledger,riverCase,survey,obstacle:box=>cols.push(box),
+        root:nextRoot,on,trade,ledger,riverCase,journey,combat,stageLine:h.stageLine,survey,obstacle:box=>cols.push(box),
         refreshNavigation(){if(WORLD.active?.root===nextRoot){h.stopWalk();h.rebuildNav(WORLD.active.spawn.p,id);}},
         npc:addNpc,visitor:()=>P,practice,qin,savedState:savedState??journey.states[id],
         checkpoint(){rememberState(WORLD.active);refreshGuide();h.saveJourney(journey);},
         rest(key,p,yaw,label,options={}){on(key,p.clone().add(new THREE.Vector3(0,.6,0)),2.5,label,()=>h.sit({p,yaw,...options}));},
         walkers(points,count){walkerPlans.push({points,count});},
         travel:to=>h.card({title:station(to)?.name||'问路',body:'<p>'+directions(id,to,P.pos.x)+'</p>'}),message:h.message,sound:name=>h.sound(name),
-        card:(title,sub,body)=>h.card({title,sub,body:`<p>${body}</p>`}),
+        card:(title,sub,body)=>title&&typeof title==='object'?h.card(title):h.card({title,sub,body:`<p>${body}</p>`}),
         learn
       });
       if(typeof definition?.next==='function'){
@@ -484,7 +487,7 @@ export function installWorld(h) {
     // A full black veil made a streamed region feel like a hard page load;
     // the small continuity veil lets the player retain place and direction
     // while the destination builds, then briefly deepens only for the handoff.
-    beginTravel(){h.stopWalk();h.resetInput();P.mode='travel';P.vel.set(0,0,0);h.fade(.16);},
+    beginTravel(){if(combat.active)combat.cancel();h.stopWalk();h.resetInput();P.mode='travel';P.vel.set(0,0,0);h.fade(.16);},
     travelProgress(status){
       const stage={preparing:'准备行旅',loading:'载入地形',building:'构建地标',activating:'同步行旅状态'}[status.phase];
       const veil=travelVeilFor(status);
@@ -643,7 +646,7 @@ export function installWorld(h) {
 
   WORLD.locate=p=>regions.current.locate?.(p)||regions.current.name;
   WORLD.npcSocial=()=>npcSocialScenes.snapshot();
-  WORLD.tick=dt=>{if(WORLD.id!=='roads'&&transport.mounted)transport.dismount(false);transport.attachGear();regions.current.carriers?.tick(dt);const trafficWaves=trafficProximity.tick({regionId:WORLD.id,traffic:regions.current.carriers?.traffic?.(),npcs,dt});for(const wave of trafficWaves)wave.npc.trafficReaction=wave;const playerWaves=playerProximity.tick({regionId:WORLD.id,player:P.pos,npcs});for(const wave of playerWaves)wave.npc.playerReaction=wave;const socialWaves=npcSocialScenes.tick({regionId:WORLD.id,phase:h.evening()?'evening':'day',npcs,journey,dt});for(const wave of socialWaves)wave.npc.socialReaction=wave;if(socialWaves.length){const first=socialWaves[0];if(typeof h.message==='function')h.message('附近交接 · '+(first.text||first.line||first.scene||'有人正在交谈'));if(typeof h.routeSound==='function'){const cue=socialSceneAudioCue({listener:{x:P.pos.x,y:P.pos.y,z:P.pos.z,yaw:P.yaw},focus:first.focus});if(cue){h.routeSound('greet',{...cue,scene:first.scene||''});if(cue.distance<=14&&typeof h.actionBeat==='function')h.actionBeat({p:{x:first.focus[0],y:first.focus[1],z:first.focus[2]}});}}}streamApproach();practice.tick(dt);qin.tick(dt);syncNpcRelationships(journey,save);const r=regions.current;const taskTarget=WORLD.id==='town'&&!riverCase.state.returned?riverStations[riverObjective(riverCase.state)[0]]:null;const target=destination?station(destination):taskTarget;const dx=target?target.x-P.pos.x:0,dz=target?target.z-P.pos.z:0;const bearing=target?Math.atan2(dx,-dz):0;const relative=target?Math.atan2(Math.sin(bearing-P.yaw),Math.cos(bearing-P.yaw)):0;routeAudio.tick({regionId:WORLD.id,mode:transport.travelMode,phase:h.evening()?'evening':'day',distance:target?Math.hypot(dx,dz):Infinity,pan:Math.sin(relative),dt});ambientEvents.tick({regionId:WORLD.id,phase:h.evening()?'evening':'day'});updateAmbientVisual(dt);updateLights(r,dt);if(r.id==='temple')return;
+  WORLD.tick=dt=>{combat.tick(dt);if(WORLD.id!=='roads'&&transport.mounted)transport.dismount(false);transport.attachGear();regions.current.carriers?.tick(dt);const trafficWaves=trafficProximity.tick({regionId:WORLD.id,traffic:regions.current.carriers?.traffic?.(),npcs,dt});for(const wave of trafficWaves)wave.npc.trafficReaction=wave;const playerWaves=playerProximity.tick({regionId:WORLD.id,player:P.pos,npcs});for(const wave of playerWaves)wave.npc.playerReaction=wave;const socialWaves=npcSocialScenes.tick({regionId:WORLD.id,phase:h.evening()?'evening':'day',npcs,journey,dt});for(const wave of socialWaves)wave.npc.socialReaction=wave;if(socialWaves.length){const first=socialWaves[0];if(typeof h.stageLine==='function')h.stageLine({speaker:'附近交接',text:first.text||first.line||first.scene||'有人正在交谈',duration:3.2});if(typeof h.message==='function')h.message('附近交接 · '+(first.text||first.line||first.scene||'有人正在交谈'));if(typeof h.routeSound==='function'){const cue=socialSceneAudioCue({listener:{x:P.pos.x,y:P.pos.y,z:P.pos.z,yaw:P.yaw},focus:first.focus});if(cue){h.routeSound('greet',{...cue,scene:first.scene||''});if(cue.distance<=14&&typeof h.actionBeat==='function')h.actionBeat({p:{x:first.focus[0],y:first.focus[1],z:first.focus[2]}});}}}streamApproach();practice.tick(dt);qin.tick(dt);syncNpcRelationships(journey,save);const r=regions.current;const taskTarget=WORLD.id==='town'&&!riverCase.state.returned?riverStations[riverObjective(riverCase.state)[0]]:null;const target=destination?station(destination):taskTarget;const dx=target?target.x-P.pos.x:0,dz=target?target.z-P.pos.z:0;const bearing=target?Math.atan2(dx,-dz):0;const relative=target?Math.atan2(Math.sin(bearing-P.yaw),Math.cos(bearing-P.yaw)):0;routeAudio.tick({regionId:WORLD.id,mode:transport.travelMode,phase:h.evening()?'evening':'day',distance:target?Math.hypot(dx,dz):Infinity,pan:Math.sin(relative),dt});ambientEvents.tick({regionId:WORLD.id,phase:h.evening()?'evening':'day'});updateAmbientVisual(dt);updateLights(r,dt);if(r.id==='temple')return;
     if(r.roomLight){
       let closest=null,minDistance=18*18;
       for(const lamp of r.roomLamps){
@@ -720,7 +723,7 @@ export function installWorld(h) {
     }
     return null;
   };
-  WORLD.atlas=createAtlas({journey,THREE,worldPosition:()=>{const [x,z]=origin(WORLD.id);return [x+P.pos.x,elevation(WORLD.id)+P.pos.y+2,z+P.pos.z];},current:()=>regions.current.id,target:()=>destination,mark:id=>{destination=id;},
+  WORLD.atlas=createAtlas({journey,THREE,worldPosition:()=>{const [x,z]=origin(WORLD.id);return [x+P.pos.x,elevation(WORLD.id)+P.pos.y+2,z+P.pos.z];},localPose:()=>[P.pos.x,P.pos.y,P.pos.z],current:()=>regions.current.id,target:()=>destination,mark:id=>{destination=id;},travel:id=>regions.go(id),
     mapAnchor:()=>regions.current.id==='roads'?nearestStation(P.pos.x,P.pos.z>3.5?SOUTH_STOPS:P.pos.z<-3.5?STATIONS:ALL_STOPS).id:regions.current.id,
     directions:id=>regions.current.id==='roads'?hint(id):directions(regions.current.id,id,P.pos.x),
     canOpen:()=>GS.state==='play'&&P.mode==='walk'&&!h.modal(),save:()=>WORLD.saveLocation(),begin:h.beginAtlas,end:h.endAtlas});

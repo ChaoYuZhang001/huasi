@@ -1,4 +1,5 @@
 import {riverStations,riverAftercareGoods} from './river-case.js';
+import {recordCombatConsequence} from './combat.js';
 
 // Both existing crossings stay usable for free travel. The west crossing has a
 // physical timber barrier only while the local water dispute closes the bridge.
@@ -29,6 +30,89 @@ export function buildRiverMarket(b, a) {
     if(looks[id])a.npc(s.name,[s.x,0,s.z],id==='ferry'?Math.PI/2:.35,looks[id]);
     a.on('river:'+id,V(s.x,id==='archive'?1.45:1.25,s.z),3.2,()=>id==='shen'&&state.opened?'沈姨 · 对茶账':s.name+' · '+s.action,()=>interact(id));
   }
+  // East-bank martial encounter: sits clear of the carriage detour lane (z=0.5)
+  // and the ferry/clerk walking path, offering all four resolution paths
+  // (combat / evidence negotiation / commercial settle / walk away).
+  const guardNpc=a.npc('郑七',[27.5,0,2.2],-Math.PI*.46,{robe:5,hat:true,beard:true});
+  const staffGeo=new T.CylinderGeometry(.021,.025,1.56,8);
+  const guardStaff=new T.Mesh(staffGeo,M.woodDark);
+  // Mount on right forearm so overhead cleaves and sweeps swing the staff live in 3D.
+  guardStaff.position.set(0,-.26,.22);guardStaff.rotation.x=Math.PI*.42;guardStaff.castShadow=true;
+  (guardNpc.f.elbR||guardNpc.f.g).add(guardStaff);guardNpc.f.staff=guardStaff;
+  const finishBridgeEncounter=(outcome,note)=>{
+    const prevRewarded=a.journey?.combat?.rewarded===true;
+    const saved=recordCombatConsequence(a.journey,{arenaId:'town',foe:'郑七',outcome,teaIntact:outcome!=='yielded'});
+    let gain=0;
+    if(outcome==='subdued'&&!prevRewarded&&a.ledger){gain=a.ledger.earn('东桥护茶切磋',6,6);}
+    a.checkpoint?.();
+    if(outcome==='subdued'){
+      a.message(`收势服气 · ${saved.impression}${gain?` · +${gain} 文`:''}`);
+      a.stageLine?.({speaker:'郑七',text:'好身手！你这几手卸力稳当，东渡这趟茶我替你照看着。',duration:4});
+    }else if(outcome==='negotiated'){
+      a.message(`讲理收势 · ${saved.impression}`);
+      a.stageLine?.({speaker:'郑七',text:'话说到这份上，我也不难为跑腿的。过桥顺风。',duration:4});
+    }else if(outcome==='yielded'){
+      a.message(`稳步退让 · ${saved.impression}`);
+      a.stageLine?.({speaker:'郑七',text:'力道还差半寸，先歇口气。想讲理或再试三招，我就在桥南。',duration:4});
+    }else{
+      a.message(note||'你收势退开一步，东桥仍可通行。');
+    }
+  };
+  a.on('river:guard',V(27.5,1.25,2.2),3.2,()=>{
+    const done=a.journey?.combat?.outcome;
+    return done==='subdued'||done==='negotiated'?'郑七 · 桥头复盘切磋':'郑七 · 东桥拦路问茶';
+  },()=>{
+    const prior=a.journey?.combat?.outcome;
+    const hasEvidence=state.opened||state.water||state.paper;
+    const body=prior==='subdued'
+      ?'<p>郑七抱拳让出半步：“刚才三招见了真章。要再活动筋骨，随时起势。”</p>'
+      :prior==='negotiated'
+      ?'<p>郑七把齐眉棍斜靠身旁：“账目和凭据都清清楚楚，我不拦你的茶。若想讨教几招，也能点到为止。”</p>'
+      :'<p>郑七横杖立在东桥南岸，打量你手里的路引：“西桥封了，走东渡的茶客都得先过我这关。要么接我三招识势拆招，要么亮出实凭说个明白。”</p>';
+    const opts=[
+      '起手拆招 · 实时切磋（武斗）',
+      hasEvidence?'亮赈茶单 / 水尺凭据讲理（智斗）':'先打听赈茶单与水尺（智斗）',
+      '分 2 文茶钱息事（商议）',
+      '绕步离开'
+    ];
+    a.card({
+      title:'郑七 · 东桥护茶',
+      sub:'天衡之局 · 武斗 / 智斗 / 商议',
+      speaker:'郑七',
+      npc:guardNpc,
+      stage:'dialogue',
+      focus:{x:guardNpc.p.x,y:guardNpc.p.y,z:guardNpc.p.z},
+      body,
+      opts,
+      onPick:i=>{
+        if(i===0){
+          if(!a.combat?.start({foeNpc:guardNpc,foeName:'郑七',arenaId:'town',hasEvidence,sequence:['overhead','sweep','feint'],onDone:r=>finishBridgeEncounter(r.outcome,r.note)})){
+            a.message('此刻不便起手，先收起手头杂务再来。');
+          }
+          return;
+        }
+        if(i===1){
+          if(!hasEvidence){
+            a.stageLine?.({speaker:'郑七',text:'空口无凭可说不动我。先去南门沈姨那儿接单，或看清东渡水尺再来。',duration:4});
+            a.message('尚未拿到赈茶单或水尺证据');
+            return;
+          }
+          a.sound('greet');
+          finishBridgeEncounter('negotiated');
+          return;
+        }
+        if(i===2){
+          if(!a.ledger?.pay(2,'东桥茶钱和解')){
+            a.stageLine?.({speaker:'郑七',text:'你钱袋里连两文茶钱都凑不齐？要么靠身手，要么拿凭据说话。',duration:3.8});
+            a.message('还差 2 枚四方钱');
+            return;
+          }
+          a.sound('take');
+          finishBridgeEncounter('negotiated');
+        }
+      }
+    });
+  });
   // This board is the physical follow-up to the hearing. Its route-specific
   // face changes with the saved case state, so the world itself records what
   // the player's chosen transport route changed.

@@ -9,7 +9,9 @@ export function* buildEmei(b,a){
  const {THREE:T,M,at,B,C,G,S,col,roof,hall,plaque,bamboo,pine,boulder,rail,plight}=b;
  const V=T.Vector3,P=(x,y,z)=>new V(x,y,z),root=a.root,surfaces=townSurfaces(T,M),{stone,soil,wood,cloth}=surfaces;
  stone.color.setHex(0xb6b9aa);cloth.color.setHex(0x9eaaa0);
- const plaster=new T.MeshStandardMaterial({color:0xd0cebc,roughness:1}),tile=M.tile.clone();tile.color.setHex(0x919d91);
+ const plasterTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),im=g.createImageData(256,256);let s=3191;const rn=()=>{s=(Math.imul(s,1664525)+1013904223)|0;return(s>>>0)/4294967296;};for(let y=0;y<256;y++)for(let x=0;x<256;x++){const p=(y*256+x)*4,w=Math.sin(y*.14+Math.sin(x*.05)*1.5)*4+Math.cos(x*.08)*2.5+(rn()-.5)*9;im.data[p]=214+w;im.data[p+1]=209+w;im.data[p+2]=193+w;im.data[p+3]=255;}g.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t;})();
+ const plaster=new T.MeshStandardMaterial({map:plasterTex,color:0xe8e4d8,roughness:.96});plaster.userData.s=3.5;
+ const tile=M.tile.clone();tile.color.setHex(0x919d91);
  const bedSoil=soil.clone();bedSoil.color.setHex(0xaf875b);
  const lanternPaper=new T.MeshStandardMaterial({color:0xeee0b5,emissive:0xe8bd7c,emissiveIntensity:.35,roughness:.92});
  yield;

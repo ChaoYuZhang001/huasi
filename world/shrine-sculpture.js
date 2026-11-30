@@ -1,7 +1,98 @@
 // Small polychrome carvings. Coordinates are in metres from the altar top,
 // facing local +Z. All ornament merges into the existing region material batches.
-function pigment(b, color, metalness = .12) {
- return new b.THREE.MeshStandardMaterial({color, metalness, roughness: .66});
+const surfaceCanvases = new Map();
+
+function shrineCanvases(kind) {
+ if (surfaceCanvases.has(kind)) return surfaceCanvases.get(kind);
+ if (typeof document === 'undefined') return null;
+ const size = 256;
+ const colorCanvas = document.createElement('canvas');
+ const normCanvas = document.createElement('canvas');
+ colorCanvas.width = colorCanvas.height = normCanvas.width = normCanvas.height = size;
+ const cg = colorCanvas.getContext('2d'), ng = normCanvas.getContext('2d');
+ const cImg = cg.createImageData(size, size), nImg = ng.createImageData(size, size);
+ const height = new Float32Array(size * size);
+ let seed = kind === 'brocade' ? 7331 : kind === 'bronze' ? 9127 : kind === 'lacquer' ? 4093 : 2719;
+ const rand = () => { seed = (Math.imul(seed, 1664525) + 1013904223) | 0; return (seed >>> 0) / 4294967296; };
+
+ for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+  const idx = y * size + x, p = idx * 4;
+  const n = rand() - 0.5;
+  const waveA = Math.sin(x * Math.PI / 32 + Math.sin(y * Math.PI / 64) * 1.4);
+  const waveB = Math.cos(y * Math.PI / 24 - Math.sin(x * Math.PI / 48));
+  let h = 0.5, shade = 236, warm = 0;
+  if (kind === 'brocade') {
+   const warp = Math.sin(x * Math.PI / 3) * 0.5 + 0.5;
+   const weft = Math.sin(y * Math.PI / 3) * 0.5 + 0.5;
+   const motif = Math.sin((x + y) * Math.PI / 16) * Math.sin((x - y) * Math.PI / 16);
+   h = 0.5 + (warp * 0.14 + weft * 0.12 + motif * 0.16 + n * 0.12);
+   shade = 224 + motif * 22 + (warp - weft) * 12 + n * 16;
+   warm = motif > 0.25 ? 10 : 0;
+  } else if (kind === 'bronze') {
+   const pit = waveA * waveB;
+   h = 0.5 + pit * 0.18 + n * 0.22;
+   shade = 216 + pit * 26 + n * 24;
+   warm = -6;
+  } else if (kind === 'lacquer') {
+   const grain = Math.sin(x * 0.35 + waveB * 1.8) * 0.5 + Math.sin(y * 0.08) * 0.3;
+   h = 0.5 + grain * 0.1 + n * 0.08;
+   shade = 232 + grain * 14 + n * 10;
+   warm = 4;
+  } else {
+   // Aged carved temple stone / ivory patina: soft chisel marks & mineral speckles.
+   const vein = Math.sin(x * 0.07 + y * 0.04 + waveA * 1.6);
+   h = 0.5 + vein * 0.14 + waveB * 0.09 + n * 0.24;
+   shade = 228 + vein * 14 + waveB * 10 + n * 20;
+   warm = 5;
+  }
+  height[idx] = h;
+  cImg.data[p] = Math.max(0, Math.min(255, shade + warm));
+  cImg.data[p + 1] = Math.max(0, Math.min(255, shade + warm * 0.35));
+  cImg.data[p + 2] = Math.max(0, Math.min(255, shade - warm * 0.65));
+  cImg.data[p + 3] = 255;
+ }
+ cg.putImageData(cImg, 0, 0);
+
+ const strength = kind === 'brocade' ? 2.2 : kind === 'lacquer' ? 0.9 : 1.7;
+ for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+  const xm = (x + size - 1) % size, xp = (x + 1) % size;
+  const ym = (y + size - 1) % size, yp = (y + 1) % size;
+  const gx = (height[y * size + xp] - height[y * size + xm]) * strength;
+  const gy = (height[yp * size + x] - height[ym * size + x]) * strength;
+  const inv = 1 / Math.hypot(gx, gy, 1);
+  const p = (y * size + x) * 4;
+  nImg.data[p] = Math.round((-gx * inv * 0.5 + 0.5) * 255);
+  nImg.data[p + 1] = Math.round((gy * inv * 0.5 + 0.5) * 255);
+  nImg.data[p + 2] = Math.round((inv * 0.5 + 0.5) * 255);
+  nImg.data[p + 3] = 255;
+ }
+ ng.putImageData(nImg, 0, 0);
+
+ const pair = { colorCanvas, normCanvas };
+ surfaceCanvases.set(kind, pair);
+ return pair;
+}
+
+function pigment(b, color, metalness = .12, kind = 'mineral', roughness = null) {
+ const T = b.THREE;
+ const r = roughness ?? (kind === 'bronze' ? .52 : kind === 'lacquer' ? .58 : kind === 'brocade' ? .82 : metalness > .3 ? .44 : .78);
+ const mat = new T.MeshStandardMaterial({ color, metalness, roughness: r });
+ const pair = shrineCanvases(kind);
+ if (pair) {
+  const repeat = kind === 'brocade' ? 4 : kind === 'lacquer' ? 2 : 3;
+  const map = new T.CanvasTexture(pair.colorCanvas);
+  map.colorSpace = T.SRGBColorSpace;
+  map.wrapS = map.wrapT = T.RepeatWrapping;
+  map.repeat.set(repeat, repeat);
+  const normalMap = new T.CanvasTexture(pair.normCanvas);
+  normalMap.colorSpace = T.NoColorSpace;
+  normalMap.wrapS = normalMap.wrapT = T.RepeatWrapping;
+  normalMap.repeat.set(repeat, repeat);
+  mat.map = map;
+  mat.normalMap = normalMap;
+  mat.normalScale.set(kind === 'brocade' ? .65 : kind === 'lacquer' ? .35 : .55, kind === 'brocade' ? .65 : kind === 'lacquer' ? .35 : .55);
+ }
+ return mat;
 }
 
 function sweep(b, material, points, radii, steps = 14) {
@@ -74,9 +165,9 @@ function head(b, y, z, face, hair, crowned = false) {
 
 export function zhenwu(b, a, x, y, z) {
  b.at(x,y,z);
- const {B,S,M}=b, skin=pigment(b,0xdca65f,.27), armour=pigment(b,0x435867,.52);
- const mantle=pigment(b,0x792d23), binding=pigment(b,0xbb8d48,.42), hair=pigment(b,0x302c28);
- const patina=pigment(b,0x688072,.36);
+ const {B,S,M}=b, skin=pigment(b,0xdca65f,.27,'mineral',.64), armour=pigment(b,0x435867,.56,'bronze',.46);
+ const mantle=pigment(b,0x792d23,.08,'brocade',.78), binding=pigment(b,0xc2934b,.54,'bronze',.40), hair=pigment(b,0x302c28,.08,'lacquer',.68);
+ const patina=pigment(b,0x5f7a6c,.48,'bronze',.52);
  a.carving('zhenwu',x,y,z-.13,3.03,0,()=>{
  B(1.78,.16,1.54,0,0,-.08,M.woodDark,false);
  B(1.58,.54,1.22,0,.16,-.13,M.wood,false);B(1.76,.13,1.37,0,.70,-.13,M.woodDark,false);
@@ -165,9 +256,9 @@ function saddle(b, cloth, thread) {
 
 export function puxian(b,a,x,y,z) {
  b.at(x,y,z);
- const {M,S}=b, stone=pigment(b,0xe1d7c3,.045), crease=pigment(b,0xb4a58e,.05);
- const ivory=pigment(b,0xfbe7b0,.19), cloth=pigment(b,0x2b6766), thread=pigment(b,0xd2a453,.38);
- const robe=pigment(b,0xa04839), face=pigment(b,0xe7bd83,.26), hair=pigment(b,0x37302b);
+ const {M,S}=b, stone=pigment(b,0xd7cab0,.05,'mineral',.84), crease=pigment(b,0xa3937a,.05,'mineral',.90);
+ const ivory=pigment(b,0xebd49c,.18,'lacquer',.56), cloth=pigment(b,0x2b625f,.06,'brocade',.82), thread=pigment(b,0xd1a14c,.55,'bronze',.40);
+ const robe=pigment(b,0x9a4536,.06,'brocade',.80), face=pigment(b,0xe2b67c,.28,'mineral',.60), hair=pigment(b,0x37302b,.08,'lacquer',.70);
  // The forehead domes, broad feet and folded ears carry through to the side view.
  for(const s of [-1,1])for(const hind of [-1,1]){
   const dx=s*.52,dz=hind*.68;
@@ -195,6 +286,13 @@ export function puxian(b,a,x,y,z) {
  sweep(b,stone,[[0,1.61,1.205],[.003,1.36,1.422],[0,.97,1.52],[-.023,.66,1.55],[-.017,.49,1.69],[.063,.50,1.84],[.13,.64,1.89]], [.205,.17,.12,.098,.081,.067,.046],28);
  for(let i=0;i<4;i++){const h=1.26-i*.105,u=1.59+i*.009;sweep(b,crease,[[-.096+i*.007,h+.018,u-.017],[0,h,u],[.096-i*.007,h+.013,u-.014]], [.002,.007,.002],8);}
  saddle(b,cloth,thread);
+ // Gilded temple harness across the elephant's brow and chest ties mount and Bodhisattva together.
+ sweep(b,thread,[[-.40,1.76,1.12],[-.18,1.82,1.33],[0,1.84,1.38],[.18,1.82,1.33],[.40,1.76,1.12]],[.014,.020,.024,.020,.014],16);
+ S(.065,0,1.82,1.40,thread,1,1.15,.55,14,10);
+ S(.036,0,1.82,1.43,cloth,1,1.1,.5,12,8);
+ sweep(b,cloth,[[-.76,1.14,.42],[-.50,1.02,.92],[0,.96,1.14],[.50,1.02,.92],[.76,1.14,.42]],[.034,.042,.048,.042,.034],18);
+ sweep(b,thread,[[-.74,1.11,.44],[-.48,.99,.94],[0,.93,1.16],[.48,.99,.94],[.74,1.11,.44]],[.013,.016,.019,.016,.013],18);
+ for(const dx of [-.34,0,.34])S(.044,dx,.88,1.08-Math.abs(dx)*.38,thread,1,1.25,1,12,8);
  b.lathe([[.02,0],[.51,.008],[.63,.08],[.69,.14],[.63,.20],[.05,.207]],thread,0,1.75,-.16,.77);
  for(let i=0;i<14;i++){
   const a=2*Math.PI*i/14,g=new b.THREE.SphereGeometry(1,12,8);
@@ -229,8 +327,8 @@ export function puxian(b,a,x,y,z) {
 
 export function altarScreen(b, x, y, z, buddhist) {
  b.at(x,y,z);
- const {M,B,C}=b, frame=M.woodDark, gold=pigment(b,0xb99050,.36);
- const backing=pigment(b,buddhist?0x71392f:0x294749), inset=pigment(b,buddhist?0x925244:0x345b59);
+ const {M,B,C}=b, frame=M.woodDark, gold=pigment(b,0xc29650,.52,'bronze',.40);
+ const backing=pigment(b,buddhist?0x6c352b:0x274345,.06,'lacquer',.66), inset=pigment(b,buddhist?0x88493c:0x325654,.08,'brocade',.72);
  const rear=buddhist?-1.86:-1.09, h=buddhist?3.88:3.39;
  B(4.62,h,.12,0,0,rear,backing,false);
  for(const s of [-1,1]){

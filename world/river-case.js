@@ -120,24 +120,27 @@ const routeIncidentReviews = Object.freeze({
   'ledger-wet': '途中船账受潮，议价印仍在但需要再核一遍。'
 });
 
-export function riverJournal(s) {
-  if (!s?.opened) return [];
-  const entries = ['沈姨托付周转钱 30 文。'];
-  if (s.order !== 'offered') entries.push('沈姨处购茶 −18 文。');
-  if (s.route === 'ferry' && ['shipped','delivered'].includes(s.order)) entries.push('东渡雇船 −4 文。');
-  if (s.order === 'delivered') entries.push('北岸签收 +'+s.receipt+' 文。');
-  if (s.route === 'detour') entries.push('运输路线 · 绕北门旧道，避开东渡。');
-  if (s.route === 'negotiated') entries.push('运输路线 · 与杜艄公议价，运费记入下次船账。');
-  if (s.credit === 'lent') entries.push('垫茶 −2 文 · 碗底还有两文待收。');
-  if (s.credit === 'settled') entries.push('垫茶 −2 文；次日从碗底收回 +2 文。');
-  if (s.water) entries.push('实见 · 水尺的泥痕比晴市票标的水位高两格。');
-  if (s.paper) entries.push('实见 · 十七张旧票的第四栏，留着同一枚代押。');
-  if (s.promise) entries.push('桥头之约 · '+({waiting:'云生答应收摊前在桥边等你。',kept:'你赶上了约定，云生愿为实测作证。',late:'你错过了赴约，云生的巡桥簿仍可查阅。'}[s.promise]));
-  if (s.routeEvent && routeIncidentReviews[s.routeEvent]) entries.push('途中插曲 · '+routeIncidentReviews[s.routeEvent]);
-  if (s.end) entries.push('两岸议定 · '+outcomes[s.end][0]+'。');
-  if (s.routeReview) entries.push('路线回访 · '+riverRouteReview(s));
-  if (s.aftercare === 'pending') entries.push('路线后果 · '+riverAftercareReview(s).short+'待归档。');
-  if (s.aftercare === 'done') entries.push('路线后果 · '+riverAftercareReview(s).short+'已归档。');
+export function riverJournal(s, combat = null) {
+  const entries = [];
+  if (s?.opened) {
+    entries.push('沈姨托付周转钱 30 文。');
+    if (s.order !== 'offered') entries.push('沈姨处购茶 −18 文。');
+    if (s.route === 'ferry' && ['shipped','delivered'].includes(s.order)) entries.push('东渡雇船 −4 文。');
+    if (s.order === 'delivered') entries.push('北岸签收 +'+s.receipt+' 文。');
+    if (s.route === 'detour') entries.push('运输路线 · 绕北门旧道，避开东渡。');
+    if (s.route === 'negotiated') entries.push('运输路线 · 与杜艄公议价，运费记入下次船账。');
+    if (s.credit === 'lent') entries.push('垫茶 −2 文 · 碗底还有两文待收。');
+    if (s.credit === 'settled') entries.push('垫茶 −2 文；次日从碗底收回 +2 文。');
+    if (s.water) entries.push('实见 · 水尺的泥痕比晴市票标的水位高两格。');
+    if (s.paper) entries.push('实见 · 十七张旧票的第四栏，留着同一枚代押。');
+    if (s.promise) entries.push('桥头之约 · '+({waiting:'云生答应收摊前在桥边等你。',kept:'你赶上了约定，云生愿为实测作证。',late:'你错过了赴约，云生的巡桥簿仍可查阅。'}[s.promise]));
+    if (s.routeEvent && routeIncidentReviews[s.routeEvent]) entries.push('途中插曲 · '+routeIncidentReviews[s.routeEvent]);
+    if (s.end) entries.push('两岸议定 · '+outcomes[s.end][0]+'。');
+    if (s.routeReview) entries.push('路线回访 · '+riverRouteReview(s));
+    if (s.aftercare === 'pending') entries.push('路线后果 · '+riverAftercareReview(s).short+'待归档。');
+    if (s.aftercare === 'done') entries.push('路线后果 · '+riverAftercareReview(s).short+'已归档。');
+  }
+  if (combat?.outcome && combat.impression) entries.push('东桥切磋 · '+combat.impression+'。');
   return entries;
 }
 
@@ -194,7 +197,8 @@ export function openRiverCase(journey, ledger, save, card, sound, dawn, evening,
   const portraits={shen:'shen',yun:'yun',ferry:'du',clerk:'jian'};
   let speaker=null;
   function say(title,body,choices=[],sub='天衡之局 · '+(state.day===1?'头一日':'次日')) {
-    const item={title,sub,body:'<p>'+body+'</p>',portrait:portraits[speaker],speaker:riverStations[speaker]?.name};
+    const station=riverStations[speaker];
+    const item={title,sub,body:'<p>'+body+'</p>',portrait:portraits[speaker],speaker:station?.name,stage:station&&portraits[speaker]?'dialogue':undefined,focus:station&&portraits[speaker]?{x:station.x,y:0,z:station.z}:undefined};
     if (choices.length) {
       item.opts=choices.map(([label])=>label);
       item.onPick=i=>choices[i]?.[1]();

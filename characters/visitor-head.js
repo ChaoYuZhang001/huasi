@@ -1,3 +1,5 @@
+import {enhancePortraitTemplate} from '../world/character-polish.js';
+
 const portraits=new Map(),castTemplates=new Map();
 export const portraitResources=new Set();
 
@@ -25,6 +27,7 @@ export function portraitTemplate(THREE,sex){
    new GLTFLoader().loadAsync(new URL('./visitor-'+sex+'.glb',import.meta.url).href)
   ).then(({scene})=>{
    scene.name='visitor-portrait:'+sex;fitNape(THREE,scene.getObjectByName('skin'));
+   enhancePortraitTemplate(THREE,scene);
    scene.traverse(node=>{if(node.isMesh){portraitResources.add(node.material);portraitResources.add(node.geometry);node.castShadow=true;}});
    return scene;
   }).catch(error=>{portraits.delete(sex);throw error;}));

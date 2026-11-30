@@ -301,3 +301,17 @@ export function npcNetworkMemory(journey, name) {
   if (!reviewed || !['ferry','detour','negotiated'].includes(route)) return null;
   return ROUTE_MEMORY[name]?.[route] || null;
 }
+
+const COMBAT_WITNESSES = new Set(['南门脚夫', '押镖师傅', '行旅货郎', '热汤摊主', '抄书人', '理缆水手']);
+
+export function npcCombatMemory(journey, name) {
+  const combat = journey?.npcMemory?.combat || journey?.combat;
+  if (!combat?.outcome || !COMBAT_WITNESSES.has(name)) return null;
+  const lines = {
+    subdued: `听说你在东桥三招卸了${combat.foe || '郑七'}的力道，茶篓一点没晃，街坊都在夸你有章法。`,
+    negotiated: `听说你在东桥不动干戈就说服了${combat.foe || '郑七'}，往后跑这条线的茶户也省心不少。`,
+    yielded: `听说东桥起了一点争执，你稳住没硬拼。歇妥了带份实凭过去，也能平顺解开。`,
+    withdrawn: `听说你在东桥先退了一步，留出余地再谈，倒是不急躁。`
+  };
+  return lines[combat.outcome] || null;
+}

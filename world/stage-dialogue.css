@@ -1,0 +1,154 @@
+/* Live lower-third in-world dialogue staging — replaces blocking centered modal for NPCs. */
+#card[data-stage="dialogue"] {
+  align-items: flex-end;
+  justify-content: center;
+  background: linear-gradient(to top, rgba(8, 12, 11, 0.72) 0%, rgba(8, 12, 11, 0.24) 34%, rgba(8, 12, 11, 0) 56%);
+  padding: 0 18px max(22px, env(safe-area-inset-bottom));
+}
+
+#card[data-stage="dialogue"] #cardIn {
+  width: min(820px, calc(100vw - 32px));
+  max-width: min(820px, calc(100vw - 32px));
+  min-width: 0;
+  padding: 16px 22px 14px;
+  text-align: left;
+  border: 1px solid rgba(219, 184, 108, 0.72);
+  border-top: 2px solid #c99d4a;
+  outline: none;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(24, 31, 27, 0.90), rgba(16, 21, 18, 0.94));
+  color: #f3ead4;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+  animation: stageBarIn 0.22s ease-out both;
+}
+
+@keyframes stageBarIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#card[data-stage="dialogue"] #cardIn.has-portrait {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  column-gap: 16px;
+  align-items: start;
+}
+
+#card[data-stage="dialogue"] #casePortrait {
+  grid-row: 1 / span 4;
+  width: 74px;
+  height: 74px;
+  margin: 2px 0 0;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid rgba(224, 190, 112, 0.7);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+#card[data-stage="dialogue"] #cTitle {
+  font-size: 19px;
+  letter-spacing: 3px;
+  color: #f0d084;
+  margin: 0;
+}
+
+#card[data-stage="dialogue"] #cSub {
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: #b7c2b3;
+  margin: 3px 0 8px;
+  opacity: 0.9;
+}
+
+#card[data-stage="dialogue"] #cBody p {
+  font-size: 15px;
+  letter-spacing: 1.5px;
+  line-height: 1.72;
+  color: #f4eee0;
+  margin: 0 0 6px;
+}
+
+#card[data-stage="dialogue"] #cBody small {
+  font-size: 12px;
+  letter-spacing: 1px;
+  margin-top: 4px;
+  color: #d6cba8;
+  opacity: 0.88;
+}
+
+#card[data-stage="dialogue"] #cOpts {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#card[data-stage="dialogue"] #cOpts button {
+  flex: 1 1 180px;
+  padding: 9px 12px;
+  font-size: 13px;
+  letter-spacing: 2px;
+  background: rgba(154, 48, 34, 0.9);
+  border: 1px solid rgba(232, 192, 114, 0.52);
+  color: #fbf0d3;
+  border-radius: 4px;
+  text-align: left;
+  transition: background 0.14s ease, transform 0.1s ease;
+}
+
+#card[data-stage="dialogue"] #cOpts button:hover {
+  background: rgba(178, 56, 38, 0.96);
+}
+
+#card[data-stage="dialogue"] #cHint {
+  margin-top: 8px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #c9be9e;
+  opacity: 0.72;
+}
+
+/* Non-blocking ambient in-world speech subtitle (never locks movement or cursor). */
+.sansi-stage-line {
+  position: fixed;
+  left: 50%;
+  bottom: max(84px, calc(env(safe-area-inset-bottom) + 74px));
+  transform: translateX(-50%);
+  z-index: 15;
+  pointer-events: none;
+  max-width: min(560px, calc(100vw - 36px));
+  padding: 8px 18px;
+  border-radius: 6px;
+  border-left: 3px solid #d9b25f;
+  background: rgba(14, 21, 18, 0.80);
+  color: #f4ebd6;
+  font: 13px/1.6 "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+  letter-spacing: 1.5px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.42);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.sansi-stage-line.is-visible {
+  opacity: 1;
+}
+.sansi-stage-line strong {
+  color: #f0cf80;
+  font-weight: 500;
+  margin-right: 8px;
+  letter-spacing: 2px;
+}
+
+@media (max-width: 600px) {
+  #card[data-stage="dialogue"] #cardIn {
+    padding: 12px 14px 10px;
+  }
+  #card[data-stage="dialogue"] #cardIn.has-portrait {
+    grid-template-columns: 54px 1fr;
+    column-gap: 12px;
+  }
+  #card[data-stage="dialogue"] #casePortrait {
+    width: 54px;
+    height: 54px;
+  }
+}

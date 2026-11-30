@@ -10,7 +10,7 @@ export function createAtlas(h){
  <div class="atlas-tabs" role="tablist" aria-label="行旅内容"><button id="atlasMapTab" role="tab" aria-selected="true" aria-controls="atlasMap">天下图</button><button id="atlasReliefTab" role="tab" aria-selected="false" aria-controls="atlasRelief" tabindex="-1">三维山河</button><button id="atlasBookTab" role="tab" aria-selected="false" aria-controls="atlasBook" tabindex="-1">行旅簿</button></div>
  <section id="atlasMap" class="atlas-main" role="tabpanel" aria-labelledby="atlasMapTab"><div class="atlas-map-section"><div class="atlas-toolbar"><span class="atlas-map-help">拖动看图 · 点地名查看</span><button data-center>回到所在</button><button class="atlas-zoom" data-zoom="-.1" aria-label="缩小地图">−</button><button class="atlas-zoom" data-zoom=".1" aria-label="放大地图">＋</button></div><div class="atlas-viewport" aria-label="江湖地图，可向各方向滚动"><div class="atlas-canvas"></div></div></div>
  <aside class="atlas-detail" aria-label="目的地详情"><div class="atlas-detail-body"><span class="atlas-status"></span><h3 class="atlas-place-title"></h3><p class="atlas-kind"></p><dl class="atlas-facts"><div><dt>游览</dt><dd data-fact="visit"></dd></div><div><dt>歇脚</dt><dd data-fact="rest"></dd></div><div><dt>学习</dt><dd data-fact="learn"></dd></div></dl><p class="atlas-note"></p><p class="atlas-progress" hidden></p><p class="atlas-route"></p><p class="atlas-message" role="status"></p></div><button class="atlas-go"></button></aside></section>
- <section id="atlasRelief" class="atlas-relief" role="tabpanel" aria-labelledby="atlasReliefTab" hidden><div class="relief-stage" tabindex="0" aria-label="山河沙盘，拖动或使用方向键旋转"><div class="relief-labels"></div><i class="relief-player" title="你的位置" hidden></i><span role="status">正在展开山河白模…</span><button data-relief="retry" hidden>重试</button></div><div class="relief-commands"><label>驻地 <select aria-label="查看驻地山势"></select></label><button data-relief="overview">全境</button><button data-relief="aerial">鸟瞰</button><button data-relief="top">俯视</button><button data-relief="in" aria-label="拉近">＋</button><button data-relief="out" aria-label="拉远">−</button><p class="relief-description"></p><button data-relief="walk">在天下图上查看</button></div></section>
+ <section id="atlasRelief" class="atlas-relief" role="tabpanel" aria-labelledby="atlasReliefTab" hidden><div class="relief-stage" tabindex="0" aria-label="山河沙盘，拖动或使用方向键旋转"><div class="relief-labels"></div><i class="relief-player" title="你的位置" hidden></i><span role="status">正在展开青绿山河沙盘…</span><button data-relief="retry" hidden>重试</button></div><div class="relief-commands"><label>驻地 <select aria-label="查看驻地山势"></select></label><button data-relief="overview">全境</button><button data-relief="aerial">鸟瞰</button><button data-relief="top">俯视</button><button data-relief="in" aria-label="拉近">＋</button><button data-relief="out" aria-label="拉远">−</button><p class="relief-description"></p><button data-relief="walk">在天下图上查看</button><button data-relief="go" class="relief-go">启程前往</button></div></section>
  <section id="atlasBook" class="atlas-journal" role="tabpanel" aria-labelledby="atlasBookTab" hidden><article class="river-journal" hidden><h3>天衡之局</h3><p class="river-next"></p><ul></ul></article><h3>路上留下的记忆</h3><p class="atlas-journal-summary"></p><div class="atlas-visits"></div><h3>七岭山志</h3><div class="summit-journal"></div><h3>主题游线</h3><div class="atlas-trails"></div><h3>学过的事情</h3><div class="atlas-learning"></div><p class="atlas-empty" hidden>还没有学习记录。去茶棚试一盏茶，或到太极坪随道人学一式云手。</p></section>
  <footer class="atlas-footer"><span class="atlas-legend"><i class="atlas-dot"></i>所在</span><span class="atlas-legend"><i class="atlas-dash"></i>途经岔口</span><span class="atlas-legend"><i class="atlas-water"></i>水路</span><span>示意图 · 行走以路碑为准</span><span class="atlas-footer-note">M / Esc 收起 · 1–9、0 查看地点</span></footer>`;
  document.body.append(dialog);
@@ -54,7 +54,7 @@ export function createAtlas(h){
  function size(value){const cx=(viewport.scrollLeft+viewport.clientWidth/2)/(1000*zoom),cy=(viewport.scrollTop+viewport.clientHeight/2)/(690*zoom);zoom=Math.max(.75,Math.min(1.25,value));canvas.style.width=1000*zoom+'px';canvas.style.height=690*zoom+'px';viewport.scrollLeft=cx*1000*zoom-viewport.clientWidth/2;viewport.scrollTop=cy*690*zoom-viewport.clientHeight/2;}
  function center(id){const p=placeById(id);if(!p)return;viewport.scrollTo({left:p.x*zoom-viewport.clientWidth/2,top:p.y*zoom-viewport.clientHeight/2,behavior:'instant'});}
  function book(){const entries=journalEntries(h.journey,h.current()),visits=$('.atlas-visits'),learning=$('.atlas-learning');visits.replaceChildren();learning.replaceChildren();$('.atlas-journal-summary').textContent=`已到过 ${entries.visited.length} 处开放地点 · 留下 ${entries.lessons.length} 项学习记录`;
-  const entriesCase=riverJournal(h.journey.riverCase);const article=$('.river-journal');
+  const entriesCase=riverJournal(h.journey.riverCase,h.journey.combat);const article=$('.river-journal');
   article.hidden=!entriesCase.length;
   if(entriesCase.length){
    $('.river-next').textContent=h.journey.riverCase.returned?'两岸已收下回条':riverObjective(h.journey.riverCase)[1];
@@ -88,8 +88,15 @@ export function createAtlas(h){
   if(name==='relief'){
    try{const {reliefAtlas}=await import('./relief-atlas.js');
     if(!opened||activeTab!=='relief')return;
-    relief??=reliefAtlas(h.THREE,$('#atlasRelief'),PLACES,showPlace,h.worldPosition);relief.open(selected);
-   }catch{if(activeTab==='relief')$('.relief-stage [role=status]').textContent='山河白模暂时无法打开';}
+    relief??=reliefAtlas(h.THREE,$('#atlasRelief'),PLACES,showPlace,h.worldPosition,{
+     currentRegion:()=>h.current(),
+     targetRegion:()=>h.target(),
+     visited:()=>h.journey?.visited||[],
+     localPose:()=>h.localPose?.(),
+     navigate:region=>{if(region&&region!==h.current())h.mark(region===h.target()?null:region);close();},
+     directTravel:region=>{if(!region||region===h.current())return;h.mark(region);close();h.travel?.(region);}
+    });relief.open(selected);
+   }catch{if(activeTab==='relief')$('.relief-stage [role=status]').textContent='山河沙盘暂时无法打开';}
   }
  }
  function open(id){if(opened||!h.canOpen())return false;opened=true;h.save();before=h.begin();dialog.showModal();tab('map');select(id||placeForRegion(h.target()||h.mapAnchor())?.id||'town');size(Math.min(1,Math.max(.75,Math.min(viewport.clientWidth/1000,viewport.clientHeight/690))));center(selected);buttons.get(selected).focus({preventScroll:true});return true;}

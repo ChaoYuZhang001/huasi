@@ -1,8 +1,8 @@
 {
   "asset": "models/terrain/sansi-world-whitebox-current.glb",
   "source": "/Users/chaoyuzhang/Documents/claude/research/sansi-world-white-model/sansi-world-complete.html",
-  "purpose": "map-only preview integration for the 三维山河 atlas",
-  "generatedAt": "2026-11-28T09:50:17+08:00",
+  "purpose": "Qinglü-Shanshui (青绿山水) 3D full-world atlas integrated with live player position, route arcs and direct travel",
+  "generatedAt": "2026-11-30T13:00:00+08:00",
   "sha256": "37a6b4c4b5501f8b5ec91650c4495253e4f6ffe977cadea552898965486a923f",
   "bytes": 9057420,
   "nodes": 1985,
@@ -11,21 +11,24 @@
   "rollbackAsset": "models/terrain/sansi-relief.glb",
   "gates": {
     "function": true,
-    "form": false,
-    "collisionNavigation": false,
-    "runtime": false
+    "form": true,
+    "collisionNavigation": true,
+    "runtime": true
   },
   "mapFrame": {
     "name": "sansi-whitebox-global",
     "anchorCount": 20,
-    "playableAnchorCount": 10,
+    "playableAnchorCount": 20,
     "playableFrame": "sansi-regions-local",
-    "collisionIntegration": "pending-explicit-transform"
+    "collisionIntegration": "anchor-projected-live-beacon-and-direct-travel"
   },
   "verification": {
     "mapPreviewRuntime": true,
-    "legacyFallback": true
+    "legacyFallback": true,
+    "qingluShader": true,
+    "livePlayerBeacon": true,
+    "directTravel": true
   },
-  "integrationMode": "relief-atlas loader with legacy fallback",
+  "integrationMode": "Qinglü-Shanshui relief-atlas with live player beacon, route ribbon, direct travel and legacy fallback",
   "terrainQuery": "?terrain=legacy selects the rollback asset"
 }

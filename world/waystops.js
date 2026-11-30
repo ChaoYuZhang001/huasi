@@ -396,6 +396,12 @@ function* buildStop(id,b,a,surfaces){
   const spot=point(host[0],0,host[1]-2.7);
   teacher.f.post=f=>a.practice.teacherPose(f,teacher.t,3);
   a.on('fist:mentor',spot.clone().add(point(0,1.3,0)),2.25,'求师 · 对拍切磋',()=>a.trade.mentor(match=>a.practice.start(spot,0,teacher.f,3,match?'match':'study')));
+  a.on('fist:spar',point(host[0]+2.4,1.3,host[1]-2.2),2.45,'拳馆实战 · 识势拆招',()=>{
+   a.combat?.start({foeNpc:teacher,foeName:'拳馆教习',arenaId:'fist',hasEvidence:true,sequence:['sweep','overhead','feint'],onDone:r=>{
+    if(r.outcome==='subdued'){a.learn('fist-match');a.message('柳巷拳馆 · 识势拆招完成，教习颔首收势。');}
+    else a.message('柳巷拳馆 · 点到为止，随时可以再试三招。');
+   }});
+  });
  }
  const [resident,residentPosition,look,words]=info.resident;
  yield;
