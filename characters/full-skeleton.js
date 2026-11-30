@@ -202,13 +202,13 @@ export function createLocomotionMachine() {
       return;
     }
 
-    // 4. High-speed Sprint / Run articulated arm pump & aerodynamic banking
+    // 4. High-speed Sprint / Run articulated arm pump & aerodynamic banking (strictly clamped — NEVER accumulates!)
     if (state === 'sprint' || state === 'run') {
       const sprintFrac = state === 'sprint' ? 1.0 : 0.45;
       const bank = clamp(-smoothTurn * 0.075 * sprintFrac, -0.22, 0.22);
-      f.upper.rotation.x += 0.14 * sprintFrac * k;
-      f.upper.rotation.z += bank * k;
-      f.head.rotation.x -= 0.09 * sprintFrac * k;
+      f.upper.rotation.x = clamp(f.upper.rotation.x + 0.08 * sprintFrac * k, -0.25, 0.28);
+      f.upper.rotation.z = clamp(bank * k, -0.24, 0.24);
+      f.head.rotation.x = clamp(-0.07 * sprintFrac * k, -0.20, 0.20);
       if (f.elbR && f.palms < 0.15) {
         f.elbR.rotation.x = Math.min(f.elbR.rotation.x, -0.58 * sprintFrac - 0.16);
         f.elbL.rotation.x = Math.min(f.elbL.rotation.x, -0.58 * sprintFrac - 0.16);

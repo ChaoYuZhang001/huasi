@@ -76,6 +76,23 @@ export function createReputationSystem({ onEvent = null } = {}) {
     return snapshot();
   }
 
+  function recordCrime(regionName = '三四镇', orgName = '门派执法司') {
+    chivalry = clamp(chivalry - 8, -100, 100);
+    heat = Math.min(3, Math.max(1, heat + 1));
+    heatCooldown = 48;
+    const text = `${orgName}通报全境：你在${regionName}拔刃惊扰百姓！巡查执法弟子已出动缉拿（可走近执法弟子按 E 认罚消案，或撤离避风）。`;
+    onEvent?.({ kind: 'crime', heat, chivalry, speaker: `${orgName} · 戒律通缉`, text });
+    return snapshot();
+  }
+
+  function clearHeat(reason = '已向门派执法司认罚消案，恢复清白。') {
+    if (heat <= 0) return snapshot();
+    heat = 0;
+    heatCooldown = 0;
+    onEvent?.({ kind: 'order', heat, chivalry, speaker: '门派执法司', text: reason });
+    return snapshot();
+  }
+
   function tick(dt) {
     if (heat > 0) {
       heatCooldown -= Math.max(0, Number(dt) || 0);
@@ -90,7 +107,7 @@ export function createReputationSystem({ onEvent = null } = {}) {
     return { chivalry, heat, deeds, rank: rankTitle() };
   }
 
-  return { recordPropertyDamage, recordHeroicDeed, tick, snapshot };
+  return { recordPropertyDamage, recordCrime, clearHeat, recordHeroicDeed, tick, snapshot };
 }
 
 export const ROADSIDE_ENCOUNTERS = Object.freeze([

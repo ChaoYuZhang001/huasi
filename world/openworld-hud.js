@@ -103,6 +103,7 @@ export function createOpenWorldRadar({ places = [], anchorOf = null } = {}) {
     discovered = null,
     reputation = null,
     encounters = null,
+    questTarget = null,
     range = 340
   } = {}) {
     if (!visible || !pos || !ctx) return;
@@ -192,6 +193,28 @@ export function createOpenWorldRadar({ places = [], anchorOf = null } = {}) {
         ctx.closePath();
         ctx.fill();
       }
+    }
+
+    // 5b. Active Sect Commission golden star waypoint (✦)
+    if (questTarget && Number.isFinite(questTarget.x) && Number.isFinite(questTarget.z)) {
+      const pt = projectRadarPoint(questTarget.x, questTarget.z, pos.x, pos.z, yaw, range, R - 11);
+      const qx = cx + pt.x, qy = cy + pt.y;
+      ctx.save();
+      ctx.fillStyle = '#ffe169';
+      ctx.strokeStyle = '#3a2204';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let k = 0; k < 8; k++) {
+        const rr = k % 2 === 0 ? 10 : 4.2;
+        const a = (k / 8) * Math.PI * 2 - Math.PI * 0.5;
+        const px = qx + Math.cos(a) * rr, py = qy + Math.sin(a) * rr;
+        if (k === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
     }
 
     // 6. Player forward camera FOV cone + crisp golden player chevron

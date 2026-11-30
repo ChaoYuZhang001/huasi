@@ -26,6 +26,7 @@ import {
 import {buildOpenWorldProps} from './openworld-physics.js';
 import {createReputationSystem} from './openworld-ai.js';
 import {buildSculptedOpenWorldLandmarks} from './openworld-landmarks.js';
+import {createOpenWorldQuestSystem} from './openworld-quests.js';
 
 const OPENWORLD_GLB = '../models/terrain/sansi-world-whitebox-current.glb';
 const WATER_SURFACE_Y = -3.5;
@@ -305,6 +306,7 @@ function makeOpenWorldArchMaterial(THREE, variant, weatherUniforms) {
     color: 0xffffff,
     roughness: defaults.rough,
     metalness: defaults.metal,
+    side: /^roof/.test(variant) ? THREE.DoubleSide : THREE.FrontSide,
     polygonOffset: variant === 'road',
     polygonOffsetFactor: variant === 'road' ? -2 : 0,
     polygonOffsetUnits: variant === 'road' ? -2 : 0
@@ -786,11 +788,19 @@ export async function preloadOpenWorldAsset(THREE) {
       return loader.loadAsync(new URL(OPENWORLD_GLB, import.meta.url).href);
     }).then(gltf => {
       const scene = gltf.scene;
+      // Lift drowned town-campus (三四镇广场 was at y=-6.4 below river y=-3.5!) onto a dry carved
+      // Jiangnan bluestone canal embankment (+4.15m -> plaza at y=-2.25m, 1.25m high & dry above water!)
+      const townCampus = scene.getObjectByName('town-campus');
+      if (townCampus && !townCampus.userData.__owDryLifted) {
+        townCampus.userData.__owDryLifted = true;
+        townCampus.position.y += 4.15;
+      }
       scene.updateMatrixWorld(true);
       const heightfield = new SpatialTerrainIndex();
       const bodyBoxes = [];
       const buildingSpecs = [];
       const openTerraceSpecs = [];
+      const terraceSlabBoxes = [];
       const forestMeshes = [];
       const box = new THREE.Box3();
 
@@ -813,6 +823,20 @@ export async function preloadOpenWorldAsset(THREE) {
         if (role === 'review' || role === 'section') {
           o.visible = false;
           return;
+        }
+        // Record every thin mountain terrace slab & town canal plaza so we dress each one with
+        // deep carved stone retaining walls (高台挡墙护坡) reaching cleanly into bedrock/riverbed!
+        if (/台地|三四镇中心广场/.test(o.name || '')) {
+          box.setFromObject(o);
+          const dx = box.max.x - box.min.x, dz = box.max.z - box.min.z;
+          if (dx >= 6 && dz >= 6 && dx <= 120 && dz <= 120) {
+            terraceSlabBoxes.push({
+              name: o.name || '',
+              x0: box.min.x, x1: box.max.x,
+              y0: box.min.y, y1: box.max.y,
+              z0: box.min.z, z1: box.max.z
+            });
+          }
         }
         if (role === 'forest') {
           forestMeshes.push(o);
@@ -847,9 +871,10 @@ export async function preloadOpenWorldAsset(THREE) {
       const forestAnchors = extractForestAnchors(THREE, forestMeshes, heightfield, {
         cell: 13,
         maxTrees: 3200,
-        bodyBoxes
+        bodyBoxes,
+        terraceSlabBoxes
       });
-      return { gltfScene: scene, heightfield, bodyBoxes, buildingSpecs, openTerraceSpecs, forestAnchors };
+      return { gltfScene: scene, heightfield, bodyBoxes, buildingSpecs, openTerraceSpecs, terraceSlabBoxes, forestAnchors };
     }).catch(err => {
       cachedAssetPromise = null;
       throw err;
@@ -862,7 +887,7 @@ export function createOpenWorldBuilder(asset) {
   return function buildOpenWorld(b, a) {
     const { THREE, M, at, B, C, plaque, lantern, pine, ginkgo, boulder, waterUniforms, weatherUniforms, waterReflectUniforms, soundscape } = b;
     const root = a.root;
-    const { gltfScene, heightfield, bodyBoxes, buildingSpecs = [], openTerraceSpecs = [], forestAnchors = [] } = asset;
+    const { gltfScene, heightfield, bodyBoxes, buildingSpecs = [], openTerraceSpecs = [], terraceSlabBoxes = [], forestAnchors = [] } = asset;
 
     const wU = weatherUniforms || {
       uWeatherWet: { value: 0 },
@@ -958,8 +983,8 @@ export function createOpenWorldBuilder(asset) {
     });
     root.add(worldModel);
 
-    // Upgrade true enclosed halls with swept Chinese roofs, ridges, colonnades & iron-rod lanterns,
-    // and dress docks/terraces with pilings & dock lanterns (ZERO sunken river roofs!)
+    // Upgrade true enclosed halls with swept Chinese roofs, ridges, Dougong brackets, palace portals,
+    // deep bedrock retaining podiums, and carved mountain terrace retaining walls (ZERO floating slabs or flooded homes!)
     const archStats = buildSweptChineseArchitecture(THREE, root, buildingSpecs, {
       temple: matRoofTemple,
       jade: matRoofJade,
@@ -967,7 +992,7 @@ export function createOpenWorldBuilder(asset) {
       ridge: matRoofGold,
       timber: matTimber,
       stone: matStone
-    }, openTerraceSpecs);
+    }, openTerraceSpecs, terraceSlabBoxes);
 
     // Replace raw cone forests with 3,000+ painted alpha-cutout trees, 900 shrubs & 260 craggy boulders!
     const forestStats = buildInstancedForestAndRocks(THREE, root, forestAnchors, heightfield, wU, M);
@@ -1133,6 +1158,9 @@ export function createOpenWorldBuilder(asset) {
         a.refreshGuide?.();
       }
     });
+    const quests = createOpenWorldQuestSystem({
+      onUpdate() { a.refreshGuide?.(); }
+    });
     const props = buildOpenWorldProps({
       THREE,
       root,
@@ -1155,7 +1183,8 @@ export function createOpenWorldBuilder(asset) {
       settlementSpawns,
       floorAt,
       waterY: WATER_SURFACE_Y,
-      reputation
+      reputation,
+      quests
     });
 
     const townAnchor = settlementSpawns.town || [-62, -0.5, 174];
@@ -1189,10 +1218,20 @@ export function createOpenWorldBuilder(asset) {
       life,
       props,
       reputation,
-      guide: 'WASD 漫游 · F 剑气斩 · Q 瞬步 · X 唤马 · G 御风 · R 烟雨晴雪 · 入江游渡 · E 进详图',
+      quests,
+      getActiveQuestTarget() {
+        const cur = quests.currentCommission();
+        if (!cur) return null;
+        const live = life.getObjectiveTargetPos?.(cur.targetKey);
+        if (live) return live;
+        const sp = settlementSpawns?.[cur.region];
+        return sp ? { x: sp[0], y: sp[1], z: sp[2] } : null;
+      },
+      guide: 'WASD 漫游 · F 拔剑实战 · Q 瞬步 · X 唤马 · G 御风 · E 切磋/议事/进详图',
       guideText() {
         const rep = reputation.snapshot();
-        return `全境山河（${discovered.size}/20 境 · ${rep.rank}）· F 剑气 · Q 瞬步 · X 唤马 · G 御风 · R 天时`;
+        const qs = quests.snapshot();
+        return `全境山河（${discovered.size}/20 境 · 江湖令 ${qs.completedCount}/${qs.total} · ${rep.rank}）· F 实战 · Q 瞬步 · E 切磋`;
       },
       locate(p) {
         const hit = nearestOpenWorldPlace(p.x, p.z);
@@ -1226,6 +1265,19 @@ export function createOpenWorldBuilder(asset) {
           } else if (near && near.dist > 88 && lastZoneId) {
             lastZoneId = '';
           }
+          const repSnap = reputation.snapshot();
+          const curQ = quests.currentCommission();
+          const qTarget = curQ
+            ? (life.getObjectiveTargetPos?.(curQ.targetKey) || (settlementSpawns?.[curQ.region] ? { x: settlementSpawns[curQ.region][0], z: settlementSpawns[curQ.region][2] } : null))
+            : null;
+          quests.updateHud({
+            visible: true,
+            region: near?.place?.region || 'town',
+            playerPos: pos,
+            targetPos: qTarget,
+            heat: repSnap.heat,
+            chivalry: repSnap.chivalry
+          });
         }
         life.tick(dt, visitor?.mountState || null);
       }

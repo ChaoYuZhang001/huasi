@@ -12,6 +12,8 @@ import { checkTrafficYield, createReputationSystem, ROADSIDE_ENCOUNTERS } from '
 import { projectSunToScreen } from '../world/cinematic-pipeline.js';
 import { projectRadarPoint } from '../world/openworld-hud.js';
 import { classifyNpcTheme, upgradeHeroCharacter, animateHeroCraft } from '../world/character-craft.js';
+import { animateLivingFigure } from '../world/character-polish.js';
+import { createOpenWorldQuestSystem, OPENWORLD_COMMISSIONS } from '../world/openworld-quests.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -140,7 +142,7 @@ test('circular radar projection maps ahead targets to negative Y and clamps dist
   assert.ok(Math.abs(Math.hypot(far.x, far.y) - 120) < 0.01);
 });
 
-test('all 10 sculpted next-gen GLB hero assets exist with valid binary glTF headers', () => {
+test('all 14 sculpted next-gen GLB hero assets exist with valid binary glTF headers', () => {
   const assets = [
     'paifang-gate.glb',
     'arch-bridge.glb',
@@ -151,7 +153,11 @@ test('all 10 sculpted next-gen GLB hero assets exist with valid binary glTF head
     'weeping-willow.glb',
     'karst-peak.glb',
     'alpine-crag.glb',
-    'hero-jian.glb'
+    'hero-jian.glb',
+    'pagoda-forest.glb',
+    'bronze-cauldron-lion.glb',
+    'hanging-pavilion.glb',
+    'wudang-gold-hall.glb'
   ];
   for (const file of assets) {
     const full = path.join(ROOT, 'models', 'nextgen', file);
@@ -160,6 +166,50 @@ test('all 10 sculpted next-gen GLB hero assets exist with valid binary glTF head
     assert.ok(buf.length > 5000, `${file} unexpectedly small (${buf.length} bytes)`);
     assert.equal(buf.subarray(0, 4).toString('ascii'), 'glTF', `${file} missing glTF magic header`);
   }
+});
+
+test('300 consecutive sprint frames keep head pitch and torso bank strictly bounded (ZERO 360° head spin)', () => {
+  const sm = createLocomotionMachine();
+  const fig = {
+    g: new THREE.Group(),
+    upper: new THREE.Group(),
+    head: new THREE.Group(),
+    armL: new THREE.Group(),
+    armR: new THREE.Group(),
+    elbL: new THREE.Group(),
+    elbR: new THREE.Group(),
+    moving: true,
+    sit: 0,
+    bow: 0,
+    palms: 0,
+    bk: 0
+  };
+  for (let i = 0; i < 300; i++) {
+    fig.upper.rotation.set(0, 0, 0);
+    fig.head.rotation.set(0, 0, 0);
+    animateLivingFigure(fig, { time: i * 0.016, dt: 0.016, isPlayer: true, speed: 14, turnRate: 1.8 });
+    sm.step({ dt: 0.016, onGround: true, speed: 14, turnRate: 1.8 });
+    sm.applyToFigure(fig, i * 0.016, 1.2);
+    assert.ok(Math.abs(fig.head.rotation.x) < 0.30, `head pitch exploded on frame ${i}: ${fig.head.rotation.x}`);
+    assert.ok(Math.abs(fig.upper.rotation.z) < 0.35, `torso bank exploded on frame ${i}: ${fig.upper.rotation.z}`);
+  }
+});
+
+test('open-world sect commissions progress, award tokens, and reputation tracks sect crimes & clears heat', () => {
+  const qs = createOpenWorldQuestSystem();
+  assert.equal(OPENWORLD_COMMISSIONS.length, 5);
+  assert.equal(qs.snapshot().activeId, 'town-spar');
+  const firstDone = qs.recordTargetDefeated('spar:town');
+  assert.equal(firstDone.id, 'town-spar');
+  assert.equal(qs.snapshot().completedCount, 1);
+  assert.equal(qs.snapshot().activeId, 'highway-bandit');
+  assert.ok(qs.snapshot().tokens.includes('三四镇安民令'));
+
+  const rep = createReputationSystem();
+  rep.recordCrime('三四镇', '三四镇镇守司');
+  assert.ok(rep.snapshot().heat >= 1);
+  rep.clearHeat();
+  assert.equal(rep.snapshot().heat, 0);
 });
 
 test('character craft classifies sect themes and drives flowing hero ribbons & sword draw', () => {

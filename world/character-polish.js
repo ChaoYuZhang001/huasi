@@ -230,11 +230,11 @@ export function animateLivingFigure(f, {
   if (!inCombat && f.sit < 0.5 && f.bow < 0.1) {
     f.upper.position.y += breath * 0.0075 * idleFactor;
     if (isPlayer && f.moving && speed > 4.5) {
-      // Dynamic sprint forward momentum lean & subtle banking into curves
+      // Subtle athletic forward momentum lean & banking (strictly bounded, NEVER accumulates!)
       const sprintK = Math.min(1, (speed - 4.5) / 10);
-      f.upper.rotation.x += sprintK * 0.16;
-      f.upper.rotation.z += Math.max(-0.16, Math.min(0.16, -turnRate * 0.06 * sprintK));
-      f.head.rotation.x -= sprintK * 0.10;
+      f.upper.rotation.x = Math.min(0.24, Math.max(-0.2, f.upper.rotation.x + sprintK * 0.08));
+      f.upper.rotation.z = Math.max(-0.18, Math.min(0.18, -turnRate * 0.05 * sprintK));
+      f.head.rotation.x = Math.max(-0.14, Math.min(0.14, -sprintK * 0.06));
     }
     if (f.palms < 0.15 && !inDialogue) {
       f.armR.rotation.z += breath * 0.014 * idleFactor;

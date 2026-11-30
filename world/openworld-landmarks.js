@@ -390,16 +390,31 @@ export function buildSculptedOpenWorldLandmarks({
   placeDryWillow(78, 192, 2.2, 1.15);
   buildRiverLotusCluster(THREE, group, 44, 214, waterY);
 
-  // --- 2. 少林寺 (7-Tier Song Pagoda + Ancient Ginkgo + Songshan Granite Crag Spires!) ---
-  const pgX = temple[0] + 24, pgZ = temple[2] - 26;
-  placeModel('shaolin-pagoda', pgX, safeY(pgX, pgZ, temple[1]) - 0.4, pgZ, { yaw: 0.25, scale: 1.15 });
-  placeModel('ancient-ginkgo', temple[0] + 9.4, safeY(temple[0] + 9.4, temple[2] - 5.4, temple[1]), temple[2] - 5.4, { yaw: 1.1, scale: 1.15, treeKind: 'ginkgo' });
-  placeModel('huangshan-pine', temple[0] - 9.0, safeY(temple[0] - 9.0, temple[2] - 5.8, temple[1]), temple[2] - 5.8, { yaw: 0.3, scale: 1.18, treeKind: 'pine' });
-  // Towering faceted Songshan granite mountain crags breaking up the horizon behind Shaolin
-  placeModel('karst-peak', temple[0] + 84, temple[1] - 10, temple[2] - 84, { yaw: 0.6, scale: 2.15 });
-  placeModel('karst-peak', temple[0] - 82, temple[1] - 10, temple[2] - 92, { yaw: 2.4, scale: 1.95 });
+  // Helper: place monumental bronze cauldron & Huabiao strictly on flat courtyard ground (never perched on ledges!)
+  const placeForecourtCauldron = (spawn, dx, dz, scale = 0.85, yaw = 0) => {
+    const cx = spawn[0] + dx, cz = spawn[2] + dz;
+    const cy = floorAt(cx, cz, spawn[1] + 2.0);
+    if (Number.isFinite(cy) && Math.abs(cy - spawn[1]) < 1.35) {
+      placeModel('bronze-cauldron-lion', cx, cy - 0.08, cz, { yaw, scale });
+    }
+  };
 
-  // --- 3. 昆仑雪顶 (Ring of Colossal Jagged Glacial Snow Spires set cleanly outside the cliff courtyard!) ---
+  // --- 2. 少林寺 · 中岳嵩山少室山谷盆地 (7-Tier Pagoda + 少林塔林 + 青铜宝鼎双华表 + 少室山书册绝壁!) ---
+  const pgX = temple[0] + 28, pgZ = temple[2] - 28;
+  placeModel('shaolin-pagoda', pgX, safeY(pgX, pgZ, temple[1]) - 0.5, pgZ, { yaw: 0.25, scale: 1.15 });
+  // Authentic Shaolin Pagoda Forest (嵩山少林塔林) nestled cleanly in the western valley basin!
+  const pfTX = temple[0] - 32, pfTZ = temple[2] - 18;
+  placeModel('pagoda-forest', pfTX, safeY(pfTX, pfTZ, temple[1]) - 0.3, pfTZ, { yaw: 0.35, scale: 1.08 });
+  // Monumental bronze dragon-ear incense cauldron & twin carved marble Huabiao on flat Shaolin forecourt!
+  placeForecourtCauldron(temple, 1.5, 8.2, 0.88, Math.PI);
+  placeModel('ancient-ginkgo', temple[0] + 11.5, safeY(temple[0] + 11.5, temple[2] - 5.4, temple[1]), temple[2] - 5.4, { yaw: 1.1, scale: 1.15, treeKind: 'ginkgo' });
+  placeModel('huangshan-pine', temple[0] - 11.0, safeY(temple[0] - 11.0, temple[2] - 5.8, temple[1]), temple[2] - 5.8, { yaw: 0.3, scale: 1.18, treeKind: 'pine' });
+  // Towering Songshan Shaoshi stratified mountain amphitheater enclosing Shaolin's basin
+  placeModel('karst-peak', temple[0] + 88, temple[1] - 10, temple[2] - 88, { yaw: 0.6, scale: 2.25 });
+  placeModel('karst-peak', temple[0] - 86, temple[1] - 10, temple[2] - 96, { yaw: 2.4, scale: 2.10 });
+  placeModel('karst-peak', temple[0] + 6, temple[1] - 8, temple[2] - 138, { yaw: 1.3, scale: 2.55 });
+
+  // --- 3. 昆仑雪顶 · 青藏北缘万山之祖冰川雪谷 (Serrated Snow Peak Ring + 青铜宝鼎双华表 + 雪崖松!) ---
   const kunlunPeaks = [
     [-96, -68, 2.35, 0.2],
     [-46, -108, 2.85, 1.4],
@@ -410,21 +425,34 @@ export function buildSculptedOpenWorldLandmarks({
   for (const [dx, dz, sc, yaw] of kunlunPeaks) {
     placeModel('alpine-crag', kunlun[0] + dx, kunlun[1] - 22, kunlun[2] + dz, { yaw, scale: sc });
   }
-  placeModel('golden-pavilion', kunlun[0] - 24, safeY(kunlun[0] - 24, kunlun[2] - 24, kunlun[1]) - 0.1, kunlun[2] - 24, { yaw: 0.5, scale: 1.05 });
-  placeModel('huangshan-pine', kunlun[0] - 8.2, safeY(kunlun[0] - 8.2, kunlun[2] - 5.2, kunlun[1]), kunlun[2] - 5.2, { yaw: 0.9, scale: 1.0, treeKind: 'pine' });
+  placeForecourtCauldron(kunlun, 9.5, -9.0, 0.84, -0.45);
+  placeModel('golden-pavilion', kunlun[0] - 28, safeY(kunlun[0] - 28, kunlun[2] - 24, kunlun[1]) - 0.1, kunlun[2] - 24, { yaw: 0.5, scale: 1.05 });
+  placeModel('huangshan-pine', kunlun[0] - 9.2, safeY(kunlun[0] - 9.2, kunlun[2] - 5.2, kunlun[1]), kunlun[2] - 5.2, { yaw: 0.9, scale: 1.0, treeKind: 'pine' });
 
-  // --- 4. Iconic Landmarks for Wudang, Emei, Huashan & Sanjiang Ferry ---
+  // --- 4. Iconic Authentic Geography & Black Myth Landmarks for Wudang, Huashan, Emei & Sanjiang ---
   if (wudang) {
-    placeModel('golden-pavilion', wudang[0] + 14, safeY(wudang[0] + 14, wudang[2] - 14, wudang[1]), wudang[2] - 14, { yaw: 0.2, scale: 1.25 });
-    placeModel('karst-peak', wudang[0] - 72, wudang[1] - 18, wudang[2] - 78, { yaw: 1.2, scale: 2.2 });
-    placeModel('huangshan-pine', wudang[0] - 8.2, safeY(wudang[0] - 8.2, wudang[2] - 5.4, wudang[1]), wudang[2] - 5.4, { yaw: 0.5, scale: 1.15, treeKind: 'pine' });
+    // 武当山 · 鄂西北大巴山东麓天柱峰紫金城鎏金铜殿 (Golden Hall crowning Tianzhu Peak!)
+    const wgX = wudang[0] + 22, wgZ = wudang[2] - 26;
+    placeModel('wudang-gold-hall', wgX, safeY(wgX, wgZ, wudang[1]) + 2.4, wgZ, { yaw: 0.22, scale: 1.15 });
+    placeForecourtCauldron(wudang, -1.0, 8.0, 0.84, Math.PI);
+    placeModel('karst-peak', wudang[0] - 72, wudang[1] - 18, wudang[2] - 78, { yaw: 1.2, scale: 2.3 });
+    placeModel('karst-peak', wudang[0] + 68, wudang[1] - 18, wudang[2] - 84, { yaw: 3.0, scale: 2.15 });
+    placeModel('huangshan-pine', wudang[0] - 9.5, safeY(wudang[0] - 9.5, wudang[2] - 5.4, wudang[1]), wudang[2] - 5.4, { yaw: 0.5, scale: 1.15, treeKind: 'pine' });
   }
   if (huashan) {
-    placeModel('karst-peak', huashan[0] + 62, huashan[1] - 18, huashan[2] - 68, { yaw: 2.0, scale: 2.35 });
-    placeModel('huangshan-pine', huashan[0] - 8.0, safeY(huashan[0] - 8.0, huashan[2] - 5.0, huashan[1]), huashan[2] - 5.0, { yaw: -0.6, scale: 1.1, treeKind: 'pine' });
+    // 华山 · 秦岭东段花岗岩刀削绝壁 + 悬空栈亭 cantilevered over the sheer cliff!
+    const hpX = huashan[0] + 20, hpZ = huashan[2] - 18;
+    placeModel('hanging-pavilion', hpX, safeY(hpX, hpZ, huashan[1]) + 1.2, hpZ, { yaw: -0.45, scale: 1.12 });
+    placeForecourtCauldron(huashan, 1.0, 8.2, 0.82, Math.PI);
+    placeModel('karst-peak', huashan[0] + 62, huashan[1] - 18, huashan[2] - 68, { yaw: 2.0, scale: 2.45 });
+    placeModel('karst-peak', huashan[0] - 64, huashan[1] - 16, huashan[2] - 72, { yaw: 0.7, scale: 2.25 });
+    placeModel('huangshan-pine', huashan[0] - 9.0, safeY(huashan[0] - 9.0, huashan[2] - 5.0, huashan[1]), huashan[2] - 5.0, { yaw: -0.6, scale: 1.1, treeKind: 'pine' });
   }
   if (emei) {
-    placeModel('shaolin-pagoda', emei[0] - 20, safeY(emei[0] - 20, emei[2] - 18, emei[1]), emei[2] - 18, { yaw: 0.6, scale: 0.92 });
+    // 峨眉山 · 四川盆地西南缘舍身崖云海悬空亭 + 报国古塔 + 宝鼎双华表
+    placeModel('hanging-pavilion', emei[0] + 22, safeY(emei[0] + 22, emei[2] - 14, emei[1]) + 0.8, emei[2] - 14, { yaw: 0.4, scale: 1.05 });
+    placeModel('shaolin-pagoda', emei[0] - 24, safeY(emei[0] - 24, emei[2] - 20, emei[1]), emei[2] - 20, { yaw: 0.6, scale: 0.94 });
+    placeForecourtCauldron(emei, 1.0, 8.0, 0.82, Math.PI);
   }
   if (sanjiang) {
     placeModel('paifang-gate', sanjiang[0] + 12, safeY(sanjiang[0] + 12, sanjiang[2] - 4, sanjiang[1]), sanjiang[2] - 4, { yaw: 0.3, scale: 0.92 });

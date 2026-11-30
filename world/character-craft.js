@@ -131,10 +131,16 @@ export function makeHistoricalGarmentTexture(THREE, theme = 'civilian', baseHex 
 }
 
 export function classifyNpcTheme(spec = {}) {
+  if (spec.enforcer || /执法|巡山|巡街|首座|监院|执事|掌事|护法/.test((spec.role || '') + (spec.name || ''))) {
+    if (spec.bald || /少林|武僧|戒律/.test((spec.role || '') + (spec.region || ''))) return 'monk';
+    if (spec.dao || /武当|道/.test((spec.role || '') + (spec.region || ''))) return 'daoist';
+    if (/昆仑|雪/.test((spec.role || '') + (spec.region || ''))) return 'alpine';
+    return 'martial';
+  }
   if (spec.bald || /僧|沙弥|慧觉|少林/.test((spec.role || '') + (spec.name || ''))) return 'monk';
   if (spec.dao || /道|清微|武当/.test((spec.role || '') + (spec.name || ''))) return 'daoist';
   if (/昆仑|雪|苍岚/.test((spec.role || '') + (spec.name || '') + (spec.region || ''))) return 'alpine';
-  if (spec.spar || /镖|剑|侠|武|山匪|贼|教头|拳/.test((spec.role || '') + (spec.name || ''))) return 'martial';
+  if (spec.spar || spec.bandit || /镖|剑|侠|武|山匪|贼|教头|拳|强盗/.test((spec.role || '') + (spec.name || ''))) return 'martial';
   return 'civilian';
 }
 
@@ -299,88 +305,159 @@ export function upgradeNpcCharacter(THREE, figure, spec = {}) {
     side: THREE.DoubleSide
   });
 
-  // Apply richly patterned historical woven garment texture directly to the pure-cloth lower skirt/robe
-  // (never touching torso/forearms where skin & cloth share vertex-colored meshes!)
+  // ELIMINATE the rigid ceramic toilet-bell skirt on open-world NPCs!
+  // Expose the real 2-bone IK skinned trouser legs (figure:legs) so every NPC visibly strides
+  // with articulated thighs, knees, shins & boots, dressed with a tailored split Chinese martial tunic!
+  const hasRealLegs = Boolean(figure.motion?.mesh);
   if (figure.skirt && figure.skirt.isMesh) {
-    figure.skirt.material = craftedMat;
+    if (hasRealLegs) {
+      figure.skirt.visible = false;
+      // Style the skinned IK trousers with rich dark brocade / woven cloth matching the sect palette
+      const trouserHex = theme === 'monk' ? 0x6b3e1a : theme === 'daoist' ? 0x1e2c3e : theme === 'alpine' ? 0x26303d : 0x272a30;
+      const legMat = new THREE.MeshStandardMaterial({
+        color: trouserHex,
+        roughness: 0.84,
+        metalness: 0.03
+      });
+      figure.motion.mesh.material = legMat;
+    } else {
+      figure.skirt.material = craftedMat;
+    }
   }
 
   if (figure.upper) {
-    // 1. Contoured cloth/leather waist sash + embroidered front tabard apron for EVERY NPC
-    const sashColor = theme === 'monk' ? 0x6b2c14 : theme === 'daoist' ? 0xe4dec8 : theme === 'alpine' ? 0x22262e : 0x7c261c;
-    const sashMat = new THREE.MeshStandardMaterial({ color: sashColor, roughness: 0.74 });
-    const sash = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.185, 0.095, 14), sashMat);
-    sash.position.set(0, 0.04, 0);
-    sash.scale.set(1.06, 1.0, 0.88);
+    // 1. Contoured cloth/leather waist sash + tailored split front & rear martial tunic flaps (开叉侠客下摆)
+    //    Replaces the rigid cylinder bell with crisp knee-length split panels that expose striding IK legs!
+    const sashColor = spec.bandit ? 0x2a1414 : spec.enforcer ? 0x8e1e18 : theme === 'monk' ? 0x7c3416 : theme === 'daoist' ? 0xe4dec8 : theme === 'alpine' ? 0x242c38 : 0x7c261c;
+    const sashMat = new THREE.MeshStandardMaterial({ color: sashColor, roughness: 0.72 });
+    const sash = new THREE.Mesh(new THREE.CylinderGeometry(0.168, 0.178, 0.092, 14), sashMat);
+    sash.position.set(0, 0.035, 0);
+    sash.scale.set(1.05, 1.0, 0.86);
     figure.upper.add(sash);
 
-    // Sleek close-fitting embroidered shoulder collar & hanging waist tabard strip (hugs torso naturally!)
-    const trimColor = theme === 'monk' ? 0xd07824 : theme === 'daoist' ? 0xe4dec8 : theme === 'alpine' ? 0xdbe4ec : 0xc8a45c;
+    if (hasRealLegs) {
+      // Split knee-length tailored front & rear coat panels (leaves left/right leg stride completely free!)
+      const flapLen = (theme === 'civilian' && spec.long) ? 0.56 : 0.44;
+      const frontFlap = new THREE.Mesh(new THREE.BoxGeometry(0.24, flapLen, 0.022), craftedMat);
+      frontFlap.position.set(0, -flapLen * 0.5 + 0.02, 0.135);
+      frontFlap.rotation.x = -0.07;
+      frontFlap.castShadow = true;
+      figure.upper.add(frontFlap);
+
+      const backFlap = new THREE.Mesh(new THREE.BoxGeometry(0.26, flapLen + 0.04, 0.024), craftedMat);
+      backFlap.position.set(0, -(flapLen + 0.04) * 0.5 + 0.02, -0.132);
+      backFlap.rotation.x = 0.08;
+      backFlap.castShadow = true;
+      figure.upper.add(backFlap);
+    }
+
+    // Sleek close-fitting embroidered shoulder collar & hanging waist sash ribbon
+    const trimColor = spec.enforcer ? 0xe0b44c : theme === 'monk' ? 0xd07824 : theme === 'daoist' ? 0xe4dec8 : theme === 'alpine' ? 0xdbe4ec : 0xc8a45c;
     const collarRim = new THREE.Mesh(
-      new THREE.TorusGeometry(0.145, 0.020, 6, 16),
-      new THREE.MeshStandardMaterial({ color: trimColor, roughness: 0.72 })
+      new THREE.TorusGeometry(0.142, 0.018, 6, 16),
+      new THREE.MeshStandardMaterial({ color: trimColor, roughness: 0.70 })
     );
     collarRim.rotation.x = Math.PI / 2 + 0.12;
-    collarRim.scale.set(1.04, 0.80, 0.60);
+    collarRim.scale.set(1.04, 0.80, 0.58);
     collarRim.position.set(0, 0.45, 0.0);
     figure.upper.add(collarRim);
 
-    // Embroidered hanging waist sash ribbon (front-side drape)
-    const tabard = new THREE.Mesh(
-      new THREE.BoxGeometry(0.085, 0.34, 0.018),
-      sashMat
-    );
-    tabard.position.set(0, -0.15, 0.168);
+    const tabard = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.30, 0.014), sashMat);
+    tabard.position.set(0, -0.14, 0.155);
     figure.upper.add(tabard);
 
-    // 2. Role-authentic 3D sculpted accessories!
+    // 2. Role-authentic 3D sculpted accessories & handheld martial weapons!
+    const handHost = figure.elbR || figure.armR;
+    const metalMat = new THREE.MeshStandardMaterial({ color: 0xcbd2da, roughness: 0.28, metalness: 0.82 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4aa4a, roughness: 0.32, metalness: 0.74 });
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x5c3a1e, roughness: 0.72 });
+
     if (theme === 'monk') {
-      // Carved sandalwood prayer-bead mala draped across chest (佛珠)
-      const malaMat = new THREE.MeshStandardMaterial({ color: 0x4e2b14, roughness: 0.52 });
-      const mala = new THREE.Mesh(new THREE.TorusGeometry(0.185, 0.016, 6, 18), malaMat);
-      mala.position.set(0, 0.30, 0.09);
+      // Carved sandalwood prayer-bead mala + Shaolin waxed oak bo staff for martial monks/enforcers!
+      const mala = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.015, 6, 18), new THREE.MeshStandardMaterial({ color: 0x4e2b14, roughness: 0.52 }));
+      mala.position.set(0, 0.30, 0.085);
       mala.rotation.set(0.32, 0.1, 0.22);
       figure.upper.add(mala);
+      if ((spec.spar || spec.enforcer) && handHost) {
+        const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.020, 1.78, 8), woodMat);
+        staff.position.set(0.03, -0.05, 0.09);
+        staff.rotation.x = 0.22;
+        staff.castShadow = true;
+        handHost.add(staff);
+        figure.heldWeapon = staff;
+      }
     } else if (theme === 'daoist') {
-      // Ivory-and-gold Taiji cloud stole collar + horsetail whisk (拂尘) tucked at hip
       const stole = new THREE.Mesh(
-        new THREE.TorusGeometry(0.155, 0.026, 6, 18),
+        new THREE.TorusGeometry(0.152, 0.024, 6, 18),
         new THREE.MeshStandardMaterial({ color: 0xebe4d2, roughness: 0.72 })
       );
       stole.rotation.x = Math.PI / 2;
-      stole.scale.set(1.15, 0.88, 0.72);
+      stole.scale.set(1.12, 0.86, 0.70);
       stole.position.set(0, 0.44, 0);
       figure.upper.add(stole);
+      if ((spec.spar || spec.enforcer) && handHost) {
+        // Wudang forged Jian sword held cleanly at side
+        const sw = new THREE.Group();
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.88, 0.008), metalMat);
+        blade.position.y = 0.46;
+        const guard = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.022, 0.025), brassMat);
+        const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.18, 6), woodMat);
+        grip.position.y = -0.09;
+        sw.add(blade, guard, grip);
+        sw.position.set(0.02, -0.24, 0.08);
+        sw.rotation.set(1.22, 0, 0.08);
+        handHost.add(sw);
+        figure.heldWeapon = sw;
+      }
     } else if (theme === 'alpine') {
       // Thick sculpted white snow-fox fur shoulder cloak collar (雪裘披领)
       const furMat = new THREE.MeshStandardMaterial({ color: 0xebeef2, roughness: 0.94 });
-      const fur = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.056, 8, 16), furMat);
+      const fur = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.048, 8, 16), furMat);
       fur.rotation.x = Math.PI / 2;
-      fur.scale.set(1.18, 0.92, 0.78);
+      fur.scale.set(1.14, 0.88, 0.74);
       fur.position.set(0, 0.45, 0);
       figure.upper.add(fur);
+      if ((spec.spar || spec.enforcer) && handHost) {
+        const sabre = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.84, 0.010), metalMat);
+        sabre.position.set(0.02, -0.24, 0.36);
+        sabre.rotation.x = 1.25;
+        handHost.add(sabre);
+        figure.heldWeapon = sabre;
+      }
     } else if (theme === 'martial') {
-      // Sculpted scabbarded martial blade slung at hip
-      const scb = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.018, 0.014, 0.86, 6),
-        new THREE.MeshStandardMaterial({ color: 0x2c1b12, roughness: 0.65 })
-      );
-      scb.position.set(-0.20, -0.06, -0.05);
-      scb.rotation.set(0.68, 0.15, 0.18);
-      figure.upper.add(scb);
-      const hilt = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.024, 0.024, 0.18, 8),
-        new THREE.MeshStandardMaterial({ color: 0xd4aa4a, roughness: 0.35, metalness: 0.72 })
-      );
-      hilt.position.set(-0.23, 0.24, 0.22);
-      hilt.rotation.set(0.68, 0.15, 0.18);
-      figure.upper.add(hilt);
+      // Martial / Enforcer / Bandit weapon in hand + hip scabbard!
+      if ((spec.spar || spec.enforcer || spec.bandit) && handHost) {
+        const wp = new THREE.Group();
+        const bladeW = spec.bandit ? 0.068 : 0.036;
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(bladeW, 0.86, 0.010), metalMat);
+        blade.position.y = 0.45;
+        const guard = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.024, 0.028), brassMat);
+        const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.18, 6), woodMat);
+        grip.position.y = -0.09;
+        wp.add(blade, guard, grip);
+        wp.position.set(0.02, -0.24, 0.08);
+        wp.rotation.set(1.24, 0, 0.08);
+        handHost.add(wp);
+        figure.heldWeapon = wp;
+      } else {
+        const scb = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.014, 0.84, 6), new THREE.MeshStandardMaterial({ color: 0x2c1b12, roughness: 0.65 }));
+        scb.position.set(-0.20, -0.06, -0.05);
+        scb.rotation.set(0.68, 0.15, 0.18);
+        figure.upper.add(scb);
+      }
     }
 
-    // 3. Wide lacquered Jianghu rain-hat crown trim cleanly seated ABOVE existing crown (y = 0.255, never over eyes!)
+    // Sect Enforcer crimson-gold waist authority medallion (门派执法令牌)
+    if (spec.enforcer) {
+      const badge = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.10, 0.016), brassMat);
+      badge.position.set(0.14, -0.06, 0.09);
+      figure.upper.add(badge);
+    }
+
+    // 3. Wide lacquered Jianghu rain-hat crown trim cleanly seated ABOVE existing crown (y = 0.285, never over eyes!)
     if (spec.hat && figure.head && (theme === 'martial' || theme === 'alpine')) {
       const brimMat = new THREE.MeshStandardMaterial({
-        color: theme === 'alpine' ? 0x3b4450 : 0x6e5430,
+        color: spec.bandit ? 0x2b2420 : theme === 'alpine' ? 0x3b4450 : 0x6e5430,
         roughness: 0.82,
         side: THREE.DoubleSide
       });
@@ -391,9 +468,8 @@ export function upgradeNpcCharacter(THREE, figure, spec = {}) {
       figure.head.add(douli);
     }
 
-    // 4. Warm glowing handheld bamboo lantern dangling naturally from right hand (elbR) on ~35% of townsfolk!
-    const handHost = figure.elbR || figure.armR;
-    if ((seed % 3 === 0) && handHost) {
+    // 4. Warm glowing handheld bamboo lantern dangling naturally from right hand on ~35% of unarmed townsfolk!
+    if (!figure.heldWeapon && (seed % 3 === 0) && handHost) {
       const lanHold = new THREE.Group();
       lanHold.position.set(0.02, figure.elbR ? -0.24 : -0.50, 0.11);
       const rod = new THREE.Mesh(

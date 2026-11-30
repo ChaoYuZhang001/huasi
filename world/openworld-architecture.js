@@ -115,8 +115,8 @@ export function classifyHallStyle(path = '') {
 }
 
 // Build batched authentic swept-eave roofs, gilded ridges, verandah timber pillars,
-// iron-rod hanging lanterns & stone balustrades on open-air docks/terraces.
-export function buildSweptChineseArchitecture(THREE, root, buildings, materials, openTerraces = []) {
+// deep bedrock Sumero stone podiums, mountain terrace retaining walls & iron-rod hanging lanterns.
+export function buildSweptChineseArchitecture(THREE, root, buildings, materials, openTerraces = [], terraceSlabs = []) {
   const roofBuckets = { temple: [], jade: [], slate: [] };
   const ridgeGeos = [];
   const timberGeos = [];
@@ -292,9 +292,14 @@ export function buildSweptChineseArchitecture(THREE, root, buildings, materials,
       }
     }
 
-    // Carved stone podium plinth base around hall footprint
-    const plinthPad = new THREE.BoxGeometry(w + 1.35, 0.42, d + 1.35);
-    plinthPad.translate(cx, b.y0 + 0.21, cz);
+    // Deep carved stone Sumero retaining podium anchored 4.6m into bedrock/embankment (ZERO floating hall corners!)
+    const footingDepth = b.y0 < 1.0 ? 3.8 : 4.8;
+    const footing = new THREE.BoxGeometry(w + 1.25, footingDepth, d + 1.25);
+    footing.translate(cx, b.y0 - footingDepth * 0.5 + 0.16, cz);
+    baseGeos.push(footing);
+    // Upper carved marble terrace cornice rim framing the hall footprint
+    const plinthPad = new THREE.BoxGeometry(w + 1.55, 0.36, d + 1.55);
+    plinthPad.translate(cx, b.y0 + 0.18, cz);
     baseGeos.push(plinthPad);
 
     // Perimeter verandah colonnade pillars (廊柱) with carved stone bases
@@ -345,6 +350,32 @@ export function buildSweptChineseArchitecture(THREE, root, buildings, materials,
           timberGeos.push(cap);
           lanternSpots.push([px, lanY, pz]);
         }
+      }
+    }
+  }
+
+  // Dress every mountain terrace slab (少林台地/峨眉台地/昆仑雪谷台地) & town canal plaza (三四镇中心广场)
+  // with deep carved masonry retaining cliff walls + perimeter carved stone balustrade posts!
+  for (const s of terraceSlabs) {
+    const w = s.x1 - s.x0, d = s.z1 - s.z0;
+    if (w < 6 || d < 6) continue;
+    const cx = (s.x0 + s.x1) * 0.5, cz = (s.z0 + s.z1) * 0.5;
+    const isCanalPlaza = /三四镇/.test(s.name || '');
+    const wallH = isCanalPlaza ? 4.2 : 9.5;
+    // Solid carved granite embankment / mountain retaining wall plunging deep into terrain/riverbed
+    const retWall = new THREE.BoxGeometry(w + 0.8, wallH, d + 0.8);
+    retWall.translate(cx, s.y1 - wallH * 0.5 - 0.08, cz);
+    baseGeos.push(retWall);
+    // Stepped stone cornice coping lip along top edge of retaining wall
+    const coping = new THREE.BoxGeometry(w + 1.35, 0.36, d + 1.35);
+    coping.translate(cx, s.y1 - 0.14, cz);
+    baseGeos.push(coping);
+    // Corner carved stone balustrade posts (望柱) on canal embankments & mountain terraces
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        const post = new THREE.BoxGeometry(0.46, 1.25, 0.46);
+        post.translate(cx + sx * (w * 0.5 - 0.15), s.y1 + 0.55, cz + sz * (d * 0.5 - 0.15));
+        baseGeos.push(post);
       }
     }
   }
@@ -538,14 +569,18 @@ export function makeBotanicalLeafTexture(THREE, kind = 'pine') {
 
 // Extract deduplicated tree anchors from legacy cone forest meshes + procedurally populate
 // lush biome-appropriate forests across the entire 1758m mountain & valley continent!
-export function extractForestAnchors(THREE, forestMeshes, heightfield, { cell = 13, maxTrees = 3200, bodyBoxes = [] } = {}) {
+export function extractForestAnchors(THREE, forestMeshes, heightfield, { cell = 13, maxTrees = 3200, bodyBoxes = [], terraceSlabBoxes = [] } = {}) {
   const buckets = new Map();
   const v = new THREE.Vector3();
 
-  const clearOfBuildings = (x, z, pad = 9.0) => {
+  const clearOfBuildings = (x, z, pad = 10.5) => {
     for (let i = 0; i < bodyBoxes.length; i++) {
       const b = bodyBoxes[i];
       if (x >= b.x0 - pad && x <= b.x1 + pad && z >= b.z0 - pad && z <= b.z1 + pad) return false;
+    }
+    for (let i = 0; i < terraceSlabBoxes.length; i++) {
+      const s = terraceSlabBoxes[i];
+      if (x >= s.x0 - 2.6 && x <= s.x1 + 2.6 && z >= s.z0 - 2.6 && z <= s.z1 + 2.6) return false;
     }
     return true;
   };

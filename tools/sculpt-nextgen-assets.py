@@ -837,6 +837,202 @@ def build_hero_jian():
     export_scene(parts, "hero-jian.glb")
 
 
+# ==============================================================================
+# 11. 嵩山少林塔林集群 (Forest of Ancient Song/Tang Brick & Stone Stupas)
+# ==============================================================================
+def build_pagoda_forest():
+    parts = []
+    # 5 varied authentic Shaolin Forest-of-Pagodas stupas nestled together on stone plinths
+    stupa_specs = [
+        (0.0, 0.0, 1.00, 6, 5, MAT_GRANITE, MAT_SLATE_ROOF),  # Central 5-tier hexagonal Song stupa
+        (-5.2, 2.4, 0.82, 4, 3, MAT_MARBLE, MAT_RED_ROOF),    # Square 3-tier Tang brick stupa
+        (5.4, 1.8, 0.88, 6, 5, MAT_GRANITE, MAT_SLATE_ROOF),  # East hexagonal dense-eave stupa
+        (-2.8, -4.6, 0.72, 8, 3, MAT_GRANITE, MAT_GOLD),      # Rear octagonal Ming stupa
+        (3.6, -4.2, 0.78, 4, 4, MAT_MARBLE, MAT_SLATE_ROOF),  # Rear square weathered stupa
+    ]
+    for ox, oz, sc, sides, tiers, body_m, roof_m in stupa_specs:
+        # Deep anchored granite foundation extending -2.5m so stupas never float on valley slopes
+        parts.append(cyl(1.75 * sc, 1.60 * sc, 2.8, ox, -1.1, oz, segs=sides, mat=MAT_GRANITE))
+        # Carved Sumero lotus pedestal
+        parts.append(cyl(1.55 * sc, 1.32 * sc, 0.75 * sc, ox, 0.65 * sc, oz, segs=sides, mat=MAT_MARBLE))
+        # Ground relic chamber shaft + arched relief inscription tablet
+        ch_h = 2.4 * sc
+        parts.append(cyl(1.18 * sc, 1.10 * sc, ch_h, ox, 1.0 * sc + ch_h * 0.5, oz, segs=sides, mat=body_m))
+        parts.append(box(0.68 * sc, 1.35 * sc, 0.25 * sc, ox, 1.0 * sc + ch_h * 0.45, oz + 1.08 * sc, MAT_TIMBER))
+        y_cur = 1.0 * sc + ch_h
+        r_cur = 1.12 * sc
+        for t in range(tiers):
+            eave_r = r_cur + 0.58 * sc - t * 0.05 * sc
+            rh = 0.56 * sc - t * 0.03 * sc
+            rf = make_octagonal_roof(eave_r, r_cur * 0.82, rh, lift=0.22 * sc, rings=4, mat=roof_m)
+            rf.apply_translation([ox, y_cur, oz])
+            parts.append(rf)
+            sh = 0.72 * sc - t * 0.05 * sc
+            nr = r_cur * 0.84
+            parts.append(cyl(r_cur * 0.86, nr, sh, ox, y_cur + rh + sh * 0.4, oz, segs=sides, mat=body_m))
+            y_cur += rh + sh * 0.78
+            r_cur = nr
+        # Lotus jewel stupa spire finial (塔刹)
+        parts.append(cyl(0.28 * sc, 0.06 * sc, 1.35 * sc, ox, y_cur + 0.65 * sc, oz, segs=8, mat=MAT_BRONZE))
+        orb = trimesh.creation.icosphere(subdivisions=1, radius=0.22 * sc)
+        orb.apply_translation([ox, y_cur + 1.15 * sc, oz])
+        parts.append(apply_mat(orb, MAT_GOLD))
+
+    export_scene(parts, "pagoda-forest.glb")
+
+
+# ==============================================================================
+# 12. 古刹青铜三足宝鼎与汉白玉双华表 (Black Myth Forecourt: Cast-Bronze Cauldron & Imperial Huabiao)
+# ==============================================================================
+def build_bronze_cauldron_and_lions():
+    parts = []
+    # --- Centerpiece: Smooth 24-segment Cast-Bronze Tripod Incense Cauldron (青铜双耳三足宝鼎) ---
+    parts.append(cyl(2.15, 1.95, 1.4, 0, -0.22, 0, segs=8, mat=MAT_GRANITE))
+    parts.append(cyl(1.78, 1.68, 0.34, 0, 0.65, 0, segs=8, mat=MAT_MARBLE))
+    # 3 curved bronze beast tripod legs
+    for i in range(3):
+        ang = i * (2 * math.pi / 3) + math.pi / 6
+        leg_pts = [
+            [math.cos(ang) * 0.92, 0.80, math.sin(ang) * 0.92],
+            [math.cos(ang) * 1.12, 1.38, math.sin(ang) * 1.12],
+            [math.cos(ang) * 0.84, 1.88, math.sin(ang) * 0.84],
+        ]
+        parts.append(make_tube_along_curve(leg_pts, [0.16, 0.14, 0.19], segs=10, mat=MAT_BRONZE))
+    # Smooth high-resolution cast-bronze cauldron belly stacked rings + gilded neck band + ember glow
+    belly_rings = [
+        (0.72, 0.98, 0.28, 1.78),
+        (0.98, 1.12, 0.34, 2.09),
+        (1.12, 1.04, 0.34, 2.43),
+        (1.04, 0.92, 0.20, 2.70),
+    ]
+    for r0, r1, h, cy in belly_rings:
+        parts.append(cyl(r0, r1, h, 0, cy, 0, segs=24, mat=MAT_BRONZE))
+    parts.append(cyl(1.18, 1.14, 0.18, 0, 2.86, 0, segs=24, mat=MAT_GOLD))
+    parts.append(cyl(0.96, 0.96, 0.10, 0, 2.95, 0, segs=16, mat=MAT_LANTERN))
+    # Twin soaring gilded dragon-scroll handles (双冲天龙耳)
+    for sx in (-1, 1):
+        ear_pts = [[sx * 1.06, 2.25, 0], [sx * 1.48, 2.68, 0], [sx * 1.40, 3.42, 0], [sx * 1.04, 3.16, 0]]
+        parts.append(make_tube_along_curve(ear_pts, [0.10, 0.11, 0.12, 0.08], segs=10, mat=MAT_GOLD))
+    # Pierced bronze canopy pavilion lid + lotus jewel finial
+    for i in range(4):
+        a = (i + 0.5) * math.pi * 0.5
+        parts.append(cyl(0.055, 0.055, 1.05, math.cos(a) * 0.92, 3.44, math.sin(a) * 0.92, segs=8, mat=MAT_BRONZE))
+    lid = make_octagonal_roof(1.48, 0.12, 0.98, lift=0.30, rings=5, mat=MAT_BRONZE)
+    lid.apply_translation([0, 3.92, 0])
+    parts.append(lid)
+    parts.append(cyl(0.22, 0.04, 0.65, 0, 5.15, 0, segs=10, mat=MAT_GOLD))
+
+    # --- Flanking Twin Imperial Carved Marble Dragon Huabiao Pillars (汉白玉盘龙云板华表) ---
+    for sx in (-1, 1):
+        lx = sx * 4.5
+        # Deep anchored octagonal Sumero pedestal (extends -1.6m into earth so NEVER floats!)
+        parts.append(cyl(1.18, 1.08, 1.8, lx, -0.65, 0, segs=8, mat=MAT_GRANITE))
+        parts.append(cyl(0.95, 0.88, 0.52, lx, 0.50, 0, segs=8, mat=MAT_MARBLE))
+        parts.append(cyl(0.76, 0.72, 0.28, lx, 0.90, 0, segs=8, mat=MAT_GRANITE))
+        # Tall slender fluted marble column shaft + carved bronze relief rings
+        parts.append(cyl(0.32, 0.26, 4.4, lx, 3.22, 0, segs=12, mat=MAT_MARBLE))
+        for ry in (1.45, 2.85, 4.25):
+            parts.append(cyl(0.35, 0.35, 0.14, lx, ry, 0, segs=12, mat=MAT_GOLD))
+        # Iconic Chinese cloud-scroll cross-wings (华表穿云板)
+        parts.append(box(1.75, 0.42, 0.12, lx, 4.78, 0, MAT_MARBLE))
+        parts.append(box(1.92, 0.16, 0.16, lx, 4.98, 0, MAT_GOLD))
+        # Crown lotus承露盘 disc + gilded crouching finial spire (望天吼宝顶)
+        parts.append(cyl(0.68, 0.46, 0.24, lx, 5.52, 0, segs=12, mat=MAT_MARBLE))
+        parts.append(cyl(0.36, 0.18, 0.48, lx, 5.88, 0, segs=10, mat=MAT_GOLD))
+        parts.append(cyl(0.16, 0.04, 0.52, lx, 6.32, 0, segs=8, mat=MAT_GOLD))
+
+    export_scene(parts, "bronze-cauldron-lion.glb")
+
+
+# ==============================================================================
+# 13. 华山/恒山悬空栈亭 (Black Myth Hanging Temple Cliffside Cantilevered Pavilion)
+# ==============================================================================
+def build_hanging_pavilion():
+    parts = []
+    # Dramatic cliffside cantilevered red-lacquer bracing struts plunging -12m down into sheer rock!
+    for sx in (-3.6, -1.2, 1.2, 3.6):
+        # Vertical slender cliff stilts (悬空立柱)
+        parts.append(cyl(0.18, 0.22, 11.5, sx, -5.6, 2.4, segs=8, mat=MAT_VERMILION))
+        # Diagonal timber cantilever struts bracing out from rear rock face (-Z) to deck (+Z)
+        strut_pts = [[sx, -5.8, -2.6], [sx, -2.4, 0.0], [sx, 0.0, 2.6]]
+        parts.append(make_tube_along_curve(strut_pts, [0.18, 0.17, 0.16], segs=7, mat=MAT_TIMBER))
+    # Rear stone cliff-anchor plinth embedding cleanly into vertical rock wall
+    parts.append(box(9.6, 4.6, 3.2, 0, -2.2, -2.4, MAT_GRANITE))
+    # Heavy timber cantilevered deck + vermilion perimeter railing
+    parts.append(box(9.4, 0.48, 6.2, 0, 0.24, 0.3, MAT_TIMBER))
+    for rx in (-4.4, -2.2, 0.0, 2.2, 4.4):
+        parts.append(box(0.16, 1.05, 0.16, rx, 0.95, 3.15, MAT_VERMILION))
+    parts.append(box(9.0, 0.16, 0.18, 0, 1.42, 3.15, MAT_VERMILION))
+    # Open verandah timber columns + recessed crimson inner sanctuary with glowing shoji lattice
+    parts.append(box(6.4, 3.8, 3.6, 0, 2.38, -0.5, MAT_VERMILION))
+    parts.append(box(4.8, 2.4, 3.74, 0, 2.38, -0.5, MAT_LANTERN))
+    for cx in (-4.2, -1.8, 1.8, 4.2):
+        for cz in (-2.1, 2.75):
+            parts.append(cyl(0.17, 0.19, 4.0, cx, 2.48, cz, segs=10, mat=MAT_VERMILION))
+            parts.extend(make_dougong_set(cx, 4.35, cz, 0.72, MAT_TIMBER, MAT_DOUGONG))
+    # Lower & upper dramatic concave swept flying eaves (重檐悬空飞角)
+    r1 = make_swept_roof(11.4, 8.2, 1.85, lift=0.82, nx=12, nz=10, mat=MAT_SLATE_ROOF)
+    r1.apply_translation([0, 4.55, 0.3])
+    parts.append(r1)
+    parts.append(box(6.8, 1.25, 4.4, 0, 6.45, 0.2, MAT_TIMBER))
+    r2 = make_swept_roof(8.8, 6.2, 1.95, lift=0.78, nx=10, nz=8, mat=MAT_JADE_ROOF)
+    r2.apply_translation([0, 7.02, 0.2])
+    parts.append(r2)
+    # Gilded ridge + Chiwen finials + hanging lanterns under overhanging cliff corners
+    parts.append(box(4.2, 0.34, 0.28, 0, 9.05, 0.2, MAT_GOLD))
+    for s in (-1, 1):
+        cw = make_chiwen_finial(scale=0.95, flip=float(s), mat=MAT_GOLD)
+        cw.apply_translation([s * 2.1, 9.20, 0.2])
+        parts.append(cw)
+        lan = trimesh.creation.icosphere(subdivisions=1, radius=0.24)
+        lan.apply_scale([1.0, 1.25, 1.0])
+        lan.apply_translation([s * 5.0, 4.35, 3.7])
+        parts.append(apply_mat(lan, MAT_LANTERN))
+
+    export_scene(parts, "hanging-pavilion.glb")
+
+
+# ==============================================================================
+# 14. 武当山天柱峰鎏金铜殿 · 金顶 (Wudang Tianzhu Peak Gilded Bronze Golden Hall)
+# ==============================================================================
+def build_wudang_gold_hall():
+    parts = []
+    # Forbidden Stone Wall fortress cliff podium (紫金城石台基, anchored -9m deep into mountain summit!)
+    parts.append(box(13.6, 9.5, 11.6, 0, -4.45, 0, MAT_GRANITE))
+    parts.append(box(14.2, 0.45, 12.2, 0, 0.45, 0, MAT_MARBLE))
+    # Stepped carved marble terrace battlements & central ceremonial stair flight
+    for s in (-1, 1):
+        parts.append(box(13.6, 0.95, 0.42, 0, 1.15, s * 5.65, MAT_GRANITE))
+        parts.append(box(0.42, 0.95, 11.2, s * 6.65, 1.15, 0, MAT_GRANITE))
+    for st in range(5):
+        parts.append(box(3.8, 0.26, 0.65, 0, 0.72 + st * 0.24, 5.2 - st * 0.42, MAT_MARBLE))
+    # Gilded-bronze sanctuary body + warm glowing interior altar screen doors
+    parts.append(box(7.8, 4.4, 6.2, 0, 3.85, 0, MAT_BRONZE))
+    parts.append(box(4.4, 3.0, 6.32, 0, 3.45, 0, MAT_LANTERN))
+    parts.append(box(2.8, 0.85, 0.24, 0, 5.45, 3.25, MAT_GOLD))
+    # 12 gilded bronze perimeter colonnade pillars + bronze Dougong bracket crown
+    for ix in (-4.4, -1.6, 1.6, 4.4):
+        for iz in (-3.6, 3.6):
+            parts.append(cyl(0.20, 0.22, 4.4, ix, 3.85, iz, segs=10, mat=MAT_GOLD))
+            parts.extend(make_dougong_set(ix, 5.95, iz, 0.76, MAT_BRONZE, MAT_GOLD))
+    # Pure gilded-bronze Imperial double-eave swept roof (重檐庑殿鎏金铜顶)
+    r1 = make_swept_roof(12.2, 10.2, 2.25, lift=0.92, nx=14, nz=12, mat=MAT_GOLD)
+    r1.apply_translation([0, 6.18, 0])
+    parts.append(r1)
+    parts.append(box(7.4, 1.35, 5.6, 0, 8.35, 0, MAT_BRONZE))
+    r2 = make_swept_roof(9.6, 7.6, 2.35, lift=0.88, nx=12, nz=10, mat=MAT_GOLD)
+    r2.apply_translation([0, 8.95, 0])
+    parts.append(r2)
+    # Monumental golden ridge & twin curled Chiwen dragons
+    parts.append(box(4.6, 0.46, 0.36, 0, 11.42, 0, MAT_GOLD))
+    for s in (-1, 1):
+        cw = make_chiwen_finial(scale=1.25, flip=float(s), mat=MAT_GOLD)
+        cw.apply_translation([s * 2.3, 11.62, 0])
+        parts.append(cw)
+
+    export_scene(parts, "wudang-gold-hall.glb")
+
+
 if __name__ == "__main__":
     print(f"Sculpting museum-grade Chinese 3D assets into {OUT_DIR} ...")
     build_paifang()
@@ -849,4 +1045,8 @@ if __name__ == "__main__":
     build_geological_crag("karst", "karst-peak.glb")
     build_geological_crag("alpine", "alpine-crag.glb")
     build_hero_jian()
-    print("Done! All 10 next-gen GLB hero assets sculpted successfully.")
+    build_pagoda_forest()
+    build_bronze_cauldron_and_lions()
+    build_hanging_pavilion()
+    build_wudang_gold_hall()
+    print("Done! All 14 next-gen GLB hero assets sculpted successfully.")

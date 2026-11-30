@@ -8,6 +8,7 @@
 import {enhanceRoadPropModel} from './character-polish.js';
 import {upgradeNpcCharacter} from './character-craft.js';
 import {checkTrafficYield, ROADSIDE_ENCOUNTERS} from './openworld-ai.js';
+import {SECT_GOVERNANCE} from './openworld-quests.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const TAU = Math.PI * 2;
@@ -133,6 +134,15 @@ export function computeLoopLength(points) {
   return Math.max(1, total);
 }
 
+export const SECT_ENFORCERS = Object.freeze([
+  { region: 'town',    role: '巡街义勇',     name: '赵巡检', robe: 3, hat: true,  enforcer: true, line: '三四镇市井由镇守司维稳，少侠切莫惊扰街坊。', stance: ['sweep', 'overhead', 'feint'] },
+  { region: 'temple',  role: '戒律院武僧',   name: '慧严',   robe: 0, bald: true, enforcer: true, line: '阿弥陀佛，少林戒律院值守山门，违戒妄动者须受惩戒。', stance: ['overhead', 'sweep', 'feint'] },
+  { region: 'wudang',  role: '巡山执法道长', name: '明玄',   robe: 2, dao: true,  enforcer: true, line: '武当紫霄宫监院值守仙山，凡行侠仗义者皆为上宾。', stance: ['feint', 'sweep', 'overhead'] },
+  { region: 'huashan', role: '华山护崖剑客', name: '陆剑尘', robe: 5, bun: true,  enforcer: true, line: '华山剑阁执事堂巡崖值守，山道险峻请循规而行。', stance: ['feint', 'overhead', 'sweep'] },
+  { region: 'emei',    role: '峨眉巡山女侠', name: '清韵',   robe: 7, long: true, enforcer: true, line: '峨眉戒律堂护山巡查，莫在云崖惊扰香客。', stance: ['sweep', 'feint', 'overhead'] },
+  { region: 'kunlun',  role: '昆仑守雪护法', name: '寒岳',   robe: 4, hat: true,  enforcer: true, line: '昆仑雪顶护法坛值守界碑，来者请报明来意。', stance: ['overhead', 'feint', 'sweep'] }
+]);
+
 export function buildOpenWorldLife({
   THREE,
   root,
@@ -140,11 +150,208 @@ export function buildOpenWorldLife({
   settlementSpawns,
   floorAt,
   waterY = -3.5,
-  reputation = null
+  reputation = null,
+  quests = null
 }) {
   const lifeRoot = new THREE.Group();
   lifeRoot.name = 'openworld-living-ecosystem';
   root.add(lifeRoot);
+
+  // Registry of all live fighters (sparring masters, bandits, sect enforcers) for instant F-key real-time action combat!
+  const fighters = [];
+  const targetLookup = new Map();
+
+  function attachFighterHud(actor) {
+    if (actor.hpBar) return;
+    const grp = new THREE.Group();
+    grp.position.set(0, 2.25, 0);
+    grp.visible = false;
+    const bg = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.92, 0.11),
+      new THREE.MeshBasicMaterial({ color: 0x161210, transparent: true, opacity: 0.78, side: THREE.DoubleSide })
+    );
+    const fill = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.86, 0.068),
+      new THREE.MeshBasicMaterial({ color: actor.isEnforcer ? 0xe8a838 : 0xe44434, side: THREE.DoubleSide })
+    );
+    fill.position.z = 0.008;
+    grp.add(bg, fill);
+    actor.f.g.add(grp);
+
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.68, 0.95, 24),
+      new THREE.MeshBasicMaterial({ color: 0xff3c28, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.06;
+    actor.f.g.add(ring);
+
+    actor.hpBar = grp;
+    actor.hpFill = fill;
+    actor.telegraphRing = ring;
+  }
+
+  function stepRealtimeDuel(actor, dt, pp, pvel) {
+    const dObj = actor.duel;
+    if (!dObj || !dObj.active) return null;
+    if (!pp) return [0, 0, false];
+
+    const dx = pp.x - actor.p.x, dz = pp.z - actor.p.z;
+    const dist = Math.hypot(dx, dz) || 0.001;
+    // Disengage if player flees far away (> 36m for masters, > 65m for enforcers)
+    const maxChase = actor.isEnforcer ? 65 : 36;
+    if (dist > maxChase) {
+      dObj.active = false;
+      dObj.telegraph = 0;
+      if (actor.hpBar) actor.hpBar.visible = false;
+      if (actor.telegraphRing) actor.telegraphRing.material.opacity = 0;
+      if (actor.isEnforcer && reputation?.snapshot?.().heat > 0) {
+        reputation.clearHeat('你已甩脱门派执法巡查，风声暂歇。');
+      }
+      return [0, 0, false];
+    }
+
+    // Face player continuously during live combat!
+    const wantYaw = Math.atan2(dx, dz);
+    let diff = wantYaw - actor.yaw;
+    while (diff > Math.PI) diff -= TAU;
+    while (diff < -Math.PI) diff += TAU;
+    actor.yaw += diff * Math.min(1, dt * 8.5);
+
+    // Sync floating HP bar facing player
+    if (actor.hpBar) {
+      actor.hpBar.visible = true;
+      const pct = clamp(dObj.hp / dObj.maxHp, 0.01, 1);
+      actor.hpFill.scale.x = pct;
+      actor.hpFill.position.x = -(1 - pct) * 0.43;
+      actor.hpBar.rotation.y = Math.atan2(pp.x - actor.p.x, pp.z - actor.p.z) - actor.yaw;
+    }
+
+    // Hitstun recovery knockback
+    if (dObj.hitStun > 0) {
+      dObj.hitStun = Math.max(0, dObj.hitStun - dt);
+      const kx = actor.p.x + dObj.kbX * dt;
+      const kz = actor.p.z + dObj.kbZ * dt;
+      const ky = floorAt(kx, kz, actor.p.y + 3);
+      if (Number.isFinite(ky) && ky > waterY + 0.5 && Math.abs(ky - actor.p.y) < 1.8) {
+        actor.p.set(kx, actor.p.y + (ky - actor.p.y) * 0.4, kz);
+      }
+      dObj.kbX *= Math.max(0, 1 - dt * 8);
+      dObj.kbZ *= Math.max(0, 1 - dt * 8);
+      if (actor.telegraphRing) actor.telegraphRing.material.opacity = 0;
+      return [0, -0.35, false];
+    }
+
+    // Telegraphing an active counter-attack lunge!
+    if (dObj.telegraph > 0) {
+      dObj.telegraph -= dt;
+      const pulse = 0.55 + 0.4 * Math.sin(clock * 26);
+      if (actor.telegraphRing) actor.telegraphRing.material.opacity = pulse;
+      // Raise weapon arm visibly during crimson wind-up!
+      if (actor.f.armR) actor.f.armR.rotation.x = -2.2;
+      if (dObj.telegraph <= 0) {
+        if (actor.telegraphRing) actor.telegraphRing.material.opacity = 0;
+        dObj.cooldown = 1.65 + Math.random() * 0.7;
+        dObj.lungeT = 0.24;
+        // Lunge strike check!
+        const pSpd = pvel ? Math.hypot(pvel.x, pvel.z) : 0;
+        if (dist < 2.85 && pSpd < 11.5) {
+          a.sound?.('hit');
+          if (pvel) {
+            pvel.x += (dx / dist) * 6.5;
+            pvel.z += (dz / dist) * 6.5;
+          }
+          a.stageLine?.({
+            speaker: actor.displayName,
+            text: actor.isEnforcer ? '着招！还不束手听训！' : '看招！少侠下盘露了破绽（按 Q 瞬步闪避或趁红圈按 F 破招）！',
+            duration: 2.6
+          });
+        } else {
+          a.sound?.('whoosh');
+          a.stageLine?.({ speaker: actor.displayName, text: '好俊的闪步！竟然避开了这一记重击！', duration: 2.2 });
+        }
+      }
+      return [0, 0.14, false];
+    }
+
+    if (dObj.lungeT > 0) {
+      dObj.lungeT = Math.max(0, dObj.lungeT - dt);
+      if (actor.f.armR) actor.f.armR.rotation.x = -0.35;
+      return [0, 0.25, false];
+    }
+
+    dObj.cooldown = Math.max(0, dObj.cooldown - dt);
+
+    // Pursue if > 2.4m, circle & strafe at melee range, then telegraph strike!
+    let moveX = 0, moveZ = 0, moving = false;
+    if (dist > 2.45) {
+      const spd = actor.isEnforcer ? 4.2 : 3.4;
+      moveX = (dx / dist) * spd * dt;
+      moveZ = (dz / dist) * spd * dt;
+      moving = true;
+    } else if (dObj.cooldown > 0) {
+      // Tactical martial footwork circling around player
+      const strafeDir = Math.sin(clock * 0.9 + actor.t) >= 0 ? 1 : -1;
+      moveX = (-dz / dist) * strafeDir * 1.45 * dt;
+      moveZ = (dx / dist) * strafeDir * 1.45 * dt;
+      moving = true;
+    } else {
+      // Begin telegraphed melee strike!
+      dObj.telegraph = 0.68;
+      a.sound?.('whoosh');
+    }
+
+    if (moving) {
+      const nx = actor.p.x + moveX, nz = actor.p.z + moveZ;
+      const ny = floorAt(nx, nz, actor.p.y + 3.5);
+      if (Number.isFinite(ny) && ny > waterY + 0.5 && Math.abs(ny - actor.p.y) < 2.2) {
+        actor.p.set(nx, actor.p.y + (ny - actor.p.y) * Math.min(1, dt * 8), nz);
+      }
+    }
+    return [0, 0.08, moving];
+  }
+
+  function settleFighterVictory(actor, viaRealtime = true) {
+    if (actor.duel) {
+      actor.duel.active = false;
+      actor.duel.telegraph = 0;
+    }
+    if (actor.hpBar) actor.hpBar.visible = false;
+    if (actor.telegraphRing) actor.telegraphRing.material.opacity = 0;
+    actor.greetT = 2.4;
+
+    if (actor.isBandit && !actor.defeated) {
+      actor.defeated = true;
+      a.ledger?.earn?.(`江湖行侠 · ${actor.spec.name}`, actor.spec.reward || 20, actor.spec.reward || 20);
+      reputation?.recordHeroicDeed?.(`实战击退「${actor.spec.title || '拦路山匪'}」${actor.spec.name}，获赏四方钱 ${actor.spec.reward || 20}`);
+    } else if (actor.isEnforcer) {
+      a.stageLine?.({ speaker: actor.displayName, text: '少侠武艺高强，但切记不可在门派辖境伤及无辜！', duration: 3.8 });
+    } else {
+      a.stageLine?.({
+        speaker: actor.displayName,
+        text: `${actor.spec.name}收招抱拳：「少侠好剑法！此番实战切磋痛快至极！」`,
+        duration: 4.2
+      });
+      if (!actor.sparRewarded) {
+        actor.sparRewarded = true;
+        reputation?.recordHeroicDeed?.(`与${actor.displayName}切磋胜出`);
+      }
+    }
+
+    // Advance & complete any matching playable Open-World Sect Commission!
+    if (actor.targetKey && quests) {
+      const done = quests.recordTargetDefeated(actor.targetKey);
+      if (done) {
+        a.ledger?.earn?.(`门派江湖令 · ${done.title}`, done.rewardCoins, done.rewardCoins);
+        a.sound?.('bell');
+        a.stageLine?.({
+          speaker: `${done.org} · 委托完成`,
+          text: `「${done.title}」已达成！获赏四方钱 ${done.rewardCoins} 并颁赐【${done.token}】！`,
+          duration: 5.0
+        });
+      }
+    }
+  }
 
   // --- 1. Settlement Residents & Open-World Martial Masters ---
   const residents = [];
@@ -180,11 +387,19 @@ export function buildOpenWorldLife({
     fig.g.rotation.y = baseYaw;
     lifeRoot.add(fig.g);
 
+    const promptPos = new THREE.Vector3(rx, ry + 1.4, rz);
+    const targetKey = spec.spar ? `spar:${spec.region}` : `talk:${spec.region}`;
+
     const npcRec = {
       f: fig,
       p: new THREE.Vector3(rx, ry, rz),
       home: new THREE.Vector3(rx, ry, rz),
+      promptPos,
       spec,
+      displayName: `${spec.role} · ${spec.name}`,
+      targetKey,
+      canDuel: Boolean(spec.spar),
+      duel: { active: false, hp: 100, maxHp: 100, cooldown: 0.8, telegraph: 0, lungeT: 0, hitStun: 0, kbX: 0, kbZ: 0 },
       ci: -1,
       tx: -1,
       fixed: true,
@@ -197,14 +412,21 @@ export function buildOpenWorldLife({
       gy: 0,
       spokeCooldown: 0,
       upd(actor, dt) {
+        actor.promptPos.set(actor.p.x, actor.p.y + 1.4, actor.p.z);
         const visitor = a.visitor?.();
         const pp = visitor?.pos;
+        const pvel = visitor?.vel;
         if (!pp) return [0, 0, false];
+
+        // Live real-time sword duel AI overrides patrol whenever engaged!
+        if (actor.duel?.active) {
+          return stepRealtimeDuel(actor, dt, pp, pvel);
+        }
+
         const dx = pp.x - actor.p.x, dz = pp.z - actor.p.z;
         const d = Math.hypot(dx, dz);
         actor.spokeCooldown = Math.max(0, actor.spokeCooldown - dt);
         if (d < 8.5) {
-          // Turn naturally toward the traveller and emit an overheard stage line (no popup!)
           const targetYaw = Math.atan2(dx, dz);
           let diff = targetYaw - actor.yaw;
           while (diff > Math.PI) diff -= TAU;
@@ -213,11 +435,10 @@ export function buildOpenWorldLife({
           if (d < 6.4 && actor.spokeCooldown <= 0 && (actor.t - lastWhisperAt > 7.5)) {
             actor.spokeCooldown = 28;
             lastWhisperAt = actor.t;
-            a.stageLine?.({ speaker: `${spec.role} · ${spec.name}`, text: spec.line, duration: 4.0 });
+            a.stageLine?.({ speaker: actor.displayName, text: spec.line, duration: 4.0 });
           }
-          return [d < 4.5 ? 0.55 : 0, 0, false];
+          return [d < 4.5 ? 0.45 : 0, 0, false];
         }
-        // Gentle patrol stroll around the courtyard radius
         const orbit = actor.t * 0.24 + idx;
         const patrolR = spec.spar ? 1.8 : 2.6;
         const tx = actor.home.x + Math.cos(orbit) * patrolR;
@@ -244,47 +465,184 @@ export function buildOpenWorldLife({
     };
     a.pushNpc?.(npcRec);
     residents.push(npcRec);
+    targetLookup.set(targetKey, npcRec);
+    if (spec.spar) {
+      attachFighterHud(npcRec);
+      fighters.push(npcRec);
+    }
 
     if (spec.spar) {
       a.on(
         `openworld:spar:${spec.region}`,
-        new THREE.Vector3(rx, ry + 1.4, rz),
-        4.6,
-        () => `与${spec.name}切磋武艺`,
+        promptPos,
+        5.2,
+        () => `与${spec.name}切磋武艺（亦可直接按 F 实战交手）`,
         () => {
           const combat = a.combat;
           if (combat && !combat.active) {
+            npcRec.duel.active = false;
+            if (npcRec.hpBar) npcRec.hpBar.visible = false;
             combat.start({
-              foe: npcRec,
-              foeName: `${spec.role} · ${spec.name}`,
-              foeSub: '全境演武 · 点到为止',
+              foeNpc: npcRec,
+              foeName: npcRec.displayName,
+              arenaId: spec.region,
               sequence: spec.stance || ['overhead', 'sweep', 'feint'],
-              onFinish(res) {
-                const msg = res?.outcome === 'subdued'
-                  ? `${spec.name}收招抱拳：「少侠好身手！此去江湖前路宽阔。」`
-                  : `${spec.name}拱手一笑：「山高水长，日后随时再来切磋。」`;
-                a.stageLine?.({ speaker: `${spec.role} · ${spec.name}`, text: msg, duration: 4.5 });
+              onDone(res) {
+                if (res?.outcome === 'subdued' || res?.outcome === 'negotiated') {
+                  settleFighterVictory(npcRec, false);
+                } else {
+                  a.stageLine?.({ speaker: npcRec.displayName, text: `${spec.name}拱手一笑：「山高水长，日后随时再来切磋。」`, duration: 4.2 });
+                }
               }
             });
           } else {
-            a.stageLine?.({ speaker: `${spec.role} · ${spec.name}`, text: spec.line, duration: 4.0 });
+            a.stageLine?.({ speaker: npcRec.displayName, text: spec.line, duration: 4.0 });
           }
         }
       );
     } else {
       a.on(
         `openworld:talk:${spec.region}`,
-        new THREE.Vector3(rx, ry + 1.4, rz),
-        4.2,
-        () => `与${spec.name}寒暄`,
+        promptPos,
+        4.6,
+        () => `与${spec.name}议事问讯`,
         () => {
           npcRec.greetT = 2.0;
           const pp = a.visitor?.()?.pos;
           if (pp) npcRec.gy = Math.atan2(pp.x - npcRec.p.x, pp.z - npcRec.p.z);
-          a.stageLine?.({ speaker: `${spec.role} · ${spec.name}`, text: spec.line, duration: 4.6 });
+          const gov = SECT_GOVERNANCE[spec.region];
+          const activeQ = quests?.currentCommission?.();
+          const text = activeQ
+            ? `${spec.line}（当前江湖令：${activeQ.title} — ${activeQ.hint}）`
+            : (gov ? `${spec.line}（${gov.org}：${gov.motto}）` : spec.line);
+          a.stageLine?.({ speaker: npcRec.displayName, text, duration: 5.0 });
         }
       );
     }
+  }
+
+  // --- 1a. Great Sect Law-Enforcement Patrols (各大门派巡街/巡山执法弟子 — Actively Maintain Order!) ---
+  const enforcers = [];
+  for (let ei = 0; ei < SECT_ENFORCERS.length; ei++) {
+    const esp = SECT_ENFORCERS[ei];
+    const sp = settlementSpawns?.[esp.region];
+    if (!sp) continue;
+    const [sx, sy, sz] = sp;
+    const ex = sx + 8.5, ez = sz + 4.5;
+    const ey = floorAt(ex, ez, sy + 5);
+    const startY = Number.isFinite(ey) ? ey : sy;
+
+    const fig = a.figure({
+      robe: esp.robe,
+      hat: !!esp.hat,
+      bald: !!esp.bald,
+      dao: !!esp.dao,
+      bun: !!esp.bun,
+      long: !!esp.long,
+      role: esp.role
+    });
+    upgradeNpcCharacter(THREE, fig, esp);
+    a.tag(fig, `${esp.role} · ${esp.name}`);
+    fig.g.position.set(ex, startY, ez);
+    lifeRoot.add(fig.g);
+
+    const promptPos = new THREE.Vector3(ex, startY + 1.4, ez);
+    const enfRec = {
+      f: fig,
+      p: new THREE.Vector3(ex, startY, ez),
+      home: new THREE.Vector3(ex, startY, ez),
+      promptPos,
+      spec: esp,
+      displayName: `${esp.role} · ${esp.name}`,
+      isEnforcer: true,
+      canDuel: true,
+      duel: { active: false, hp: 120, maxHp: 120, cooldown: 0.7, telegraph: 0, lungeT: 0, hitStun: 0, kbX: 0, kbZ: 0 },
+      ci: -1, tx: -1, fixed: true, t: ei * 2.3, dur: Infinity, yaw: 0, y0: 0,
+      gd: 0, greetT: 0, gy: 0, warnCd: 0,
+      upd(actor, dt) {
+        actor.promptPos.set(actor.p.x, actor.p.y + 1.4, actor.p.z);
+        const visitor = a.visitor?.();
+        const pp = visitor?.pos;
+        const pvel = visitor?.vel;
+        if (!pp) return [0, 0, false];
+
+        const heat = reputation?.snapshot?.().heat || 0;
+        const dist = Math.hypot(pp.x - actor.p.x, pp.z - actor.p.z);
+
+        // Automatically pursue & engage wanted players who disturbed public order in this sect's jurisdiction!
+        if (heat > 0 && dist < 48 && !actor.duel.active) {
+          actor.duel.active = true;
+          actor.duel.hp = actor.duel.maxHp;
+          actor.warnCd = 12;
+          const gov = SECT_GOVERNANCE[esp.region] || SECT_GOVERNANCE.town;
+          a.stageLine?.({
+            speaker: `${gov.org} · ${esp.name}`,
+            text: `站住！你已触犯「${gov.org}」戒律，速速止步受查（可走近按 E 认罚消案，或与执法弟子交锋）！`,
+            duration: 4.5
+          });
+        } else if (heat === 0 && actor.duel.active && !actor.duel.provoked) {
+          actor.duel.active = false;
+          if (actor.hpBar) actor.hpBar.visible = false;
+          if (actor.telegraphRing) actor.telegraphRing.material.opacity = 0;
+        }
+
+        if (actor.duel.active) {
+          return stepRealtimeDuel(actor, dt, pp, pvel);
+        }
+
+        // Calm authoritative patrol loop around the settlement gate & main street
+        const ang = actor.t * 0.34 + ei * 1.4;
+        const px = actor.home.x + Math.cos(ang) * 7.5;
+        const pz = actor.home.z + Math.sin(ang) * 5.5;
+        const py = floorAt(px, pz, actor.home.y + 4);
+        if (Number.isFinite(py) && Math.abs(py - actor.home.y) < 2.6) {
+          const mx = px - actor.p.x, mz = pz - actor.p.z;
+          const md = Math.hypot(mx, mz);
+          if (md > 0.05) {
+            const step = Math.min(md, 1.35 * dt);
+            actor.p.x += (mx / md) * step;
+            actor.p.z += (mz / md) * step;
+            actor.p.y += (py - actor.p.y) * Math.min(1, dt * 7);
+            const wy = Math.atan2(mx, mz);
+            let dYaw = wy - actor.yaw;
+            while (dYaw > Math.PI) dYaw -= TAU;
+            while (dYaw < -Math.PI) dYaw += TAU;
+            actor.yaw += dYaw * Math.min(1, dt * 4);
+            return [0, 0, true];
+          }
+        }
+        return [0, 0, false];
+      }
+    };
+    attachFighterHud(enfRec);
+    a.pushNpc?.(enfRec);
+    enforcers.push(enfRec);
+    fighters.push(enfRec);
+
+    a.on(
+      `openworld:enforcer:${esp.region}`,
+      promptPos,
+      5.0,
+      () => (reputation?.snapshot?.().heat || 0) > 0
+        ? `向${esp.name}认罚消案（恢复门派秩序）`
+        : `向${esp.role} · ${esp.name}问询辖境秩序`,
+      () => {
+        const heat = reputation?.snapshot?.().heat || 0;
+        if (heat > 0) {
+          enfRec.duel.active = false;
+          enfRec.duel.provoked = false;
+          if (enfRec.hpBar) enfRec.hpBar.visible = false;
+          reputation?.clearHeat?.(`你向「${esp.role} · ${esp.name}」拱手认错并赔付茶箱钱，门派戒律通缉已撤销。`);
+        } else {
+          const gov = SECT_GOVERNANCE[esp.region] || SECT_GOVERNANCE.town;
+          a.stageLine?.({
+            speaker: `${gov.org} · ${esp.name}`,
+            text: `${esp.line}（当前秩序：${gov.motto}）`,
+            duration: 4.5
+          });
+        }
+      }
+    );
   }
 
   // --- 1b. Bustling Reactive Crowd Strollers (town streets, stone bridge, Shaolin, Wudang, Kunlun!) ---
@@ -477,19 +835,33 @@ export function buildOpenWorldLife({
     const ey = floorAt(enc.x, enc.z, 180);
     if (!Number.isFinite(ey) || ey < -1.5) continue;
     const fig = a.figure({ robe: enc.robe, hat: !!enc.hat, bun: !!enc.bun, role: enc.role });
-    upgradeNpcCharacter(THREE, fig, enc);
+    upgradeNpcCharacter(THREE, fig, { ...enc, bandit: true });
     a.tag(fig, `${enc.role} · ${enc.name}`);
     fig.g.position.set(enc.x, ey, enc.z);
     lifeRoot.add(fig.g);
 
+    const promptPos = new THREE.Vector3(enc.x, ey + 1.4, enc.z);
+    const targetKey = `encounter:${enc.id}`;
     const foeRec = {
       f: fig,
       p: new THREE.Vector3(enc.x, ey, enc.z),
+      home: new THREE.Vector3(enc.x, ey, enc.z),
+      promptPos,
+      spec: enc,
+      displayName: `${enc.role} · ${enc.name}`,
+      targetKey,
+      isBandit: true,
+      canDuel: true,
+      duel: { active: false, hp: 100, maxHp: 100, cooldown: 0.65, telegraph: 0, lungeT: 0, hitStun: 0, kbX: 0, kbZ: 0 },
       ci: -1, tx: -1, fixed: true, t: ei * 2.1, dur: Infinity, yaw: 0, y0: 0,
       gd: 0, greetT: 0, gy: 0, defeated: false, warned: false,
       upd(actor, dt) {
-        const pp = a.visitor?.()?.pos;
+        actor.promptPos.set(actor.p.x, actor.p.y + 1.4, actor.p.z);
+        const visitor = a.visitor?.();
+        const pp = visitor?.pos;
+        const pvel = visitor?.vel;
         if (!pp || actor.defeated) return [0, 0, false];
+        if (actor.duel.active) return stepRealtimeDuel(actor, dt, pp, pvel);
         const dx = pp.x - actor.p.x, dz = pp.z - actor.p.z, d = Math.hypot(dx, dz);
         if (d < 16) {
           const targetYaw = Math.atan2(dx, dz);
@@ -505,27 +877,30 @@ export function buildOpenWorldLife({
         return [0, 0, false];
       }
     };
+    attachFighterHud(foeRec);
     a.pushNpc?.(foeRec);
+    fighters.push(foeRec);
+    targetLookup.set(targetKey, foeRec);
     encounters.push({ enc, foeRec });
 
     a.on(
       `openworld:encounter:${enc.id}`,
-      new THREE.Vector3(enc.x, ey + 1.4, enc.z),
-      5.5,
-      () => foeRec.defeated ? null : `拔刀相助 · 击退${enc.name}`,
+      promptPos,
+      5.8,
+      () => foeRec.defeated ? null : `拔刀相助 · 击退${enc.name}（或按 F 直接交锋）`,
       () => {
         const combat = a.combat;
         if (!combat || combat.active || foeRec.defeated) return;
+        foeRec.duel.active = false;
+        if (foeRec.hpBar) foeRec.hpBar.visible = false;
         combat.start({
-          foe: foeRec,
-          foeName: `${enc.role} · ${enc.name}`,
-          foeSub: enc.title,
+          foeNpc: foeRec,
+          foeName: foeRec.displayName,
+          arenaId: 'openworld',
           sequence: enc.stance,
-          onFinish(res) {
+          onDone(res) {
             if (res?.outcome === 'subdued' || res?.outcome === 'negotiated') {
-              foeRec.defeated = true;
-              a.ledger?.earn?.(`江湖行侠 · ${enc.name}`, enc.reward, enc.reward);
-              reputation?.recordHeroicDeed?.(`击退「${enc.title}」${enc.name}，获赏四方钱 ${enc.reward}`);
+              settleFighterVictory(foeRec, false);
             } else {
               a.stageLine?.({ speaker: enc.name, text: '哈哈，下次路过还在这儿候着你！', duration: 3.6 });
             }
@@ -533,6 +908,82 @@ export function buildOpenWorldLife({
         });
       }
     );
+  }
+
+  // Real-time F-key sword-qi slash hit detection against sparring masters, bandits, sect enforcers & civilians!
+  function handlePlayerSlash(origin, forward, combo = 0) {
+    if (!origin) return { hits: 0, defeated: 0, crime: false };
+    let hits = 0, defeated = 0;
+    const fx = forward ? forward.x : 0, fz = forward ? forward.z : 1;
+
+    for (const actor of fighters) {
+      if (actor.defeated) continue;
+      const dx = actor.p.x - origin.x, dz = actor.p.z - origin.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist > 5.4) continue;
+      const dot = dist > 0.01 ? (dx * fx + dz * fz) / dist : 1;
+      if (dot < -0.15 && dist > 2.2) continue;
+
+      hits++;
+      const dObj = actor.duel;
+      if (!dObj.active) {
+        dObj.active = true;
+        dObj.hp = dObj.maxHp;
+        dObj.cooldown = 0.75;
+        if (actor.isEnforcer) dObj.provoked = true;
+        a.stageLine?.({
+          speaker: actor.displayName,
+          text: actor.isEnforcer
+            ? '大胆！敢向门派执法弟子挥剑，接招！'
+            : actor.isBandit
+              ? '找死！看爷爷的大刀！'
+              : '好剑气！既已出剑，便与你实战过上几招（按 F 破招，Q 瞬步闪避）！',
+          duration: 3.4
+        });
+      }
+
+      // Bonus parry-clash damage when hitting an enemy mid-telegraph!
+      const isCounter = dObj.telegraph > 0;
+      const dmg = (isCounter ? 44 : 28) + (combo === 2 ? 10 : 0);
+      dObj.hp = Math.max(0, dObj.hp - dmg);
+      dObj.telegraph = 0;
+      dObj.hitStun = isCounter ? 0.55 : 0.30;
+      const invD = dist > 0.01 ? 1 / dist : 1;
+      dObj.kbX = dx * invD * (isCounter ? 7.5 : 4.2);
+      dObj.kbZ = dz * invD * (isCounter ? 7.5 : 4.2);
+      a.sound?.(isCounter ? 'parry' : 'clash');
+
+      if (isCounter && dObj.hp > 0) {
+        a.stageLine?.({ speaker: '破招反击！', text: `趁红圈起手打断${actor.spec.name}攻势，造成重创！`, duration: 2.2 });
+      }
+      if (dObj.hp <= 0) {
+        defeated++;
+        settleFighterVictory(actor, true);
+      }
+    }
+
+    // Check if player slashed peaceful unarmed townsfolk -> triggers Sect Law Enforcement!
+    let crime = false;
+    if (hits === 0) {
+      for (const civ of crowdActors) {
+        const d = Math.hypot(civ.p.x - origin.x, civ.p.z - origin.z);
+        if (d < 3.6) {
+          crime = true;
+          const gov = SECT_GOVERNANCE.town;
+          reputation?.recordCrime?.('街市', gov.org);
+          break;
+        }
+      }
+    }
+
+    triggerCrowdReaction(origin, 'slash');
+    return { hits, defeated, crime };
+  }
+
+  function getObjectiveTargetPos(targetKey) {
+    const rec = targetLookup.get(targetKey);
+    if (rec && !rec.defeated) return rec.p;
+    return null;
   }
 
   // --- 3. High-Altitude Flocks of White Mountain Cranes (3 flocks across the continent) ---
@@ -667,12 +1118,17 @@ export function buildOpenWorldLife({
     tick,
     ensureMountModel,
     triggerCrowdReaction,
+    handlePlayerSlash,
+    getObjectiveTargetPos,
     encounters,
+    fighters,
     snapshot() {
       return {
         residents: residents.length,
+        enforcers: enforcers.length,
         crowdStrollers: crowdActors.length,
         sparringMasters: residents.filter(r => r.spec.spar).length,
+        activeDuels: fighters.filter(f => f.duel?.active).length,
         encounters: encounters.length,
         boats: movers.filter(m => m.kind === 'boat').length,
         caravans: movers.filter(m => m.kind === 'caravan').length,
