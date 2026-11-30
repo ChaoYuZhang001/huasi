@@ -1,197 +1,730 @@
+/* ==========================================================================
+   SANSI · 全境山河 — AAA Cinema Title Screen & In-World HUD Styling
+   Full-bleed breathing open-world vista, single unmistakable primary CTA,
+   floating glass hero filmstrip (zero white passport boxes / radio circles),
+   top-right featherlight utility pills, and full mobile responsiveness.
+   ========================================================================== */
+
+/* ---------- 1. Full-Bleed Cinema Title Backdrop ---------- */
 #ov {
-  --cream: #f4ead2;
-  align-items: flex-start;
-  justify-content: flex-start;
-  padding: max(38px, env(safe-area-inset-top)) clamp(22px, 6vw, 96px) max(26px, env(safe-area-inset-bottom));
-  background: linear-gradient(90deg, rgba(14,17,15,.58), transparent 72%),
-              linear-gradient(0deg, rgba(10,13,12,.9), transparent 65%);
+  --cream: #f5ebd4;
+  --gold-hi: #f7e1a0;
+  --gold-mid: #dcb25c;
+  --obsidian: rgba(9, 13, 13, 0.72);
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(290px, 400px);
+  grid-template-rows: auto 1fr;
+  align-items: end;
+  gap: 18px clamp(20px, 5vw, 72px);
+  padding: max(22px, env(safe-area-inset-top)) clamp(22px, 4.5vw, 68px) max(26px, env(safe-area-inset-bottom));
   text-align: left;
   cursor: default;
   overflow-y: auto;
   touch-action: pan-y;
 }
-#ov .entry-mast, #ov .entry-panel {width: min(100%, 500px);flex: none}
-#ov .entry-panel {margin-top:auto;padding-top:24px}
-#ov h1, body.en #ov h1 {margin:8px 0 0;padding:0;font-size:clamp(56px,8vw,102px);line-height:1.12;color:var(--cream)}
-#ov h2, body.en #ov h2 {margin:8px 0;font-size:clamp(14px,2vw,18px);line-height:1.5;letter-spacing:.12em;color:var(--cream)}
-#ov #entryModes {width:100%;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#entryModes button {min-height:46px;position:relative;border-radius:5px;background:rgba(24,29,24,.82);border:1px solid #b2a585;color:var(--cream);padding:10px 12px}
-#entryModes button strong {font-size:14px;font-weight:500}
-#entryModes button[data-entry="free"] {grid-column:1/-1;text-align:left;padding:14px 52px 14px 18px;background:#efdfb8;color:#302e22;border-color:transparent}
-#entryModes [data-entry="free"] strong {font-size:19px}
-#entryModes [data-entry="free"] small {margin-top:3px;font-size:12px;opacity:.85}
-#entryModes [data-entry="free"] i {position:absolute;right:17px;top:50%;transform:translateY(-50%);font:24px Georgia,serif}
-#ov button:focus-visible {outline:3px solid white;outline-offset:2px}
-#ov #ovBtns {justify-content:flex-start;gap:3px 10px;margin-top:10px}
-#ovBtns button, #ovBtns #share {min-height:44px;border:0;border-radius:0;padding:4px;background:none;color:var(--cream);letter-spacing:.06em}
-#ov #langBtn {min-height:44px;top:max(12px,env(safe-area-inset-top));z-index:1}
-#ov #foot {margin-top:4px;color:var(--cream);opacity:.72}
-#ov #go {display:none;min-height:46px;cursor:pointer;font:inherit;animation:none}
-#ov #wait {display:none;color:var(--cream);line-height:1.6}
-#ov #waitPhase {display:block;margin-top:8px;font-size:11px;letter-spacing:.14em;opacity:.72}
-#ov #waitProgress {display:block;width:min(100%,360px);height:5px;margin-top:8px;accent-color:#d5b56f}
-#ov[data-entry-state="loading"] #wait, #ov[data-entry-state="failed"] #wait {display:block}
-#ov[data-entry-state="loading"] #entryModes, #ov[data-entry-state="failed"] #entryModes, #ov[data-entry-state="paused"] #entryModes, #ov:not([data-entry-state="paused"]) #daily {display:none}
-#ov[data-entry-state="failed"] #go, #ov[data-entry-state="paused"] #go {display:inline-block}
-#ov #how, #ov #mix, #ov #self {background:#191d18;padding:14px;border-radius:5px}
-@media(max-width:600px) {
-  #ov {padding: max(26px,env(safe-area-inset-top)) 20px max(18px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(13,16,15,.66),transparent 40%),linear-gradient(0deg,#0e1210 0%,rgba(15,19,16,.88) 22%,transparent 62%)}
-}
-@media(max-height:500px) and (min-width:600px) {
-  #ov {display:flex;flex-direction:row;gap:4vw;padding:20px max(22px,env(safe-area-inset-right)) 16px max(22px,env(safe-area-inset-left))}
-  #ov .entry-mast {width:34%;padding-top:6px}
-  #ov .entry-panel {width:58%;margin-top:42px;padding-top:0}
-  #ov h1, body.en #ov h1 {font-size:54px}
-}
-@media(prefers-reduced-motion:reduce) {
-  #ov *, #ov button:hover {animation:none;transition:none;transform:none}
+
+/* Keep the authored arrival plate on #ov (required by HD-2D & visual continuity)
+   with rich anamorphic cinema edge vignetting instead of a heavy opaque sidebar! */
+#ov:not([data-entry-state="paused"]) {
+  background:
+    radial-gradient(ellipse 75% 70% at 54% 40%, rgba(16, 22, 20, 0.04) 0%, rgba(8, 12, 13, 0.56) 100%),
+    linear-gradient(12deg, rgba(7, 11, 12, 0.88) 0%, rgba(9, 14, 15, 0.44) 36%, rgba(9, 14, 15, 0.04) 68%),
+    linear-gradient(180deg, rgba(7, 10, 12, 0.52) 0%, transparent 22%, transparent 62%, rgba(7, 10, 12, 0.84) 100%),
+    url('../tex/sansi-town-arrival.webp') 52% 44%/cover no-repeat,
+    #182220;
 }
 
-/* Travel controls stay legible against a light sky or a dark interior. */
-#acts {width:max-content;max-width:calc(100vw - 20px);white-space:nowrap;bottom:max(18px,env(safe-area-inset-bottom));gap:1px;padding:3px;background:rgba(28,31,26,.87);border:1px solid #9a927b;border-radius:6px}
-#acts [hidden], #templeTools[hidden] {display:none}
-#acts button, #templeTools button {width:auto;height:auto;min-height:40px;padding:6px 13px;border:0;border-radius:4px;color:#f3ead5;background:transparent;font:500 14px/1.3 "PingFang SC",sans-serif;letter-spacing:.04em}
-#acts button:hover, #templeTools button:hover, #acts [aria-expanded=true] {background:#4e5147}
-#acts kbd,#templeTools kbd {padding:1px 4px;font:11px ui-monospace,monospace;color:#c8bea3;border:1px solid #797666;border-radius:3px}
-body.touch #acts kbd,body.touch #templeTools kbd {display:none}
-#templeTools {position:absolute;bottom:79px;left:50%;transform:translateX(-50%);width:max-content;max-width:95vw;padding:12px 16px;background:#282b24f5;color:#efe4c7;border:1px solid #a59a7e;border-radius:6px;pointer-events:auto}
-#templeTools #merit {display:flex;position:static;max-width:none;font-size:12px;margin-bottom:10px;gap:14px;letter-spacing:0;color:#efe4c7}
-#templeTools #merit b {font-size:13px;margin-left:4px}
-.ritual-actions {display:flex;justify-content:space-between;gap:3px}
-#templeTools button {font-size:13px;padding:5px}
-#ov #self.open {display:block}
-#entryCharacter {margin:0 0 12px;border:0;padding:0;color:var(--cream)}
-#entryCharacter legend {margin-bottom:6px}
-#ov #how p {line-height:1.7}
-#ov #how #credits {font-size:10px;opacity:.7}
-#ov:not([data-entry-state=paused]) {background:linear-gradient(90deg,#101b19d9,#16221a57 55%,#101b191a),linear-gradient(0deg,#101a17a8,transparent 42%),url('../tex/sansi-town-arrival.webp') 56% center/cover no-repeat,#253530}
-#ov:not([data-entry-state=paused]) .entry-mast {margin-top:clamp(18px,9vh,106px)}
-#ov h1,body.en #ov h1 {font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;font-weight:600;letter-spacing:.12em}
-#ov #entryModes {grid-template-columns:1fr}
-#entryModes button[data-entry=resume] {text-align:left}
-#ov .entry-mast h2 {max-width:30em;line-height:1.75}
-#guide {max-width:min(37vw,480px)}
-#walkGuide #walkStep {display:block}
-#walkGuide #walkCue {display:block;margin-top:2px;color:#f0d697;font-size:11px;letter-spacing:.12em;font-style:normal;opacity:.9}
-@media(max-width:600px){
- #ov:not([data-entry-state=paused]) {background:linear-gradient(180deg,#0e1a18a6,transparent 42%,#0c1917eb 82%),url('../tex/sansi-town-arrival.webp') 62% center/cover no-repeat,#253530}
- #guide {top:74px;left:18px;right:auto;text-align:left;max-width:calc(100vw - 120px)}
- #acts {bottom:max(14px,env(safe-area-inset-bottom));flex-wrap:wrap;justify-content:center;white-space:normal;width:calc(100vw - 16px);gap:2px;padding:3px}
- #acts button {min-height:36px;padding:5px 8px;font-size:12px}
- #templeTools {bottom:92px}
- #entryModes button {min-height:48px}
+body[data-visual-style="hd2d"] #ov:not([data-entry-state="paused"]) {
+  background:
+    radial-gradient(ellipse 75% 70% at 54% 40%, rgba(28, 36, 26, 0.06) 0%, rgba(11, 17, 14, 0.62) 100%),
+    linear-gradient(12deg, rgba(11, 18, 14, 0.90) 0%, rgba(18, 28, 22, 0.46) 36%, transparent 68%),
+    linear-gradient(180deg, rgba(10, 16, 13, 0.54) 0%, transparent 22%, transparent 62%, rgba(10, 16, 13, 0.86) 100%),
+    url('../tex/sansi-town-arrival.webp') 52% 44%/cover no-repeat,
+    #1c2a22;
 }
 
-#self #entryCharacter input {width:auto;accent-color:#dec58d}
-#entryCinematic{position:fixed;inset:0;z-index:29;display:none;pointer-events:none;--cine-bar:0vh}
-#entryCinematic::before,#entryCinematic::after{content:"";position:absolute;left:0;right:0;height:var(--cine-bar);background:#05070a;box-shadow:0 0 22px rgba(0,0,0,.32);transition:height .12s linear}
-#entryCinematic::before{top:0}#entryCinematic::after{bottom:0}
-body[data-cinematic="entry"] #entryCinematic,body[data-cinematic="task"] #entryCinematic{display:block}
-body[data-visual-style="hd2d"]:is([data-cinematic="entry"],[data-cinematic="task"]) #entryCinematic::after{border-top:1px solid rgba(232,196,90,.3)}
-#tAct[hidden],body:has(#templeTools:not([hidden])) #tAct,body:has(#templeTools:not([hidden])) #msg {visibility:hidden}
-#templeTools .ritual-actions {flex-wrap:wrap}
-
-/* The town vista and the departure desk share the same screen. */
-#ov:not([data-entry-state=paused]) {display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,390px);align-items:end;align-content:center;gap:7vw;background:linear-gradient(90deg,#101d1b78,transparent 63%),linear-gradient(0deg,#101a17a8,transparent 60%),url('../tex/sansi-town-arrival.webp') 53% center/cover no-repeat,#253530}
-#ov:not([data-entry-state=paused]) .entry-mast {margin:0 0 20px;align-self:end}
-#ov:not([data-entry-state=paused]) .entry-panel {margin:0;padding:22px 24px 15px;border:1px solid #b19f7b85;border-top:3px solid #c49658;background:#182320f2;border-radius:5px;box-shadow:0 12px 48px #09141160}
-#ov #entryCharacter {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px;min-width:0}
-#ov #entryCharacter legend {margin:0 0 9px;font-size:14px;color:#eee0c5;letter-spacing:.1em}
-#ov #entryCharacter label {display:grid;grid-template-columns:18px 1fr;background:#28302b;color:#f1e7d6;border:1px solid #768174;padding:0 0 7px;overflow:hidden;border-radius:4px;gap:6px;font-size:13px}
-#ov #entryCharacter label:has(:checked) {background:#394439;border-color:#e9c78e}
-#ov #entryCharacter img {width:100%;height:92px;object-fit:contain;background:#e6e0d6;border-radius:0}
-#ov #entryCharacter input {width:auto;accent-color:#efc78a;margin:0 0 0 6px}
-#ov #ovBtns {display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px}
-#ov #mix.open {display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;text-align:left}
-#ov #mix label {display:grid;gap:4px;align-content:start;margin:0;font-size:13px}
-#ov #mix select,#ov #mix input[type=range] {width:100%;margin:0;accent-color:#e4c488}
-#ov #mix select {min-height:32px;background:#28362e;color:#f3e7cb;border:1px solid #877f68;border-radius:3px}
-#ov #foot {font-size:11px;text-align:left}
-@media(max-width:740px){
- #ov:not([data-entry-state=paused]) {display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:24px 18px 20px;background-position:48% center}
- #ov:not([data-entry-state=paused]) .entry-mast {align-self:start;margin:12px 0 auto;padding-bottom:26px;width:100%}
- #ov:not([data-entry-state=paused]) .entry-panel {width:100%;max-width:450px;padding:14px 16px 10px;align-self:center}
- #ov #entryCharacter img {height:clamp(76px,21vw,88px)}
+#ov[data-entry-state="paused"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: radial-gradient(circle at 50% 42%, rgba(14, 20, 20, 0.72), rgba(5, 8, 10, 0.94));
+  backdrop-filter: blur(10px);
 }
-#coinReceipt {position:absolute;left:50%;transform:translateX(-50%);bottom:75px;color:#fff2c9;background:#334338e8;padding:5px 12px;border-radius:4px}
 
-@media(min-width:741px) and (max-height:620px){
- #ov:not([data-entry-state=paused]) {align-content:start;padding-block:20px}
- #ov:not([data-entry-state=paused]) .entry-panel {margin:0}
+#ov > * { position: relative; z-index: 1; }
+#ov > #entryAtmosCanvas { position: fixed; z-index: 0; }
+
+/* ---------- 2. Ultra-Minimal Cinema Top Bar ---------- */
+.entry-topbar {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  align-self: start;
+  width: 100%;
 }
-#ov #entryCharacter {grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
-#ov #entryCharacter label {display:flex;position:relative;flex-direction:column;align-items:center;gap:2px;padding:0 0 5px;line-height:1.25}
-#ov #entryCharacter input {position:absolute;left:4px;top:4px;margin:0;width:13px;height:13px}
-#ov #entryCharacter img {width:100%;height:clamp(45px,8vh,78px);object-fit:cover}
-#ov #entryCharacter small {display:block;font-size:10px;color:#cfc6b2;font-weight:400}
-#ov #entryCharacter label:focus-within {outline:2px solid #eed2a1}
 
-#caseCompass {position:absolute;left:24px;top:78px;max-width:min(46vw,410px);display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center;padding:8px 12px;border-left:2px solid #e6bf76;background:linear-gradient(90deg,#16201df0,#17241fc4);color:#f6f0df;font:13px/1.45 "PingFang SC",system-ui,sans-serif;letter-spacing:.5px;text-shadow:none}
-#caseCompass small {grid-column:1/-1;font-size:10px;letter-spacing:.15em;color:#e8c88d}
-#caseCompass #caseProgress {margin-top:1px;font-size:10px;letter-spacing:.08em;color:rgba(255,255,255,.68)}
-#caseDirection {font-size:12px;white-space:nowrap;color:#f1d89c}
-#caseCompass[hidden] {display:none}
-@media(max-width:650px){#caseCompass{left:16px;top:120px;max-width:calc(100vw - 98px);font-size:12px}}
+.entry-edition {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(8, 13, 14, 0.44);
+  border: 1px solid rgba(232, 196, 90, 0.28);
+  backdrop-filter: blur(10px);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: #efe0b8;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.entry-edition-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #6be8b8;
+  box-shadow: 0 0 10px #6be8b8;
+}
+.entry-edition span { opacity: 0.88; letter-spacing: 0.14em; }
 
-#travelStatus{position:fixed;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);min-width:min(360px,78vw);padding:18px 22px 16px;background:linear-gradient(180deg,rgba(22,31,27,.97),rgba(8,13,12,.96));border:1px solid rgba(232,196,90,.7);border-radius:8px;box-shadow:0 10px 36px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.05) inset;text-align:center;opacity:1;transition:opacity .25s;pointer-events:none;overflow:hidden}
-#travelStatus[hidden]{display:none}
-#travelStatus::before{content:"";position:absolute;left:12%;right:12%;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);transform:scaleX(0);transform-origin:left;transition:transform .35s ease}
-#travelStatus[data-phase="preparing"]::before{transform:scaleX(.18)}#travelStatus[data-phase="loading"]::before{transform:scaleX(.42)}#travelStatus[data-phase="building"]::before{transform:scaleX(.66)}#travelStatus[data-phase="activating"]::before{transform:scaleX(.84)}#travelStatus[data-phase="ready"]::before{transform:scaleX(1)}
-#travelRoute{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px;color:#e8d7a6;font-size:13px;letter-spacing:2px}
-#travelRoute span{max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#travelRoute i{color:var(--gold);font-style:normal;font-size:16px;opacity:.9}
-#travelStatus strong{display:block;color:var(--gold);font:500 18px/1.4 "Kaiti SC","STKaiti","KaiTi",serif;letter-spacing:4px}
-#travelStatus span{display:block;margin-top:3px;font-size:13px;letter-spacing:2px}
-#travelStatus small{display:block;margin-top:9px;min-height:1.3em;color:rgba(255,255,255,.7);font-size:11px;letter-spacing:1px}
-#travelProgress{display:block;width:100%;height:5px;margin-top:12px;accent-color:var(--gold)}
-body[data-visual-style="hd2d"] #travelStatus{background:linear-gradient(180deg,rgba(46,50,39,.97),rgba(18,24,19,.97));border-color:rgba(238,210,145,.78)}
-@media(max-width:650px){#travelStatus{top:45%;min-width:0;width:calc(100vw - 56px);padding:13px 16px}#travelStatus strong{font-size:16px}#travelRoute{font-size:12px;gap:7px}}
-#ov .entry-mast .entry-premise{color:#f1e7d3;font:400 clamp(13px,1.15vw,17px)/1.8 "Songti SC",serif;letter-spacing:.045em;max-width:28em;margin:10px 0 0;text-wrap:pretty;text-shadow:0 1px 6px #14120fbf}
-#ov:not([data-entry-state=paused]) .entry-mast #sub{font:500 clamp(24px,3vw,46px)/1.3 "Songti SC",serif;letter-spacing:.2em;color:#f0d49c;margin:0;text-shadow:0 2px 8px #251b0e90}
-#ov .entry-route{display:flex;align-items:center;gap:14px;color:#ded5c1;font:13px/1.5 "PingFang SC",sans-serif;margin:0 0 9px}
-#ov .entry-route select{min-width:0;flex:1;padding:8px 9px;border:1px solid #79816c;border-radius:3px;background:#28362e;color:#f6ecd4;font:inherit}
-#ov:is([data-entry-state=paused],[data-entry-state=failed]) .entry-route,#ov[data-entry-state=paused] .entry-premise{display:none}
-@media(max-width:740px){#ov .entry-mast .entry-premise{font-size:12px;max-width:19em;margin-top:5px}#ov:not([data-entry-state=paused]) .entry-mast{padding-bottom:14px}}
-#casePortrait[hidden]{display:none}
-#cardIn.has-portrait{display:grid;grid-template-columns:130px minmax(0,345px);grid-template-rows:auto auto 1fr auto auto;column-gap:19px;min-width:0;width:min(94vw,550px);max-width:none;max-height:90dvh;overflow:auto;padding:24px;background:#f2ecdd;color:#303a31;border:1px solid #a19575;border-top:3px solid #a06842;outline:0;border-radius:3px;text-align:left}
-#cardIn.has-portrait #casePortrait{grid-column:1;grid-row:1/6;display:block;width:100%;height:auto;align-self:start;border-radius:2px}
-#cardIn.has-portrait :is(#cTitle,#cSub,#cBody,#cOpts,#cHint){grid-column:2}
-#cardIn.has-portrait #cTitle{color:#423923;font-size:24px;letter-spacing:.05em;line-height:1.35}
-#cardIn.has-portrait #cSub{font-size:12px;letter-spacing:.08em;margin:4px 0 9px;color:#725b3d}
-#cardIn.has-portrait #cBody{font-size:16px;letter-spacing:.02em;line-height:1.8}
-#cardIn.has-portrait #cBody p{margin:0 0 8px}
-#cardIn.has-portrait #cHint{font-size:11px;letter-spacing:.02em;margin-top:8px}
-@media(max-width:600px){#cardIn.has-portrait{grid-template-columns:62px minmax(0,1fr);grid-template-rows:auto auto auto auto auto;padding:16px;gap:0 12px}
-#cardIn.has-portrait #casePortrait{grid-row:1/3}
-#cardIn.has-portrait :is(#cBody,#cOpts,#cHint){grid-column:1/-1}
-#cardIn.has-portrait #cBody{margin-top:9px}#cardIn.has-portrait #cTitle{font-size:21px;align-self:end}}
+.entry-top-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
 
-/* Keep the authored arrival plate in the HD-2D profile. The profile changes
-   its ink wash and typography; it never replaces the town image with a flat
-   gradient. */
-body[data-visual-style="hd2d"] #ov:not([data-entry-state="paused"]){background:
-  linear-gradient(90deg,#17251ed9,#1f302657 55%,#17251e1a),
-  linear-gradient(0deg,#17251ea8,transparent 42%),
-  url('../tex/sansi-town-arrival.webp') 53% center/cover no-repeat,#253a31}
-body[data-visual-style="hd2d"] #ov:not([data-entry-state="paused"]) .entry-panel{border-color:#c9ac7285;border-top-color:#e0ba6d;background:#1a2a22f2}
+#ov #ovBtns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
 
-/* The character roster opens with a focused traveller preview. This borrows
-   the continuity of a character select scene while keeping the existing
-   eight radio inputs, save fields and 3D avatar handoff unchanged. */
-#entrySpotlight{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;align-items:center;margin:0 0 12px;padding:8px;border:1px solid rgba(224,190,119,.38);border-left:3px solid #d7ae67;background:linear-gradient(105deg,rgba(255,231,177,.12),rgba(38,53,43,.55));min-height:92px;overflow:hidden}
-#entrySpotlight.is-switching{animation:entrySpotlightIn .34s ease-out both}
-@keyframes entrySpotlightIn{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}
-.entry-spotlight-portrait{width:86px;height:76px;overflow:hidden;background:#e6e0d6;border:1px solid rgba(232,196,90,.38);box-shadow:0 4px 18px rgba(0,0,0,.28)}
-.entry-spotlight-portrait img{width:100%;height:100%;object-fit:cover;display:block}
-.entry-spotlight-copy{min-width:0;display:grid;gap:2px;text-align:left}
-#entrySpotlightEyebrow{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#e6c98d;opacity:.78}
-#entrySpotlightName{font:500 22px/1.2 "Songti SC","STSong","Noto Serif CJK SC",serif;letter-spacing:.12em;color:#f5e2b4}
-#entrySpotlightRole{font-size:11px;letter-spacing:.16em;color:#cfbd98}
-#entrySpotlightLine{margin:4px 0 0;color:#f0e8d8;font-size:11px;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#entryCharacter label[data-selected="true"]{border-color:#e9c78e;background:linear-gradient(180deg,#455044,#303a33);box-shadow:0 0 0 1px rgba(238,210,145,.25),0 6px 16px rgba(0,0,0,.2);transform:translateY(-1px)}
-#entryCharacter label[data-selected="true"] small{color:#ead29f}
-#entryCharacter label{transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease}
-body[data-visual-style="hd2d"] #entrySpotlight{border-color:rgba(239,210,145,.58);background:linear-gradient(105deg,rgba(250,226,166,.18),rgba(44,59,46,.72));box-shadow:0 8px 26px rgba(15,20,16,.25)}
-body[data-visual-style="hd2d"] #entrySpotlightName{color:#f8e7b4;text-shadow:0 2px 12px #000}
-@media(max-width:740px){#entrySpotlight{grid-template-columns:74px minmax(0,1fr);min-height:82px;padding:7px;gap:10px}.entry-spotlight-portrait{width:74px;height:66px}#entrySpotlightName{font-size:19px}#entrySpotlightLine{font-size:10px}}
-@media(prefers-reduced-motion:reduce){#entrySpotlight.is-switching{animation:none}#entryCharacter label{transition:none}}
+#ovBtns button,
+#ovBtns #share,
+#ov #langBtn {
+  position: static;
+  min-height: 36px;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 234, 210, 0.24);
+  background: rgba(8, 13, 14, 0.46);
+  backdrop-filter: blur(10px);
+  color: #f3e9d2;
+  font-family: inherit;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.16s ease;
+}
+
+#ovBtns button:hover,
+#ovBtns #share:hover,
+#ov #langBtn:hover {
+  background: rgba(232, 196, 90, 0.20);
+  border-color: rgba(246, 216, 132, 0.68);
+  color: #fff4d2;
+  transform: translateY(-1px);
+}
+
+#ov button:focus-visible { outline: 2px solid #f7df99; outline-offset: 2px; }
+
+/* Floating translucent drawers for 玩法 / 设置 / 称呼 (never break the hero layout!) */
+.entry-drawers {
+  position: fixed;
+  top: max(68px, calc(env(safe-area-inset-top) + 48px));
+  right: clamp(20px, 4.5vw, 68px);
+  width: min(92vw, 420px);
+  z-index: 5;
+  pointer-events: none;
+}
+.entry-drawers > * { pointer-events: auto; }
+
+#ov #how,
+#ov #mix,
+#ov #self {
+  margin-top: 0;
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: rgba(11, 17, 17, 0.90);
+  border: 1px solid rgba(232, 196, 90, 0.42);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(16px);
+  color: var(--cream);
+  text-align: left;
+}
+#ov #how p { line-height: 1.75; margin: 0 0 8px; }
+#ov #how #credits { font-size: 10px; opacity: 0.65; }
+#ov #mix.open { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+#ov #mix label { display: grid; gap: 5px; align-content: start; margin: 0; font-size: 12px; letter-spacing: 0.08em; }
+#ov #mix select,
+#ov #mix input[type="range"] { width: 100%; margin: 0; accent-color: #e4c488; }
+#ov #mix select { min-height: 34px; padding: 0 8px; background: rgba(26, 36, 33, 0.95); color: #f6ecd4; border: 1px solid rgba(232, 196, 90, 0.38); border-radius: 6px; }
+#ov #self.open { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* ---------- 3. Bottom-Left Monumental Cinema Hero & SINGLE Primary CTA ---------- */
+#ov .entry-mast {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: end;
+  width: min(100%, 560px);
+  padding-bottom: 4px;
+}
+
+.entry-title-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+#ov h1,
+body.en #ov h1 {
+  margin: 0;
+  padding: 0;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+  font-size: clamp(72px, 9.2vw, 128px);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: 0.14em;
+  background: linear-gradient(180deg, #fffaf0 0%, #f5dfb0 58%, #cfa04c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 8px 28px rgba(0, 0, 0, 0.72));
+}
+
+.entry-seal {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 54px;
+  margin-bottom: 14px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #b82b20, #8a1912);
+  border: 1px solid rgba(255, 222, 168, 0.45);
+  box-shadow: 0 6px 20px rgba(138, 25, 18, 0.55);
+  color: #fdebd0;
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.15;
+  writing-mode: vertical-rl;
+  letter-spacing: 0.14em;
+}
+
+#ov:not([data-entry-state="paused"]) .entry-mast #sub {
+  margin: 12px 0 6px;
+  font: 500 clamp(20px, 2.3vw, 30px)/1.3 "Songti SC", "STSong", serif;
+  letter-spacing: 0.28em;
+  color: #f3d695;
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.85);
+}
+
+#ov .entry-mast .entry-premise {
+  margin: 0 0 22px;
+  max-width: 34em;
+  color: rgba(246, 239, 224, 0.90);
+  font: 400 clamp(13px, 1.1vw, 15px)/1.7 "PingFang SC", "Songti SC", sans-serif;
+  letter-spacing: 0.08em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.90);
+}
+
+/* SINGLE UNMISTAKABLE FLAGSHIP ENTRY BUTTON (GTA / AAA Hero CTA) */
+#ov #entryModes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 0 12px;
+}
+
+#entryModes button {
+  position: relative;
+  overflow: hidden;
+  min-height: 60px;
+  border-radius: 10px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.22s cubic-bezier(.2,.8,.2,1), box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+}
+
+#entryModes button[data-entry="free"] {
+  flex: 1 1 280px;
+  text-align: left;
+  padding: 13px 56px 13px 24px;
+  border: 1px solid rgba(255, 240, 198, 0.78);
+  background: linear-gradient(135deg, #f8e5b4 0%, #e4bc69 52%, #c99438 100%);
+  color: #1b1408;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.52), 0 0 28px rgba(232, 190, 96, 0.28);
+}
+
+#entryModes button[data-entry="free"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 22%, rgba(255, 255, 255, 0.44) 50%, transparent 78%);
+  transform: translateX(-120%);
+  transition: transform 0.65s ease;
+  pointer-events: none;
+}
+
+#entryModes button[data-entry="free"]:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.60), 0 0 42px rgba(246, 208, 114, 0.52);
+}
+#entryModes button[data-entry="free"]:hover:not(:disabled)::after { transform: translateX(120%); }
+
+#entryModes [data-entry="free"] strong {
+  display: block;
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #191206;
+}
+#entryModes [data-entry="free"] small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: rgba(28, 20, 8, 0.78);
+}
+#entryModes [data-entry="free"] i {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  font: 600 22px Georgia, serif;
+  color: #191206;
+  transition: transform 0.2s ease;
+}
+#entryModes [data-entry="free"]:hover i { transform: translate(4px, -50%); }
+
+#entryModes button[data-entry="resume"] {
+  flex: 0 1 190px;
+  text-align: left;
+  padding: 12px 18px;
+  background: rgba(11, 17, 17, 0.72);
+  border: 1px solid rgba(232, 196, 90, 0.52);
+  backdrop-filter: blur(12px);
+  color: #f6ead0;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+}
+#entryModes button[data-entry="resume"]:hover {
+  background: rgba(28, 40, 36, 0.86);
+  border-color: #f5d88f;
+  transform: translateY(-2px);
+}
+#entryModes button[data-entry="resume"] strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.10em;
+  color: #f7df9d;
+}
+#entryModes button[data-entry="resume"] small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  opacity: 0.78;
+}
+
+/* Subtle dark-glass inline chapter selector pill tucked cleanly under the hero CTA */
+.entry-route-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+#ov .entry-route {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(8, 13, 14, 0.54);
+  border: 1px solid rgba(232, 196, 90, 0.26);
+  backdrop-filter: blur(10px);
+  color: rgba(238, 226, 198, 0.78);
+  font: 12px/1.4 "PingFang SC", sans-serif;
+  letter-spacing: 0.08em;
+}
+#ov .entry-route select {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: transparent;
+  color: #f5dfab;
+  font: 500 12px/1.4 "PingFang SC", sans-serif;
+  letter-spacing: 0.06em;
+  padding: 2px 16px 2px 2px;
+  cursor: pointer;
+  outline: none;
+  background-image: linear-gradient(45deg, transparent 50%, #e8c45a 50%), linear-gradient(135deg, #e8c45a 50%, transparent 50%);
+  background-position: calc(100% - 6px) 52%, calc(100% - 2px) 52%;
+  background-size: 4px 4px, 4px 4px;
+  background-repeat: no-repeat;
+}
+#ov .entry-route select option {
+  background: #131c1a;
+  color: #f4ead2;
+}
+
+#ov #foot {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: rgba(244, 234, 210, 0.52);
+}
+
+/* Loading & Retry states */
+#ov #wait {
+  display: none;
+  max-width: 420px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: rgba(8, 13, 14, 0.72);
+  border: 1px solid rgba(232, 196, 90, 0.36);
+  backdrop-filter: blur(12px);
+  color: var(--cream);
+  line-height: 1.6;
+}
+#ov #waitPhase { display: block; margin-top: 6px; font-size: 11px; letter-spacing: 0.14em; color: #edd494; }
+#ov #waitProgress { display: block; width: 100%; height: 4px; margin-top: 8px; accent-color: #e4bc69; }
+#ov #go { display: none; min-height: 48px; cursor: pointer; font: inherit; animation: none; margin-top: 12px; }
+#ov[data-entry-state="loading"] #wait,
+#ov[data-entry-state="failed"] #wait { display: block; }
+#ov[data-entry-state="loading"] #entryModes,
+#ov[data-entry-state="failed"] #entryModes,
+#ov[data-entry-state="paused"] #entryModes,
+#ov:not([data-entry-state="paused"]) #daily { display: none; }
+#ov[data-entry-state="failed"] #go,
+#ov[data-entry-state="paused"] #go { display: inline-block; }
+#ov:is([data-entry-state="paused"], [data-entry-state="failed"]) .entry-route-row,
+#ov[data-entry-state="paused"] .entry-premise,
+#ov[data-entry-state="paused"] .entry-panel,
+#ov[data-entry-state="paused"] .entry-topbar,
+#ov[data-entry-state="paused"] .entry-seal { display: none; }
+
+/* ---------- 4. Bottom-Right Floating Glass Hero Filmstrip (ZERO Passport Radio Form!) ---------- */
+#ov:not([data-entry-state="paused"]) .entry-panel {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: end;
+  justify-self: end;
+  width: min(100%, 388px);
+  margin: 0;
+  padding: 14px 15px 13px;
+  border-radius: 14px;
+  background: rgba(9, 14, 15, 0.56);
+  border: 1px solid rgba(232, 196, 90, 0.28);
+  box-shadow: 0 20px 54px rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(14px);
+}
+
+#entrySpotlight {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  margin: 0 0 11px;
+  padding: 0 2px 10px;
+  border: 0;
+  border-bottom: 1px solid rgba(232, 196, 90, 0.18);
+  background: none;
+  min-height: 0;
+  overflow: visible;
+}
+#entrySpotlight.is-switching { animation: entrySpotlightIn 0.28s ease-out both; }
+@keyframes entrySpotlightIn { from { opacity: 0.45; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+.entry-spotlight-portrait {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1.5px solid rgba(244, 212, 128, 0.78);
+  box-shadow: 0 0 18px rgba(232, 196, 90, 0.28);
+  background: #232826;
+}
+.entry-spotlight-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  display: block;
+  filter: contrast(1.06) saturate(1.05);
+}
+
+.entry-spotlight-copy {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  text-align: left;
+}
+#entrySpotlightEyebrow { display: none; }
+#entrySpotlightName {
+  font: 600 18px/1.2 "Songti SC", "STSong", serif;
+  letter-spacing: 0.14em;
+  color: #f8e4b2;
+}
+#entrySpotlightRole {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: rgba(236, 208, 146, 0.78);
+}
+#entrySpotlightLine {
+  flex: 1 0 100%;
+  margin: 3px 0 0;
+  color: rgba(240, 232, 214, 0.80);
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Visually hidden live status (kept for screen readers & automated tests — ZERO redundant visual text!) */
+#entryCharacterStatus {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+#ov #entryCharacter {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+#ov #entryCharacter legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+#ov #entryCharacter label {
+  position: relative;
+  display: block;
+  padding: 0;
+  margin: 0;
+  height: 76px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #1d2422;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+#ov #entryCharacter label::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 38%, transparent 28%, rgba(11, 15, 14, 0.52) 100%),
+    linear-gradient(180deg, rgba(16, 20, 18, 0.24) 0%, rgba(16, 20, 18, 0.04) 32%, rgba(8, 12, 12, 0.88) 100%);
+  pointer-events: none;
+}
+
+/* Raw browser radio dot is completely hidden visually while remaining 100% keyboard/click/Playwright interactive! */
+#ov #entryCharacter input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+#ov #entryCharacter img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 16%;
+  display: block;
+  filter: sepia(0.24) contrast(1.08) brightness(0.84) saturate(1.06);
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+#ov #entryCharacter label span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  z-index: 1;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: rgba(248, 240, 222, 0.90);
+  text-shadow: 0 1px 4px #000;
+  pointer-events: none;
+}
+#ov #entryCharacter small { display: none; }
+
+#ov #entryCharacter label:hover {
+  border-color: rgba(242, 212, 134, 0.65);
+  transform: translateY(-2px);
+}
+#ov #entryCharacter label:hover img {
+  transform: scale(1.06);
+  filter: sepia(0.06) contrast(1.08) brightness(1.0);
+}
+
+#entryCharacter label[data-selected="true"],
+#entryCharacter label:has(:checked) {
+  border-color: #f6da8e;
+  box-shadow: 0 0 0 1px rgba(246, 218, 142, 0.45), 0 8px 22px rgba(232, 196, 90, 0.30);
+  transform: translateY(-2px);
+}
+#entryCharacter label[data-selected="true"] img,
+#entryCharacter label:has(:checked) img {
+  filter: sepia(0.04) contrast(1.10) brightness(1.02);
+}
+#entryCharacter label[data-selected="true"] span,
+#entryCharacter label:has(:checked) span {
+  color: #ffe8a8;
+  font-weight: 600;
+}
+#ov #entryCharacter label:focus-within { outline: 2px solid #f8e2a6; outline-offset: 2px; }
+
+/* ---------- 5. Responsive Mobile & Short-Viewport Layout ---------- */
+@media (max-width: 820px) {
+  #ov:not([data-entry-state="paused"]) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: max(16px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+    background-position: 50% 35%;
+  }
+  .entry-topbar { flex-wrap: wrap; gap: 8px; }
+  .entry-edition { font-size: 9px; padding: 4px 10px; letter-spacing: 0.14em; }
+  #ovBtns button, #ovBtns #share, #ov #langBtn { min-height: 32px; padding: 4px 10px; font-size: 11px; }
+  #ov .entry-mast { margin-top: auto; width: 100%; }
+  #ov h1, body.en #ov h1 { font-size: clamp(54px, 14vw, 76px); }
+  .entry-seal { width: 26px; height: 42px; font-size: 12px; margin-bottom: 8px; }
+  #ov .entry-mast .entry-premise { font-size: 12px; margin-bottom: 14px; }
+  #ov:not([data-entry-state="paused"]) .entry-panel {
+    width: 100%;
+    max-width: 440px;
+    align-self: center;
+    padding: 10px 12px;
+  }
+  #ov #entryCharacter label { height: 58px; }
+  #entryModes button { min-height: 52px; }
+  #entryModes [data-entry="free"] strong { font-size: 18px; }
+}
+
+@media (max-height: 520px) and (min-width: 600px) {
+  #ov:not([data-entry-state="paused"]) { padding-block: 14px; gap: 10px 3vw; }
+  #ov h1, body.en #ov h1 { font-size: 56px; }
+  #ov #entryCharacter label { height: 54px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ov *, #ov button:hover { animation: none; transition: none; transform: none; }
+}
+
+/* ---------- 6. In-World Travel Controls, Compass, Dialogues & Cinematics ---------- */
+#acts { width: max-content; max-width: calc(100vw - 20px); white-space: nowrap; bottom: max(18px, env(safe-area-inset-bottom)); gap: 1px; padding: 3px; background: rgba(20, 24, 22, 0.86); border: 1px solid rgba(182, 166, 128, 0.65); border-radius: 8px; backdrop-filter: blur(8px); }
+#acts [hidden], #templeTools[hidden] { display: none; }
+#acts button, #templeTools button { width: auto; height: auto; min-height: 40px; padding: 6px 13px; border: 0; border-radius: 5px; color: #f3ead5; background: transparent; font: 500 14px/1.3 "PingFang SC", sans-serif; letter-spacing: 0.04em; }
+#acts button:hover, #templeTools button:hover, #acts [aria-expanded=true] { background: rgba(232, 196, 90, 0.22); }
+#acts kbd, #templeTools kbd { padding: 1px 4px; font: 11px ui-monospace, monospace; color: #d4c59e; border: 1px solid rgba(182, 168, 134, 0.55); border-radius: 3px; }
+body.touch #acts kbd, body.touch #templeTools kbd { display: none; }
+#templeTools { position: absolute; bottom: 79px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 95vw; padding: 12px 16px; background: #282b24f5; color: #efe4c7; border: 1px solid #a59a7e; border-radius: 6px; pointer-events: auto; }
+#templeTools #merit { display: flex; position: static; max-width: none; font-size: 12px; margin-bottom: 10px; gap: 14px; letter-spacing: 0; color: #efe4c7; }
+#templeTools #merit b { font-size: 13px; margin-left: 4px; }
+.ritual-actions { display: flex; justify-content: space-between; gap: 3px; flex-wrap: wrap; }
+#templeTools button { font-size: 13px; padding: 5px; }
+#guide { max-width: min(37vw, 480px); }
+#walkGuide #walkStep { display: block; }
+#walkGuide #walkCue { display: block; margin-top: 2px; color: #f0d697; font-size: 11px; letter-spacing: 0.12em; font-style: normal; opacity: 0.9; }
+@media (max-width: 600px) {
+  #guide { top: 74px; left: 18px; right: auto; text-align: left; max-width: calc(100vw - 120px); }
+  #acts { bottom: max(14px, env(safe-area-inset-bottom)); flex-wrap: wrap; justify-content: center; white-space: normal; width: calc(100vw - 16px); gap: 2px; padding: 3px; }
+  #acts button { min-height: 36px; padding: 5px 8px; font-size: 12px; }
+  #templeTools { bottom: 92px; }
+}
+
+#entryCinematic { position: fixed; inset: 0; z-index: 29; display: none; pointer-events: none; --cine-bar: 0vh; }
+#entryCinematic::before, #entryCinematic::after { content: ""; position: absolute; left: 0; right: 0; height: var(--cine-bar); background: #05070a; box-shadow: 0 0 22px rgba(0,0,0,.32); transition: height 0.12s linear; }
+#entryCinematic::before { top: 0; }
+#entryCinematic::after { bottom: 0; }
+body[data-cinematic="entry"] #entryCinematic, body[data-cinematic="task"] #entryCinematic { display: block; }
+body[data-visual-style="hd2d"]:is([data-cinematic="entry"], [data-cinematic="task"]) #entryCinematic::after { border-top: 1px solid rgba(232,196,90,.3); }
+#tAct[hidden], body:has(#templeTools:not([hidden])) #tAct, body:has(#templeTools:not([hidden])) #msg { visibility: hidden; }
+#coinReceipt { position: absolute; left: 50%; transform: translateX(-50%); bottom: 75px; color: #fff2c9; background: #334338e8; padding: 5px 12px; border-radius: 4px; }
+
+#caseCompass { position: absolute; left: 24px; top: 78px; max-width: min(46vw, 410px); display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; align-items: center; padding: 8px 12px; border-left: 2px solid #e6bf76; background: linear-gradient(90deg, #16201df0, #17241fc4); color: #f6f0df; font: 13px/1.45 "PingFang SC", system-ui, sans-serif; letter-spacing: 0.5px; text-shadow: none; }
+#caseCompass small { grid-column: 1/-1; font-size: 10px; letter-spacing: 0.15em; color: #e8c88d; }
+#caseCompass #caseProgress { margin-top: 1px; font-size: 10px; letter-spacing: 0.08em; color: rgba(255,255,255,.68); }
+#caseDirection { font-size: 12px; white-space: nowrap; color: #f1d89c; }
+#caseCompass[hidden] { display: none; }
+@media (max-width: 650px) { #caseCompass { left: 16px; top: 120px; max-width: calc(100vw - 98px); font-size: 12px; } }
+
+#travelStatus { position: fixed; z-index: 6; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: min(360px, 78vw); padding: 18px 22px 16px; background: linear-gradient(180deg, rgba(22,31,27,.97), rgba(8,13,12,.96)); border: 1px solid rgba(232,196,90,.7); border-radius: 8px; box-shadow: 0 10px 36px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.05) inset; text-align: center; opacity: 1; transition: opacity 0.25s; pointer-events: none; overflow: hidden; }
+#travelStatus[hidden] { display: none; }
+#travelStatus::before { content: ""; position: absolute; left: 12%; right: 12%; bottom: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); transform: scaleX(0); transform-origin: left; transition: transform 0.35s ease; }
+#travelStatus[data-phase="preparing"]::before { transform: scaleX(.18); }
+#travelStatus[data-phase="loading"]::before { transform: scaleX(.42); }
+#travelStatus[data-phase="building"]::before { transform: scaleX(.66); }
+#travelStatus[data-phase="activating"]::before { transform: scaleX(.84); }
+#travelStatus[data-phase="ready"]::before { transform: scaleX(1); }
+#travelRoute { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 8px; color: #e8d7a6; font-size: 13px; letter-spacing: 2px; }
+#travelRoute span { max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#travelRoute i { color: var(--gold); font-style: normal; font-size: 16px; opacity: 0.9; }
+#travelStatus strong { display: block; color: var(--gold); font: 500 18px/1.4 "Kaiti SC", "STKaiti", "KaiTi", serif; letter-spacing: 4px; }
+#travelStatus span { display: block; margin-top: 3px; font-size: 13px; letter-spacing: 2px; }
+#travelStatus small { display: block; margin-top: 9px; min-height: 1.3em; color: rgba(255,255,255,.7); font-size: 11px; letter-spacing: 1px; }
+#travelProgress { display: block; width: 100%; height: 5px; margin-top: 12px; accent-color: var(--gold); }
+body[data-visual-style="hd2d"] #travelStatus { background: linear-gradient(180deg, rgba(46,50,39,.97), rgba(18,24,19,.97)); border-color: rgba(238,210,145,.78); }
+@media (max-width: 650px) { #travelStatus { top: 45%; min-width: 0; width: calc(100vw - 56px); padding: 13px 16px; } #travelStatus strong { font-size: 16px; } #travelRoute { font-size: 12px; gap: 7px; } }
+
+#casePortrait[hidden] { display: none; }
+#cardIn.has-portrait { display: grid; grid-template-columns: 130px minmax(0, 345px); grid-template-rows: auto auto 1fr auto auto; column-gap: 19px; min-width: 0; width: min(94vw, 550px); max-width: none; max-height: 90dvh; overflow: auto; padding: 24px; background: #f2ecdd; color: #303a31; border: 1px solid #a19575; border-top: 3px solid #a06842; outline: 0; border-radius: 3px; text-align: left; }
+#cardIn.has-portrait #casePortrait { grid-column: 1; grid-row: 1/6; display: block; width: 100%; height: auto; align-self: start; border-radius: 2px; }
+#cardIn.has-portrait :is(#cTitle, #cSub, #cBody, #cOpts, #cHint) { grid-column: 2; }
+#cardIn.has-portrait #cTitle { color: #423923; font-size: 24px; letter-spacing: 0.05em; line-height: 1.35; }
+#cardIn.has-portrait #cSub { font-size: 12px; letter-spacing: 0.08em; margin: 4px 0 9px; color: #725b3d; }
+#cardIn.has-portrait #cBody { font-size: 16px; letter-spacing: 0.02em; line-height: 1.8; }
+#cardIn.has-portrait #cBody p { margin: 0 0 8px; }
+#cardIn.has-portrait #cHint { font-size: 11px; letter-spacing: 0.02em; margin-top: 8px; }
+@media (max-width: 600px) {
+  #cardIn.has-portrait { grid-template-columns: 62px minmax(0, 1fr); grid-template-rows: auto auto auto auto auto; padding: 16px; gap: 0 12px; }
+  #cardIn.has-portrait #casePortrait { grid-row: 1/3; }
+  #cardIn.has-portrait :is(#cBody, #cOpts, #cHint) { grid-column: 1/-1; }
+  #cardIn.has-portrait #cBody { margin-top: 9px; }
+  #cardIn.has-portrait #cTitle { font-size: 21px; align-self: end; }
+}

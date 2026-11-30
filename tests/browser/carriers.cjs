@@ -17,6 +17,7 @@ const game = (process.env.GAME_URL || 'http://127.0.0.1:8000').replace(/\/$/,'')
     });
     await page.goto(game,{waitUntil:'commit'});
     await page.locator('[data-entry="free"]:enabled').waitFor({timeout:120000});
+    await page.locator('#entryRoute').selectOption('town');
     await page.locator('[data-entry="free"]').click();
     // The town arrival director owns the camera for three seconds. Wait for
     // normal player control before placing the test pose and resolving IA.

@@ -31,6 +31,7 @@ async function verify(){
   await page.locator('#ttl').tap();assert.equal(await page.evaluate(()=>__g.GS.state),'menu');
   await page.locator('#howBtn').tap();assert.equal(await page.locator('#how').isVisible(),true);
   await page.locator('#howBtn').tap();
+  await page.locator('#entryRoute').selectOption('town');
   await page.locator('[data-entry="free"]').tap();await page.waitForFunction(()=>__g.GS.state==='play'&&__g.WORLD.id==='town'&&__g.P.pos.z===48);
   const rites=page.locator('[data-a="rites"]'),tray=page.locator('#templeTools');
   assert.equal(await rites.isVisible(),false);
@@ -58,6 +59,7 @@ async function verify(){
   await page.evaluate(()=>__g.WORLD.go('town'));
   await rites.waitFor({state:'hidden'});assert.equal(await tray.isVisible(),false);
   await page.reload();await page.locator('[data-entry="free"]:enabled').waitFor();
+  await page.locator('#entryRoute').selectOption('town');
   await page.locator('[data-entry="free"]').tap();
   await page.waitForFunction(()=>__g.GS.state==='play'&&__g.WORLD.id==='town'&&__g.P.pos.z===48);
   console.log('Passed: graphics retry, town entry and travel controls, region-specific rites, pause and saved return');

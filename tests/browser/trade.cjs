@@ -30,6 +30,7 @@ const {visit}=require('./walk.cjs');
   await page.locator('[data-entry="free"]:enabled').waitFor({timeout:90000});
   assert.equal(await page.evaluate(()=>__g.P.gender),'m');
   await page.locator('#setBtn').click();await page.locator('#pace').selectOption('brisk');await page.locator('#qMode').selectOption('smooth');
+  await page.locator('#entryRoute').selectOption('town');
   await page.locator('[data-entry="free"]').click();
   await page.waitForFunction(()=>__g.directorKind===null,{timeout:10000});
   const balance=()=>page.evaluate(()=>__g.WORLD.journey.purse.balance);

@@ -255,47 +255,58 @@ body.en #cBody,body.en #cTitle{font-family:Georgia,serif}
 <div id="card"><div id="cardIn"><img id="casePortrait" alt="" hidden><div id="cTitle" class="kai"></div><div id="cSub"></div><div id="cBody" class="kai"></div><div id="cOpts"></div><div id="cHint"></div></div></div>
 <div id="touch"><div id="stick"><div id="knob"></div></div><button id="tAct"></button><button id="tTod">时辰</button><button id="tPause">暂歇</button><button id="tPhoto">拍照</button></div>
 <div id="ov" data-entry-state="loading">
-  <button id="langBtn" data-keep>EN</button>
-  <header class="entry-mast">
-  <h1 id="ttl" class="kai">三四</h1>
-  <h2 id="sub">天衡之局</h2><p class="entry-premise">沈姨等你捎一篓赈茶。过了桥，才知道两岸记的是两本账。</p></header>
-  <section class="entry-panel">
-  <div id="stats"></div>
-  <div id="daily"></div>
-
-  <section id="entrySpotlight" aria-label="行旅人物预览">
-    <div class="entry-spotlight-portrait"><img id="entrySpotlightPortrait" src="characters/cast/lu.webp" width="192" height="160" alt="陆青"></div>
-    <div class="entry-spotlight-copy">
-      <small id="entrySpotlightEyebrow">当前行旅人物</small>
-      <strong id="entrySpotlightName">陆青</strong>
-      <span id="entrySpotlightRole">中山装</span>
-      <p id="entrySpotlightLine">沿南门入镇，先熟悉茶单与街巷。</p>
+  <div class="entry-topbar">
+    <div class="entry-edition"><i class="entry-edition-dot" aria-hidden="true"></i><span>SANSI · 1758M OPEN WORLD</span></div>
+    <div class="entry-top-tools">
+      <div id="ovBtns"><button id="howBtn">玩法</button><button id="selfBtn">称呼</button><button id="setBtn">行旅设置</button><button id="share">分享给朋友</button><button id="mpBtn" style="display:none">附近的人</button></div>
+      <button id="langBtn" data-keep>EN</button>
     </div>
-  </section>
-  <fieldset id="entryCharacter"><legend>选择行旅人物</legend><label data-line="沿南门入镇，先熟悉茶单与街巷。"><img src="characters/cast/lu.webp" width="192" height="160" alt="陆青"><input type="radio" name="entryCharacter" value="lu" data-gender="m"><span>陆青<small>中山装</small></span></label><label data-line="读水尺、认河湾，适合观察路线变化。"><img src="characters/cast/zhou.webp" width="192" height="160" alt="周衡"><input type="radio" name="entryCharacter" value="zhou" data-gender="m"><span>周衡<small>勘水员</small></span></label><label data-line="从渡头起步，熟悉船坞、缆绳和水路。"><img src="characters/cast/xu.webp" width="192" height="160" alt="许舟"><input type="radio" name="entryCharacter" value="xu" data-gender="m"><span>许舟<small>渡工</small></span></label><label data-line="记账、读碑，把每次选择留在行旅簿。"><img src="characters/cast/cheng.webp" width="192" height="160" alt="程砚"><input type="radio" name="entryCharacter" value="cheng" data-gender="m"><span>程砚<small>书客</small></span></label><label data-line="轻装入镇，先从茶圃和人物问候开始。"><img src="characters/cast/lin.webp" width="192" height="160" alt="林澄"><input type="radio" name="entryCharacter" value="lin" data-gender="f"><span>林澄<small>学生裙</small></span></label><label data-line="沿茶圃与南门往返，熟悉赈茶交接。"><img src="characters/cast/song.webp" width="192" height="160" alt="宋禾"><input type="radio" name="entryCharacter" value="song" data-gender="f"><span>宋禾<small>采茶人</small></span></label><label data-line="看货单和账册，关注路线后果与回访。"><img src="characters/cast/shen.webp" width="192" height="160" alt="沈霁"><input type="radio" name="entryCharacter" value="shen" data-gender="f"><span>沈霁<small>账房</small></span></label><label data-line="跑腿传信，连接门派、驿道和河运节点。"><img src="characters/cast/gu.webp" width="192" height="160" alt="顾遥"><input type="radio" name="entryCharacter" value="gu" data-gender="f"><span>顾遥<small>信使</small></span></label></fieldset>
-  <p id="entryCharacterStatus" aria-live="polite"></p>
-  <label class="entry-route" for="entryRoute">出发地 <select id="entryRoute"><option value="town">三四镇南门 · 赈茶风波</option><option value="openworld">全境山河 · 3D无缝主世界</option><option value="ridge">华山关前 · 徒步登岭</option><option value="air">驿道风口 · 木鸢巡山</option><option value="coast">海门船行 · 乘帆出港</option><option value="skiff">双溪渡 · 自驾舢板</option></select></label>
-  <div id="entryModes">
-    <button disabled data-entry="openworld" class="entry-openworld"><strong>进入全境山河（3D无缝大世界）</strong><small>落地 1758 米连续全境，无缝游历二十处门派与水乡</small><i aria-hidden="true">→</i></button>
-    <button disabled data-entry="free"><strong>进入三四镇</strong><small>找沈姨接茶单，或上驿车游镇</small><i aria-hidden="true">→</i></button>
-    <button disabled hidden data-entry="resume"><strong>继续上次行旅</strong><small></small></button>
   </div>
-  <div id="wait"><span id="waitTxt" role="status">正在准备三四镇…</span><span id="waitPhase">准备地形</span><progress id="waitProgress" max="100" value="0" aria-label="行旅载入进度"></progress></div>
-  <button type="button" id="go">点击继续</button>
-  <div id="ovBtns"><button id="howBtn">玩法</button><button id="selfBtn">称呼</button><button id="setBtn">行旅设置</button><button id="share">分享给朋友</button><button id="mpBtn" style="display:none">附近的人</button></div>
-  <div id="how">
-    <p>镇中可以问路、学茶。出北门后循路碑前往各派，在行旅图上标记目的地。</p>
-    <div id="thelp">左侧拖动行走，右侧拖动环顾。靠近人物或器物，点右下角的动作。</div>
-    <div id="keys"><div><span>W A S D</span>行走</div><div><span>鼠标</span>环顾</div><div><span>E</span>互动</div><div><span>M</span>行旅图</div><div><span>Shift</span>快步</div><div><span>V</span>视角</div></div>
-    <p id="credits"><a href="https://commons.wikimedia.org/wiki/File:Chinese_guardian_lions_at_the_WIPO-High_poly.stl" target="_blank" rel="noopener">石狮：Rama 实物扫描</a>（Wikimedia Commons，<a href="https://creativecommons.org/licenses/by-sa/3.0/fr/" target="_blank" rel="noopener">CC BY-SA 3.0 FR</a>，山门一对，已减面、东狮为镜像）· 石材与屋瓦贴图：Poly Haven / ambientCG（CC0）</p>
+  <div class="entry-drawers">
+    <div id="how">
+      <p>落地 1758 米连续山河，策马（X）、御风（G）、剑气（F）、瞬步（Q）、入江游渡，或靠近二十处门派界碑按 E 步入详图。</p>
+      <div id="thelp">左侧拖动行走，右侧拖动环顾。靠近人物或器物，点右下角的动作。</div>
+      <div id="keys"><div><span>W A S D</span>行走</div><div><span>鼠标</span>环顾</div><div><span>F / Q</span>剑气 / 瞬步</div><div><span>X / G</span>唤马 / 御风</div><div><span>R / T</span>天时 / 时辰</div><div><span>E / M</span>互动 / 行旅图</div></div>
+      <p id="credits"><a href="https://commons.wikimedia.org/wiki/File:Chinese_guardian_lions_at_the_WIPO-High_poly.stl" target="_blank" rel="noopener">石狮：Rama 实物扫描</a>（Wikimedia Commons，<a href="https://creativecommons.org/licenses/by-sa/3.0/fr/" target="_blank" rel="noopener">CC BY-SA 3.0 FR</a>，山门一对，已减面、东狮为镜像）· 石材与屋瓦贴图：Poly Haven / ambientCG（CC0）</p>
+    </div>
+    <div id="mix"><label>行走速度<select id="pace"><option value="brisk">快行</option><option value="stroll">漫步</option></select></label><label>画质<select id="qMode"><option value="auto">自动</option><option value="smooth">流畅</option><option value="detailed">精细</option></select></label><label>画面风格<select id="vMode"><option value="3d">三维写实</option><option value="hd2d">山河 HD-2D</option></select></label><label>音乐<input type="range" id="vM" min="0" max="1" step="0.05"></label><label>诵经<input type="range" id="vC" min="0" max="1" step="0.05"></label><label>山声<input type="range" id="vA" min="0" max="1" step="0.05"></label><label>法器<input type="range" id="vF" min="0" max="1" step="0.05"></label><label><input type="checkbox" id="cOn">诵经声</label></div>
+    <div id="self">
+      <label>称呼<input id="nmIn" type="text" maxlength="12" placeholder="山中之名"></label>
+      <button id="nmOk">定名</button>
+    </div>
   </div>
-  <div id="mix"><label>行走速度<select id="pace"><option value="brisk">快行</option><option value="stroll">漫步</option></select></label><label>画质<select id="qMode"><option value="auto">自动</option><option value="smooth">流畅</option><option value="detailed">精细</option></select></label><label>画面风格<select id="vMode"><option value="3d">三维写实</option><option value="hd2d">山河 HD-2D</option></select></label><label>音乐<input type="range" id="vM" min="0" max="1" step="0.05"></label><label>诵经<input type="range" id="vC" min="0" max="1" step="0.05"></label><label>山声<input type="range" id="vA" min="0" max="1" step="0.05"></label><label>法器<input type="range" id="vF" min="0" max="1" step="0.05"></label><label><input type="checkbox" id="cOn">诵经声</label></div>
-  <div id="self">
-
-    <label>称呼<input id="nmIn" type="text" maxlength="12" placeholder="山中之名"></label>
-    <button id="nmOk">定名</button>
-  </div>
-  <div id="foot">行旅进度保存在本机</div>
+  <header class="entry-mast">
+    <div class="entry-title-row">
+      <h1 id="ttl" class="kai">三四</h1>
+      <span class="entry-seal" aria-hidden="true">山河</span>
+    </div>
+    <h2 id="sub">全境山河 · 天衡之局</h2>
+    <p class="entry-premise">1758 米无缝 3D 开放江湖 · 策马御风 · 廿境一脉直通</p>
+    <div id="stats"></div>
+    <div id="daily"></div>
+    <div id="entryModes">
+      <button disabled data-entry="free"><strong>踏入全境山河</strong><small>1758 米 3D 无缝开放世界 · 二十门派一境直通</small><i aria-hidden="true">→</i></button>
+      <button disabled hidden data-entry="resume"><strong>继续上次行旅</strong><small></small></button>
+    </div>
+    <div id="wait"><span id="waitTxt" role="status">正在准备全境山河…</span><span id="waitPhase">准备地形</span><progress id="waitProgress" max="100" value="0" aria-label="行旅载入进度"></progress></div>
+    <button type="button" id="go">点击继续</button>
+    <div class="entry-route-row">
+      <label class="entry-route" for="entryRoute">起点 <select id="entryRoute"><option value="openworld" selected>全境山河 · 3D无缝主世界</option><option value="town">三四镇南门 · 赈茶风波</option><option value="ridge">华山关前 · 徒步登岭</option><option value="air">驿道风口 · 木鸢巡山</option><option value="coast">海门船行 · 乘帆出港</option><option value="skiff">双溪渡 · 自驾舢板</option></select></label>
+      <div id="foot">行旅进度保存在本机</div>
+    </div>
+  </header>
+  <section class="entry-panel" aria-label="行旅人物选择">
+    <section id="entrySpotlight" aria-label="行旅人物预览">
+      <div class="entry-spotlight-portrait"><img id="entrySpotlightPortrait" src="characters/cast/lu.webp" width="192" height="160" alt="陆青"></div>
+      <div class="entry-spotlight-copy">
+        <small id="entrySpotlightEyebrow">当前行旅人物</small>
+        <strong id="entrySpotlightName">陆青</strong>
+        <span id="entrySpotlightRole">中山装</span>
+        <p id="entrySpotlightLine">沿南门入镇，先熟悉茶单与街巷。</p>
+      </div>
+    </section>
+    <fieldset id="entryCharacter"><legend>选择行旅人物</legend><label data-line="沿南门入镇，先熟悉茶单与街巷。"><img src="characters/cast/lu.webp" width="192" height="160" alt="陆青"><input type="radio" name="entryCharacter" value="lu" data-gender="m"><span>陆青<small>中山装</small></span></label><label data-line="读水尺、认河湾，适合观察路线变化。"><img src="characters/cast/zhou.webp" width="192" height="160" alt="周衡"><input type="radio" name="entryCharacter" value="zhou" data-gender="m"><span>周衡<small>勘水员</small></span></label><label data-line="从渡头起步，熟悉船坞、缆绳和水路。"><img src="characters/cast/xu.webp" width="192" height="160" alt="许舟"><input type="radio" name="entryCharacter" value="xu" data-gender="m"><span>许舟<small>渡工</small></span></label><label data-line="记账、读碑，把每次选择留在行旅簿。"><img src="characters/cast/cheng.webp" width="192" height="160" alt="程砚"><input type="radio" name="entryCharacter" value="cheng" data-gender="m"><span>程砚<small>书客</small></span></label><label data-line="轻装入镇，先从茶圃和人物问候开始。"><img src="characters/cast/lin.webp" width="192" height="160" alt="林澄"><input type="radio" name="entryCharacter" value="lin" data-gender="f"><span>林澄<small>学生裙</small></span></label><label data-line="沿茶圃与南门往返，熟悉赈茶交接。"><img src="characters/cast/song.webp" width="192" height="160" alt="宋禾"><input type="radio" name="entryCharacter" value="song" data-gender="f"><span>宋禾<small>采茶人</small></span></label><label data-line="看货单和账册，关注路线后果与回访。"><img src="characters/cast/shen.webp" width="192" height="160" alt="沈霁"><input type="radio" name="entryCharacter" value="shen" data-gender="f"><span>沈霁<small>账房</small></span></label><label data-line="跑腿传信，连接门派、驿道和河运节点。"><img src="characters/cast/gu.webp" width="192" height="160" alt="顾遥"><input type="radio" name="entryCharacter" value="gu" data-gender="f"><span>顾遥<small>信使</small></span></label></fieldset>
+    <p id="entryCharacterStatus" aria-live="polite"></p>
   </section>
 </div>
 <div id="load">正在准备三四镇…</div>
@@ -434,7 +445,7 @@ const E={
 '松间客':'Pine Guest','听雨人':'Rain Listener','云中客':'Cloud Guest','拾叶人':'Leaf Gatherer','看山人':'Mountain Watcher','煮茶客':'Tea Brewer','晚钟客':'Evening Bell','问月人':'Moon Asker','踏雪人':'Snow Walker','观云客':'Cloud Watcher','栖霞客':'Sunset Guest','抱琴人':'Zither Carrier','扫阶人':'Step Sweeper','闻香客':'Incense Guest','渡溪人':'Stream Crosser','守灯人':'Lamp Keeper',
 '扫地僧':'Sweeping monk','僧':'Monk','慧明':'Huiming','净尘':'Jingchen','了然':'Liaoran','悟远':'Wuyuan','方丈':'Abbot','知客':'Guide','广善':'Guangshan','茶头':'Tea monk','清和':'Qinghe'};
 Object.assign(E,{'过天王殿看三佛 · 大殿向西访六祖堂':'Walk through the Heavenly Kings Hall to the Three Buddhas. The Patriarchs Hall lies west.','藏经阁后通千佛殿 · 出西侧小径入松林':'Visit the Thousand Buddhas Hall behind the library. Follow the west path into the pine grove.','从三四镇出发，沿古道访山门、过集镇、学手艺。':'Walk from Sansi Town to mountain halls, market streets and craft workshops.','沿长街过桥，从北门上驿道':'Cross the bridge and take the north road','镇中可以问路、学茶。出北门后循路碑前往各派，在行旅图上标记目的地。':'Ask for directions or learn tea-making in town. Follow the north road and mark a destination on the travel map.','左侧拖动行走，右侧拖动环顾。靠近人物或器物，点右下角的动作。':'Drag left to walk and right to look. Approach a person or object and tap the action on the right.','向北过桥出镇 · 行旅图可标记目的地':'Cross the bridge to leave town. Mark a destination on the travel map.','行旅图':'Travel map','视角':'View','少林功课':'Shaolin practice','人物':'Character','行旅装束':'Travel attire','敲木鱼':'Wooden fish','拨珠':'Beads','行旅进度保存在本机':'Your journey is saved on this device','正在准备三四镇…':'Preparing Sansi Town…','准备三维引擎':'Preparing 3D engine','准备角色与光照':'Preparing characters and lighting','准备三维光照':'Preparing 3D lighting','构建门派与驿道':'Building schools and post roads','同步行旅状态':'Syncing journey state','可以出发':'Ready to depart','行旅场景载入失败，请重试':'The world could not load. Please retry.','此浏览器未能启动三维画面，请检查图形加速后重试。':'This browser could not start 3D graphics. Check hardware acceleration and retry.','重新载入':'Retry','继续行旅':'Continue your journey'});
-Object.assign(E,{'天衡之局':'The Tianheng Accord','沈姨等你捎一篓赈茶。过了桥，才知道两岸记的是两本账。':'Aunt Shen has tea to send across the river. The ledgers on the two banks tell different stories.','出发地':'Departure','三四镇南门 · 赈茶风波':'Sansi Town · Relief tea','华山关前 · 徒步登岭':'Huashan · Ridge walk','驿道风口 · 木鸢巡山':'Post road · Survey kite','海门船行 · 乘帆出港':'Harbour · Sailing barge','找沈姨接茶单，或上驿车游镇':'Carry the relief tea or take the town coach','从华山出发':'Start at Huashan','从驿道出发':'Start on the post road','从海门出发':'Start at the harbour','沿石阶到山门，途中可岔上削壁台':'Climb the pass or take the ridge trail','近前登上木鸢，自行转向与升降':'Board the survey kite to steer and climb','从木栈登上货帆，随船出港':'Board the merchant sailboat at the timber pier','三维山河':'Terrain survey','南门找沈姨':'Meet Aunt Shen at the south gate'});
+Object.assign(E,{'踏入全境山河':'Enter Open World','1758 米 3D 无缝开放世界 · 二十门派一境直通':'1,758 m Seamless 3D World · 20 Sects & Towns','全境山河 · 天衡之局':'Open World · The Tianheng Accord','1758 米无缝 3D 开放江湖 · 策马御风 · 廿境一脉直通':'1,758 m Seamless 3D Jianghu · Ride, Glide & Roam 20 Lands','起点':'Start','全境山河 · 3D无缝主世界':'Open World · Seamless 3D Continent','正在准备全境山河…':'Preparing the Open World…','天衡之局':'The Tianheng Accord','沈姨等你捎一篓赈茶。过了桥，才知道两岸记的是两本账。':'Aunt Shen has tea to send across the river. The ledgers on the two banks tell different stories.','出发地':'Departure','三四镇南门 · 赈茶风波':'Sansi Town · Relief tea','华山关前 · 徒步登岭':'Huashan · Ridge walk','驿道风口 · 木鸢巡山':'Post road · Survey kite','海门船行 · 乘帆出港':'Harbour · Sailing barge','找沈姨接茶单，或上驿车游镇':'Carry the relief tea or take the town coach','从华山出发':'Start at Huashan','从驿道出发':'Start on the post road','从海门出发':'Start at the harbour','沿石阶到山门，途中可岔上削壁台':'Climb the pass or take the ridge trail','近前登上木鸢，自行转向与升降':'Board the survey kite to steer and climb','从木栈登上货帆，随船出港':'Board the merchant sailboat at the timber pier','三维山河':'Terrain survey','南门找沈姨':'Meet Aunt Shen at the south gate'});
 Object.assign(E,{'接下茶单':'Accept tea order','茶篓出货':'Cargo shipped','北岸签收':'North bank signed','查水尺':'Read water gauge','查旧票':'Check old tickets','议定水约':'Set water pact','归档后果':'Archive consequence','已完成':'Complete'});
 window.EN=E;const cjk=/[　-〿一-鿿＀-￯]/,cache=new Map();
 Object.assign(E,{'木鸢巡山':'Mountain survey kite','高度 # 米':'Altitude # m','西桥封闭，改走东石桥':'West bridge closed. Crossing at the east bridge','乘木鸢巡山':'Launch the survey kite','木鸢起飞':'Survey kite airborne','左右转向，前推爬升，后拉下降':'Steer left or right. Forward to climb, back to descend','正在驿道降落':'Landing on the post road','木鸢已停稳':'Kite secured','已回到驿道':'Back on the post road','降落':'Land','青篷驿车':'Canopied coach','赈茶货车':'Tea freight wagon','雁回摆渡舢板':'Yan Hui ferry','海门货帆':'Harbour trader','南门':'South gate','平川驿站':'Pingchuan post','装车坪':'Loading yard','南门交货处':'Gate depot','候渡棚':'Ferry shelter','芦汀栈台':'Reed landing','船行木栈':'Shipyard pier','外港货台':'Outer quay','直接抵达':'Skip to arrival','上马走驿道':'Ride the post horse','下马':'Dismount','骑行驿道':'On horseback','快跑可催马':'Use sprint to gallop','检查驮包':'Inspect the panniers','查看驿马':'Inspect the post horse','齐眉棍':'Travelling staff','练习木剑':'Wooden sword','镖局鞘刀':'Sheathed guard sabre','编藤盾':'Woven shield','余 # 米':'# m left','可从这里搭回程':'Board here for the return trip','已上马':'Mounted','按平时的方向行进，快跑可催马':'Use your movement controls and sprint to gallop','已下马':'Dismounted','驿马会留在此处':'Your horse will wait here','第三人称可查看':'Visible in third person','车船正在备好，请稍候。':'Preparing the vehicle. Try again in a moment.','驿马正在备鞍，请稍候。':'The post horse is being saddled.','两侧驮包已上鞍，背上捆着挡雨的卷毡。':'The panniers are balanced across the saddle. A rain felt is tied on top.','这匹驿马配着鞍桥和双镫，等着下一次换驿。':'A saddled post horse waits for its next relay.'});
@@ -616,6 +627,7 @@ import {createLocomotionMachine} from './characters/full-skeleton.js';
 import {evaluateSwimming} from './world/openworld-physics.js';
 import {createOpenWorldVfx} from './world/openworld-vfx.js';
 import {createOpenWorldRadar} from './world/openworld-hud.js';
+import {mountTitleAtmosphere} from './world/title-atmosphere.js';
 import {PLACES} from './world/atlas-data.js';
 import {whiteboxAnchor} from './world/whitebox-world-manifest.js';
 const $=id=>document.getElementById(id);
@@ -691,6 +703,7 @@ const waterReflectRig=createWaterReflectionRig(THREE,{width:768,height:384,water
 const locomotionMachine=createLocomotionMachine();
 const openWorldVfx=createOpenWorldVfx(THREE,scene);
 const openWorldRadar=createOpenWorldRadar({places:PLACES,anchorOf:whiteboxAnchor});
+const titleAtmosphere=mountTitleAtmosphere($('ov'));
 scene.add(sun,sun.target,new THREE.HemisphereLight(0xb7cdf2,0x6a5a4a,1.0));
 const vmSun=new THREE.DirectionalLight(0xffe0b0,2.6);vmScene.add(vmSun,new THREE.HemisphereLight(0xc6d6f2,0x6a5a4a,1.3));
 
@@ -2555,8 +2568,8 @@ function updHud(dt){hudT-=dt;if(hudT<=0){hudT=.25;
 const cv=renderer.domElement,joy={x:0,y:0,id:-1,ox:0,oy:0},lookT={id:-1,x:0,y:0};let dragMode=false,wAcc=0,startIntent='free';
 function enterPlay(){
  if(GS.state==='play')return;
- const firstEntry=GS.state==='menu',route=startIntent==='openworld'?'openworld':$('entryRoute').value;
- GS.state='play';resetRuntimeMetrics();$('ov').style.display='none';$('hud').style.display='block';openWorldRadar.setVisible(!hudHide&&WORLD.id==='openworld');
+ const firstEntry=GS.state==='menu',route=$('entryRoute').value||'openworld';
+ GS.state='play';resetRuntimeMetrics();titleAtmosphere.setActive(false);$('ov').style.display='none';$('hud').style.display='block';openWorldRadar.setVisible(!hudHide&&WORLD.id==='openworld');
  if(TOUCH){$("touch").style.display="block";if(!hinted){hinted=true;setTimeout(()=>{if(P.mode==='walk')msg("轻点地面即可前往 · 拖动环顾");},5200);}}
  wake();
  if(!firstEntry)return;
@@ -2667,17 +2680,17 @@ addEventListener("contextmenu",e=>e.preventDefault());
 let mdn=null;cv.addEventListener("mousedown",e=>{mdn=e.button===0?{x:e.clientX,y:e.clientY}:null;});cv.addEventListener("mouseup",e=>{if(!entryDirector?.blocksInput&&mdn&&dragMode&&document.pointerLockElement!==cv&&Math.hypot(e.clientX-mdn.x,e.clientY-mdn.y)<5)tapWalk(e.clientX,e.clientY);mdn=null;});
 addEventListener('mousemove',e=>{if(GS.state!=='play'||entryDirector?.blocksInput||WORLD.qin?.active)return;const locked=document.pointerLockElement===cv;if(BEADS.isOpen()){if(locked)BEADS.drag(-e.movementY);return;}if(P.mode==='bow')return;if(!locked&&!(dragMode&&(e.buttons&1)))return;addLook(e.movementX,e.movementY,locked?.002:.0032);});
 addEventListener('wheel',e=>{if(GS.state!=='play'||entryDirector?.blocksInput)return;if(BEADS.isOpen()){if(document.pointerLockElement===cv){wAcc+=Math.abs(e.deltaY);if(wAcc>=50){wAcc=0;BEADS.step();}}return;}if(P.view==='third')camBase=clamp(camBase+Math.sign(e.deltaY)*.35,1.8,7);},{passive:true});
-$('ov').addEventListener('click',e=>{if(!e.target.closest('button[data-entry]:enabled,#go')||$('ov').dataset.entryState==='loading')return;initAudio();if(AC)AC.resume();if(TOUCH||dragMode||!cv.requestPointerLock){if(!TOUCH&&!dragMode)toDrag();else enterPlay();return;}try{const pr=cv.requestPointerLock();if(pr&&pr.catch)pr.catch(lockFail);}catch(e){lockFail();}});
+$('ov').addEventListener('click',e=>{if(!e.target.closest('#how,#mix,#self,#ovBtns')){$('how').classList.remove('open');$('mix').classList.remove('open');$('self').classList.remove('open');}if(!e.target.closest('button[data-entry]:enabled,#go')||$('ov').dataset.entryState==='loading')return;initAudio();if(AC)AC.resume();if(TOUCH||dragMode||!cv.requestPointerLock){if(!TOUCH&&!dragMode)toDrag();else enterPlay();return;}try{const pr=cv.requestPointerLock();if(pr&&pr.catch)pr.catch(lockFail);}catch(e){lockFail();}});
 document.addEventListener('pointerlockerror',lockFail);
 document.addEventListener('pointerlockchange',()=>{if(WORLD.atlas?.isOpen||WORLD.qin?.active||WORLD.practice?.active)return;if(document.pointerLockElement===cv){dragMode=false;enterPlay();}else if(!dragMode&&!TOUCH)pause();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(TOUCH||dragMode))pause();});
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=vmCam.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();vmCam.updateProjectionMatrix();});
 const ACT={openworld:toggleOpenWorldMode,steed:toggleOpenWorldSteed,glide:toggleOpenWorldGlide,weather:cycleWeather,purse:()=>WORLD.openPurse?.(),bow:bowKey,beads:openBeads,fish:toggleFish,greet,view:toggleView,rites:toggleTempleTools,world:()=>WORLD.routes()};
 const routeInput=$('entryRoute'),routeButton=document.querySelector('[data-entry=free]');
-const departures={town:['进入三四镇','找沈姨接茶单，或上驿车游镇'],openworld:['进入全境山河','落地 1758 米连续全境，无缝游历二十处门派与水乡'],ridge:['从华山出发','沿石阶到山门，途中可岔上削壁台'],air:['从驿道出发','近前登上木鸢，自行转向与升降'],coast:['从海门出发','从木栈登上货帆，随船出港'],skiff:['从双溪渡出发','在码头掌舵，自己划到另一处栈台']};
+const departures={openworld:['踏入全境山河','1758 米 3D 无缝开放世界 · 二十门派一境直通'],town:['进入三四镇','找沈姨接茶单，或上驿车游镇'],ridge:['从华山出发','沿石阶到山门，途中可岔上削壁台'],air:['从驿道出发','近前登上木鸢，自行转向与升降'],coast:['从海门出发','从木栈登上货帆，随船出港'],skiff:['从双溪渡出发','在码头掌舵，自己划到另一处栈台']};
 const linkedRoute=new URLSearchParams(location.search).get('route');
 if(Object.hasOwn(departures,linkedRoute))routeInput.value=linkedRoute;
-function updateDeparture(){const [title,detail]=departures[routeInput.value]||departures.town;routeButton.querySelector('strong').textContent=tr(title);routeButton.querySelector('small').textContent=tr(detail);}
+function updateDeparture(){const [title,detail]=departures[routeInput.value]||departures.openworld;routeButton.querySelector('strong').textContent=tr(title);routeButton.querySelector('small').textContent=tr(detail);}
 routeInput.addEventListener('change',updateDeparture);updateDeparture();
 document.querySelectorAll('[data-entry]').forEach(b=>b.addEventListener('click',e=>{startIntent=b.dataset.entry;}));
 document.querySelectorAll('#hud button[data-a]').forEach(b=>{let touchAt=0;const fn=()=>{if(GS.state==='play'&&(!b.closest('#templeTools')||inShaolin()))ACT[b.dataset.a]();};b.addEventListener('touchstart',e=>{if(b.dataset.a==='world')return;e.preventDefault();e.stopPropagation();touchAt=performance.now();fn();},{passive:false});b.addEventListener('click',e=>{e.stopPropagation();if(touchAt&&performance.now()-touchAt<700){touchAt=0;return;}fn();});});

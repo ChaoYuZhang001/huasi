@@ -21,6 +21,7 @@ const game=(process.env.GAME_URL||'http://127.0.0.1:8000').replace(/\/$/,'')+'/'
   assert.deepEqual(enabled,{body:'hd2d',html:'hd2d',stored:'hd2d',api:'hd2d',opacity:'1',inkFrame:true},JSON.stringify(enabled));
   const menuBackground=await page.evaluate(()=>getComputedStyle(document.querySelector('#ov')).backgroundImage);
   assert.match(menuBackground,/sansi-town-arrival\.webp/,menuBackground);
+  await page.locator('#entryRoute').selectOption('town');
   await page.locator('[data-entry="free"]').click();
   await page.waitForFunction(()=>window.__g?.GS.state==='play',{timeout:120000});
   await page.waitForFunction(()=>window.__g?.directorKind===null,{timeout:120000});

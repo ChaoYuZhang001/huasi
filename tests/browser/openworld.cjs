@@ -14,8 +14,10 @@ async function verify() {
     await page.goto(process.env.GAME_URL || 'http://127.0.0.1:8000');
     await page.waitForFunction(() => window.__g?.WORLD.atlas, null, { timeout: 120000 });
 
-    // 1. Enter seamless 3D open world via flagship button
-    await page.locator('[data-entry="openworld"]').click();
+    // 1. Verify SINGLE unmistakable flagship entry button (no duplicate enter buttons!) & enter 3D open world by default
+    const entryCount = await page.locator('[data-entry]:not([data-entry="resume"])').count();
+    assert.equal(entryCount, 1, `expected exactly 1 primary enter button on homepage, got ${entryCount}`);
+    await page.locator('[data-entry="free"]:enabled').click();
     await page.waitForFunction(() => __g.GS.state === 'play' && __g.WORLD.id === 'openworld', null, { timeout: 120000 });
     await page.waitForFunction(() => !document.body.dataset.cinematic, null, { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(1900);
