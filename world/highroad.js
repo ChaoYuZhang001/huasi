@@ -3,6 +3,7 @@ import {hash2,MOUNTAIN_PROFILES} from './landscape-field.js';
 import {scatterForest} from './landscape.js';
 import {skiffBedHeight} from './skiff-water.js';
 import {WAYSTOPS} from './waystop-data.js';
+import {routeEchoSpec} from './route-echo.js';
 // Local coordinates are metres. All northern entrances face the same east–west road.
 // The town opens north onto the junction opposite Shaolin.
 export const STATIONS=[
@@ -147,7 +148,7 @@ function footbridge(b,site,road){
   for(let i=-6;i<=6;i+=3)b.B(.19,2.8,.19,x,-1.85,i,b.M.woodDark);
  }
 }
-export function buildHighroad(b,{root,on,card,survey,walkers}){
+export function buildHighroad(b,{root,on,card,survey,walkers,riverCase}){
  const {THREE:T,M,at,B,C,col,plaque}=b;
  const span=STATIONS.at(-1).x-STATIONS[0].x;
  const roadMat=M.paving;
@@ -164,6 +165,19 @@ export function buildHighroad(b,{root,on,card,survey,walkers}){
   at(s.x-4.6,0,-5.8);C(.10,.14,2.8,0,0,0,M.woodDark);
   if(west)plaque('← '+west.name,0,2.36,.13,{h:.41,bg:'#48382b'});
   if(east)plaque(east.name+' →',0,1.87,.13,{h:.41,bg:'#48382b'});
+ }
+ const echo=routeEchoSpec('roads',riverCase?.state);
+ if(echo){
+  const [x,z]=echo.anchor,y=roadFloorAt(x,z);
+  const group=b.solo(()=>{
+   at(x,y,z);B(1.85,.14,.86,0,0,0,M.ashlar,false);
+   C(.065,.085,1.22,-.66,.08,0,M.woodDark,false);
+   C(.065,.085,1.22,.66,.08,0,M.woodDark,false);
+   B(1.34,.09,.46,0,1.02,0,M.crate,false);
+   plaque(echo.title,0,1.15,.25,{h:.52,bg:'#504336',fg:'#f3e4bd'});
+  });
+  group.name='river-route-echo:'+echo.route;
+  on('river:route-echo:'+echo.route,new T.Vector3(x,y+1.15,z),2.8,'查看 · '+echo.title,()=>card(echo.title,'赈茶路线后果',echo.body));
  }
  for(const site of SOUTH_STOPS){
   footbridge(b,site,road);
