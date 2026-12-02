@@ -29,10 +29,42 @@ import {buildSculptedOpenWorldLandmarks} from './openworld-landmarks.js';
 import {createOpenWorldQuestSystem} from './openworld-quests.js';
 import {repairBuildingSites} from './openworld-site-repair.js';
 export {repairBuildingSites} from './openworld-site-repair.js';
+export {buildSeamBiomes} from './seam-biomes.js';
 
 const OPENWORLD_GLB = '../models/terrain/sansi-world-whitebox-current.glb';
-const WATER_SURFACE_Y = -3.5;
+export const WATER_SURFACE_Y = -3.5;
 const WALKABLE_WATER_FLOOR = -3.28;
+
+// Geological bands are authored in the same world-space coordinate frame as
+// WHITEBOX_ANCHORS.  Keeping the centres/radii in one exported table makes
+// the shader palette, site audit and offline sculpting tools agree on where a
+// mountain begins, even when the whitebox GLB is replaced.
+export const GEOLOGY_BANDS = Object.freeze({
+  temple: Object.freeze({ center: [110, -450], radius: [235, 205], rock: 'gray-brown quartzite' }),
+  wudang: Object.freeze({ center: [520, -380], radius: [220, 190], rock: 'deep blue-gray metamorphic rock' }),
+  huashan: Object.freeze({ center: [-120, -390], radius: [205, 205], rock: 'pale white jointed granite' }),
+  emei: Object.freeze({ center: [630, -310], radius: [220, 195], rock: 'dark columnar basalt' }),
+  kunlun: Object.freeze({ center: [-720, -430], radius: [250, 220], rock: 'obsidian frozen rock and glacier' }),
+  kongtong: Object.freeze({ center: [-380, -500], radius: [210, 200], rock: 'purple-red Danxia sandstone' }),
+  town: Object.freeze({ center: [0, 220], radius: [185, 165], rock: 'bluestone flood embankment' })
+});
+
+export function classifyOpenWorldGeology(x, z, y = 0, slope = 0) {
+  let best = { region: 'valley', weight: 0, elevationBand: 'foothill', slopeBand: slope > 0.52 ? 'cliff' : 'slope' };
+  for (const [region, band] of Object.entries(GEOLOGY_BANDS)) {
+    const dx = (x - band.center[0]) / band.radius[0];
+    const dz = (z - band.center[1]) / band.radius[1];
+    const distance = Math.hypot(dx, dz);
+    const weight = Math.max(0, Math.min(1, 1 - distance));
+    if (weight > best.weight) best = {
+      region,
+      weight,
+      elevationBand: y >= 96 ? 'summit' : y >= 32 ? 'highland' : 'foothill',
+      slopeBand: slope > 0.72 ? 'cliff' : slope > 0.34 ? 'slope' : 'basin'
+    };
+  }
+  return best;
+}
 
 export class SpatialTerrainIndex {
   constructor({ xMin = -960, xMax = 1080, zMin = -580, zMax = 620, cellSize = 16 } = {}) {
@@ -246,8 +278,51 @@ function makeOpenWorldTerrainMaterial(THREE, weatherUniforms, { isPad = false } 
         cliffCol = mix(cliffCol, rockMoss, smoothstep(0.55, 0.85, mid) * (1.0 - smoothstep(32.0, 75.0, h)) * 0.42);
         col = mix(col, cliffCol, slope * 0.90);
 
-        // Western Kunlun permanent alpine snowfield + global weather snow (valid edge0 < edge1!)
-        float westSnow = (1.0 - smoothstep(-580.0, -340.0, owPos.x)) * smoothstep(34.0, 70.0, h + macro * 14.0);
+        // Real-world geology bands keyed by world-space region coordinates.
+        // Elevation and face slope modulate each palette so basins, talus and
+        // exposed cliffs read as one continuous C1 terrain surface.
+        float gTemple = 1.0 - smoothstep(0.08, 1.0, length((owPos.xz - vec2(110.0, -450.0)) / vec2(235.0, 205.0)));
+        float gWudang = 1.0 - smoothstep(0.08, 1.0, length((owPos.xz - vec2(520.0, -380.0)) / vec2(220.0, 190.0)));
+        float gHuashan = 1.0 - smoothstep(0.08, 1.0, length((owPos.xz - vec2(-120.0, -390.0)) / vec2(205.0, 205.0)));
+        float gEmei = 1.0 - smoothstep(0.08, 1.0, length((owPos.xz - vec2(630.0, -310.0)) / vec2(220.0, 195.0)));
+        float gKunlun = 1.0 - smoothstep(0.08, 1.0, length((owPos.xz - vec2(-720.0, -430.0)) / vec2(250.0, 220.0)));
+        float gKongtong = 1.0 - smoothstep(0.08, 1.0, length((owPos.xz - vec2(-380.0, -500.0)) / vec2(210.0, 200.0)));
+        float gTown = 1.0 - smoothstep(0.08, 1.0, length((owPos.xz - vec2(0.0, 220.0)) / vec2(185.0, 165.0)));
+        float geoSum = max(max(max(gTemple, gWudang), max(gHuashan, gEmei)), max(max(gKunlun, gKongtong), gTown));
+        float geoSlope = clamp(slope * 1.32, 0.0, 1.0);
+        float quartzStrata = 0.56 + 0.44 * smoothstep(0.30, 0.80, 0.5 + 0.5 * sin(owPos.y * 0.46 + owPos.x * 0.028));
+        float graniteJoints = smoothstep(0.35, 0.76, owNoise(vec2(owPos.x * 0.12, owPos.z * 0.045)));
+        float basaltColumns = smoothstep(0.18, 0.72, 0.5 + 0.5 * sin(owPos.x * 0.17 + owPos.y * 0.08));
+        float danxiaLayers = smoothstep(0.18, 0.86, 0.5 + 0.5 * sin(owPos.y * 0.24 + owPos.z * 0.018));
+        vec3 templeQuartz = mix(vec3(0.27, 0.25, 0.22), vec3(0.52, 0.48, 0.40), quartzStrata);
+        vec3 wudangMetamorphic = mix(vec3(0.10, 0.15, 0.18), vec3(0.23, 0.29, 0.32), graniteJoints);
+        vec3 huashanGranite = mix(vec3(0.54, 0.55, 0.54), vec3(0.82, 0.83, 0.80), graniteJoints);
+        vec3 emeiBasalt = mix(vec3(0.08, 0.11, 0.12), vec3(0.18, 0.23, 0.23), basaltColumns);
+        vec3 kunlunObsidian = mix(vec3(0.035, 0.055, 0.075), vec3(0.16, 0.23, 0.28), graniteJoints);
+        vec3 kunlunGlacier = mix(kunlunObsidian, vec3(0.72, 0.84, 0.91), smoothstep(34.0, 78.0, h) * (0.52 + 0.48 * up));
+        vec3 kongtongDanxia = mix(vec3(0.30, 0.10, 0.075), vec3(0.62, 0.22, 0.14), danxiaLayers);
+        vec3 townBluestone = mix(vec3(0.29, 0.33, 0.34), vec3(0.48, 0.52, 0.51), smoothstep(0.18, 0.78, detail));
+        vec3 geology = valley;
+        geology = mix(geology, templeQuartz, gTemple);
+        geology = mix(geology, wudangMetamorphic, gWudang);
+        geology = mix(geology, huashanGranite, gHuashan);
+        // Emei's east-facing basaltic SheShen cliff is darker and steeper,
+        // while the west-facing tea slopes retain a mossy green transition.
+        float emeiEast = smoothstep(0.20, 0.78, (owPos.x - 590.0) / 160.0) * geoSlope;
+        geology = mix(geology, emeiBasalt, gEmei * (0.46 + 0.54 * emeiEast));
+        geology = mix(geology, kunlunGlacier, gKunlun);
+        geology = mix(geology, kongtongDanxia, gKongtong * (0.60 + 0.40 * geoSlope));
+        // Town bluestone is a metre-scale flood embankment palette. Keep the
+        // band above the dry-waterline instead of using a unitless altitude.
+        float townAltitude = smoothstep(-2.30, 5.0, h);
+        geology = mix(geology, townBluestone, gTown * townAltitude);
+        col = mix(col, geology, clamp(geoSum * (0.58 + 0.42 * geoSlope), 0.0, 0.94));
+
+        // Kunlun's western high-altitude snow basin. The regional mask keeps
+        // snow off the western Silk Road and lower river valleys.
+        float kunlunZone = 1.0 - smoothstep(0.42, 1.0, length((owPos.xz - vec2(-720.0, -430.0)) / vec2(250.0, 220.0)));
+        float kunlunWest = kunlunZone * (1.0 - smoothstep(-760.0, -560.0, owPos.x));
+        float westSnow = kunlunWest * smoothstep(52.0, 94.0, h + macro * 12.0);
         float highSnow = smoothstep(96.0, 132.0, h + macro * 12.0);
         float weatherDust = uWeatherSnow * smoothstep(0.26, 0.72, up) * (0.60 + 0.32 * mid);
         float snowAmt = clamp(max(max(westSnow, highSnow) * smoothstep(0.35, 0.78, up), weatherDust), 0.0, 0.95);
@@ -347,7 +422,9 @@ function makeOpenWorldArchMaterial(THREE, variant, weatherUniforms) {
         float moss = topSlab * smoothstep(0.50, 0.80, owFbm(oaPos.xz * 0.24));
         col = mix(col, vec3(0.22, 0.34, 0.18), moss * 0.42);
         // Sparkling alpine snow drifts across Kunlun stone terraces & seams (valid edge0 < edge1!)
-        float alpineSnow = (1.0 - smoothstep(-560.0, -340.0, oaPos.x)) * smoothstep(38.0, 70.0, oaPos.y);
+        float kunlunZone = 1.0 - smoothstep(0.42, 1.0, length((oaPos.xz - vec2(-720.0, -430.0)) / vec2(250.0, 220.0)));
+        float alpineWest = kunlunZone * (1.0 - smoothstep(-760.0, -560.0, oaPos.x));
+        float alpineSnow = alpineWest * smoothstep(52.0, 94.0, oaPos.y);
         float snowDrift = max(uWeatherSnow * 0.82, alpineSnow * 0.94) * topSlab;
         float seamSnow = clamp(snowDrift * (1.28 - pMortar * 0.42) * (0.58 + 0.62 * owFbm(oaPos.xz * 0.14)), 0.0, 0.92);
         col = mix(col, vec3(0.91, 0.95, 0.99), seamSnow);
@@ -423,7 +500,9 @@ function makeOpenWorldArchMaterial(THREE, variant, weatherUniforms) {
         float weather = 0.86 + 0.24 * owNoise(oaPos.xz * 0.45);
         vec3 col = ${palette} * flute * course * weather;
         float up = clamp(oaNrm.y, 0.0, 1.0);
-        float alpineSnow = (1.0 - smoothstep(-560.0, -340.0, oaPos.x)) * smoothstep(38.0, 70.0, oaPos.y);
+        float kunlunZone = 1.0 - smoothstep(0.42, 1.0, length((oaPos.xz - vec2(-720.0, -430.0)) / vec2(250.0, 220.0)));
+        float alpineWest = kunlunZone * (1.0 - smoothstep(-760.0, -560.0, oaPos.x));
+        float alpineSnow = alpineWest * smoothstep(52.0, 94.0, oaPos.y);
         float snowCap = clamp(max(uWeatherSnow * 0.84, alpineSnow * 0.92) * smoothstep(0.22, 0.72, up), 0.0, 0.92);
         col = mix(col, vec3(0.92, 0.95, 0.98), snowCap);
       `;
@@ -440,7 +519,9 @@ function makeOpenWorldArchMaterial(THREE, variant, weatherUniforms) {
         vec3 earth = vec3(0.36, 0.33, 0.27);
         vec3 stone = vec3(0.56, 0.53, 0.47) * (0.82 + 0.28 * owHash(vec2(floor(rx), rRow)));
         vec3 col = mix(earth * 0.72, mix(earth, stone, 0.68), seam) * (0.84 + 0.28 * noise);
-        float alpineSnow = (1.0 - smoothstep(-560.0, -340.0, oaPos.x)) * smoothstep(38.0, 70.0, oaPos.y);
+        float kunlunZone = 1.0 - smoothstep(0.42, 1.0, length((oaPos.xz - vec2(-720.0, -430.0)) / vec2(250.0, 220.0)));
+        float alpineWest = kunlunZone * (1.0 - smoothstep(-760.0, -560.0, oaPos.x));
+        float alpineSnow = alpineWest * smoothstep(52.0, 94.0, oaPos.y);
         float snowAmt = clamp(max(uWeatherSnow * 0.78, alpineSnow * 0.92) * (1.22 - seam * 0.38) * (0.55 + 0.62 * owFbm(oaPos.xz * 0.16)), 0.0, 0.92);
         col = mix(col, vec3(0.91, 0.95, 0.98), snowAmt);
       `;
@@ -901,9 +982,9 @@ export async function preloadOpenWorldAsset(THREE) {
 
 export function createOpenWorldBuilder(asset) {
   return function buildOpenWorld(b, a) {
-    const { THREE, M, at, B, C, plaque, lantern, pine, ginkgo, boulder, waterUniforms, weatherUniforms, waterReflectUniforms, soundscape } = b;
+    const { THREE, M, at, B, C, plaque, lantern, pine, ginkgo, boulder, waterUniforms, weatherUniforms, waterReflectUniforms, soundscape, remoteConfig } = b;
     const root = a.root;
-    const { gltfScene, heightfield, bodyBoxes, buildingSpecs = [], openTerraceSpecs = [], terraceSlabBoxes = [], forestAnchors = [], siteRepair = {shifted: 0, submerged: 0, validBuildings: buildingSpecs.length} } = asset;
+    const { gltfScene, heightfield, bodyBoxes, buildingSpecs = [], openTerraceSpecs = [], terraceSlabBoxes = [], forestAnchors = [], siteRepair = {shifted: 0, submerged: 0, retainingWalls: 0, steppedSites: 0, townSitesRaised: 0, validBuildings: buildingSpecs.length} } = asset;
 
     const wU = weatherUniforms || {
       uWeatherWet: { value: 0 },
@@ -1163,7 +1244,8 @@ export function createOpenWorldBuilder(asset) {
       settlementSpawns,
       floorAt,
       waterY: WATER_SURFACE_Y,
-      weatherUniforms: wU
+      weatherUniforms: wU,
+      seamBiomesEnabled: remoteConfig?.enabled?.('seamBiomes', {fallback: true}) ?? true
     });
 
     // True ocean of 6,500 GPU-instanced curved 3D grass clusters (~58,500 tapered wind-rippling blades!)
@@ -1219,22 +1301,35 @@ export function createOpenWorldBuilder(asset) {
       floorAt,
       rawFloorAt,
       waterY: WATER_SURFACE_Y,
-      waterReflectionHidden: [...waterMeshes, grassCarpet.mesh],
+      waterReflectionHidden: [
+        ...waterMeshes,
+        root.getObjectByName('openworld-grass-carpet'),
+        root.getObjectByName('openworld-living-ecosystem')
+      ].filter(Boolean),
       archStats: {
         buildingsUpgraded: archStats.buildingsUpgraded,
         buildingSiteShifted: siteRepair.shifted,
         buildingSitesSubmerged: siteRepair.submerged,
+        buildingRetainingWalls: siteRepair.retainingWalls || 0,
+        buildingSteppedSites: siteRepair.steppedSites || 0,
+        townSitesRaised: siteRepair.townSitesRaised || 0,
+        siteRepairWalls: archStats.siteRepairWalls || 0,
+        siteRepairSteps: archStats.siteRepairSteps || 0,
+        siteRepairRiprap: archStats.siteRepairRiprap || 0,
         buildingSitesValid: siteRepair.validBuildings,
         lanterns: archStats.lanterns + streetStats.streetLanterns,
         trees: forestStats.trees,
         shrubs: forestStats.shrubs,
         boulders: forestStats.boulders,
         stalls: streetStats.stalls,
-        landmarks: landmarks.count
+        landmarks: landmarks.count,
+        seamBiomes: landmarks.seamBiomes?.count || 0
       },
       settlementSpawns,
       settlementYaws,
       discovered,
+      seamBiomes: landmarks.seamBiomes,
+      streamSnapshot: landmarks.streamSnapshot,
       life,
       props,
       reputation,
@@ -1299,6 +1394,8 @@ export function createOpenWorldBuilder(asset) {
             chivalry: repSnap.chivalry
           });
         }
+        landmarks.tick?.(dt, pos);
+        landmarks.seamBiomes?.tick(dt);
         life.tick(dt, visitor?.mountState || null);
       }
     };

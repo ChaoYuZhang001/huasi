@@ -42,9 +42,26 @@ const builders={...waystopBuilders,town:buildTown,roads:buildHighroad,wudang:bui
 export function installWorld(h) {
   const {THREE,scene,P,GS,WORLD,collections,builders:b}=h;
   const {cols,cushions,IA,npcs,pois}=collections;
+  // The title enters the open world before the legacy Shaolin detail room is
+  // needed. Keep that room's authored meshes detached until the player asks
+  // to enter the nearby detail scene, so the default title path does not
+  // synchronously activate the old region:temple graph.
+  const deferTempleDetail=GS.state==='menu';
+  const deferredTempleRoot=deferTempleDetail?new THREE.Group():null;
+  let templeDetailReady=!deferTempleDetail;
   const root=new THREE.Group();root.name='region:temple';
-  for(const child of [...scene.children])if(!h.shared(child))root.add(child);
-  scene.add(root);WORLD.templeRoot=root;mountRange(THREE,root,'temple',b.M.cliff,[],cols);
+  for(const child of [...scene.children])if(!h.shared(child))(deferredTempleRoot||root).add(child);
+  scene.add(root);WORLD.templeRoot=root;
+  const ensureTempleRoot=()=>{
+    if(templeDetailReady)return;
+    if(deferredTempleRoot)for(const child of [...deferredTempleRoot.children])root.add(child);
+    mountRange(THREE,root,'temple',b.M.cliff,[],cols);
+    installGateWalk(h,root);
+    root.visible=true;templeDetailReady=true;
+    h.updateCollisionCount?.();
+  };
+  if(!deferTempleDetail)mountRange(THREE,root,'temple',b.M.cliff,[],cols);
+  else root.visible=false;
   const basin=buildValleyBasin(THREE,STATIONS,origin,b.M.cliff);
   scene.add(basin);WORLD.valleyTerrain=basin;
   const alignBasin=id=>{
@@ -497,7 +514,7 @@ export function installWorld(h) {
   regions=createRegions({capture,restore,pose,build,dispose,
     remember(region,visit){journey.places[region.id]=visit.returnPose;rememberState(region);if(!journey.visited.includes(region.id))journey.visited.push(region.id);},
     rollback(region,arrival){alignBasin(region.id);WORLD.id=region.id;WORLD.active=region;P.pos.fromArray(arrival.p);P.camY=P.pos.y;P.yaw=arrival.yaw;P.pitch=arrival.pitch;h.switchPresence(region.id);},
-    canTravel:()=>GS.state==='play'&&P.mode==='walk'&&!h.modal(),
+    canTravel:()=>(GS.state==='play'||GS.state==='menu')&&P.mode==='walk'&&!h.modal(),
     // Keep a dim view of the departure scene under the staged travel card.
     // A full black veil made a streamed region feel like a hard page load;
     // the small continuity veil lets the player retain place and direction
@@ -520,7 +537,7 @@ export function installWorld(h) {
       if(!builders[id])throw new Error('Unknown road');
       return builders[id];
     },
-    enter(region,arrival){alignBasin(region.id);region.root.position.set(0,0,0);WORLD.id=region.id;WORLD.active=region;
+    enter(region,arrival){if(region.id==='temple')ensureTempleRoot();alignBasin(region.id);region.root.position.set(0,0,0);WORLD.id=region.id;WORLD.active=region;
       P.glide=false;
       P.pos.fromArray(arrival.p);P.camY=P.pos.y;P.yaw=arrival.yaw;P.pitch=arrival.pitch??-.08;P.avYaw=P.yaw+Math.PI;P.eye=1.65;P.onG=true;
       P.vel.set(0,0,0);h.resetEffects();h.guide(region.guideText?.()||region.guide);h.switchPresence(region.id);h.refreshShadows();
@@ -535,7 +552,8 @@ export function installWorld(h) {
     candidate:warming?.id||null,
     state:warming?.result?(warming.pending?.length?'previewing':'ready'):warming?'building':'idle',
     pendingMeshes:warming?.pending?.length||0,
-    cachedRegions:regions.ids
+    cachedRegions:regions.ids,
+    active:WORLD.active?.streamSnapshot?.()||null
   });
   // Gate marker on the return path.
   const before=new Set(scene.children);
@@ -544,19 +562,18 @@ export function installWorld(h) {
   IA.push({id:'temple:carriage',p:new THREE.Vector3(-3.35,1.15,57),r:2.6,label:()=>'驿车 · 雇车远行',act:()=>trade.transport(false)});
   h.flush(root);
   for(const child of [...scene.children])if(!before.has(child))root.add(child);
+  if(deferredTempleRoot)for(const child of [...root.children])deferredTempleRoot.add(child);
   h.updateCollisionCount();
-  installGateWalk(h,root);
-  const town=build('town',buildTown);
-  // Compile the first visible scene while the loading panel still owns the
-  // transition.  Otherwise the first player controlled frame pays the full
-  // shader compile cost and appears as a GTA-style loading hitch.
-  h.warmShaders(town.root);
+  if(!deferTempleDetail)installGateWalk(h,root);
   const templePose=validPose(journey.places.temple);
-  regions.start({id:'temple',name:'嵩山少林寺',root,spawn:{p:[0,0,54],yaw:0},returnPose:templePose&&h.safePose(templePose)?templePose:null,guide:h.templeGuide},town);
-  WORLD.id=town.id;WORLD.active=town;WORLD.go=regions.go;
-  P.pos.fromArray(town.spawn.p);P.camY=P.pos.y;P.yaw=town.spawn.yaw;P.avYaw=P.yaw+Math.PI;P.pitch=-.08;
-  h.switchPresence(town.id);h.refreshShadows();
-  const roads=regions.prepare('roads',buildHighroad);
+  // Keep startup on the already-authored temple root. Town, roads, textures,
+  // and character detail are built by the normal region loader only when the
+  // player asks for them. This lets the title frame begin before any legacy
+  // whitebox region pays its construction cost.
+  regions.start({id:'temple',name:'嵩山少林寺',root,spawn:{p:[0,0,54],yaw:0},returnPose:templePose&&h.safePose(templePose)?templePose:null,guide:h.templeGuide});
+  WORLD.id='temple';WORLD.active=regions.current;WORLD.go=regions.go;
+  P.pos.fromArray([0,0,54]);P.camY=P.pos.y;P.yaw=0;P.avYaw=P.yaw+Math.PI;P.pitch=-.08;
+  h.switchPresence('temple');h.refreshShadows();
   function layout(visible){
     alignBasin(regions.current.id);
     const [ox,oz]=origin(regions.current.id);
@@ -622,12 +639,20 @@ export function installWorld(h) {
       // Keep the trigger just inside the visible gate.  The reverse handoff
       // lands at town.edge + .6; a wider window would immediately classify
       // that authored landing pose as another northbound crossing.
-      if(Math.abs(P.pos.x)<2.98&&distance>-.55)cross(roads);
+      if(Math.abs(P.pos.x)<2.98&&distance>-.55){
+        if(!regions.get('roads'))regions.prepare('roads',buildHighroad);
+        cross(regions.get('roads'));
+      }
     }
     if(current!==regions.current){layoutKey='';layout(regions.ids.filter(id=>regions.get(id).root.visible));}
   };
-  layout(['town','roads']);
-  WORLD.beginTown=()=>{h.guide(town.guideText());h.intro(town.name,'南门长街 · 临水茶棚');WORLD.saveLocation();};
+  layout(['temple']);
+  WORLD.beginTown=()=>{
+    const town=regions.get('town');
+    h.guide(town?.guideText?.()||'沿南门长街前行，过石桥进入三四镇。');
+    h.intro(town?.name||'三四镇','南门长街 · 临水茶棚');
+    WORLD.saveLocation();
+  };
   const departureObjectives=Object.freeze({
     ridge:Object.freeze({regionId:'roads',targetId:'roads:summit:huashan',title:'登岭起步',action:'读华山山道石刻'}),
     air:Object.freeze({regionId:'roads',targetId:'roads:launch-kite',title:'木鸢巡山',action:'乘木鸢巡山'}),
@@ -666,6 +691,12 @@ export function installWorld(h) {
     // Choosing a new departure ends the previous voyage at its last landing.
     delete journey.skiffVoyage;
     if(preset==='openworld'){journey.entryObjective=null;await WORLD.openWorld('town');return;}
+    if(preset==='town'){
+      journey.entryObjective=null;
+      if(!await regions.go('town')){WORLD.beginTown();return false;}
+      WORLD.beginTown();
+      return true;
+    }
     const starts={
       ridge:{id:'roads',x:station('huashan').x,z:1,yaw:0,title:'华山关前',hint:'前行登山；在石碑旁向西岔上削壁台。'},
       air:{id:'roads',anchor:'roads:launch-kite',title:'驿道风口',hint:'走近木鸢启程，飞过山脊后可降回驿道。'},
@@ -799,5 +830,13 @@ export function installWorld(h) {
     }
     const saved=validPose(journey.places.town);if(saved&&h.safePose(saved)){P.pos.fromArray(saved.p);P.camY=P.pos.y;P.yaw=saved.yaw;P.pitch=saved.pitch;}
     WORLD.beginTown();};
+  // Warm the true open-world title vista behind the entry overlay. This runs
+  // only while the menu owns input, so the first playable click still follows
+  // the normal depart/openWorld path without blocking the initial frame.
+  const remoteConfigReady = globalThis.__SANSI_REMOTE_CONFIG_READY__ || Promise.resolve();
+  WORLD.titleReady = remoteConfigReady.then(() => {
+    if (GS.state !== 'menu' || globalThis.__SANSI_REMOTE_CONFIG__?.enabled?.('openWorldCinematic', {fallback: true}) === false) return true;
+    return WORLD.openWorld('town');
+  }).catch(() => false);
   return WORLD;
 }

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "revision": "phase-1",
+  "enabled": true,
+  "flags": {
+    "brandName": true,
+    "festival": false,
+    "openWorldCinematic": true,
+    "seamBiomes": true
+  },
+  "values": {
+    "bossDamageMultiplier": 1,
+    "bossHealthMultiplier": 1
+  },
+  "rollouts": {},
+  "rollback": {
+    "enabled": true,
+    "version": 1
+  }
+}

@@ -21,6 +21,18 @@ import trimesh
 OUT_DIR = Path(__file__).resolve().parents[1] / "models" / "nextgen"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
+# Terrain shader and offline hero crags share these named geology families.
+# The palette is deliberately data-only so it can be reused by future batch
+# exports without adding a runtime dependency to the browser build.
+GEOLOGY_PALETTES = {
+    "temple-quartzite": {"description": "嵩山灰褐竖向层理石英岩绝壁", "base": (0.29, 0.27, 0.23), "accent": (0.52, 0.48, 0.40)},
+    "wudang-metamorphic": {"description": "武当深青灰变质岩峰丛", "base": (0.10, 0.15, 0.18), "accent": (0.25, 0.31, 0.34)},
+    "huashan-granite": {"description": "华山浅灰白垂直节理花岗岩", "base": (0.55, 0.56, 0.54), "accent": (0.84, 0.85, 0.82)},
+    "emei-basalt": {"description": "峨眉深玄青柱状玄武岩", "base": (0.08, 0.11, 0.12), "accent": (0.20, 0.25, 0.25)},
+    "kunlun-glacier": {"description": "昆仑黑曜冻岩与蓝白冰川刃脊", "base": (0.04, 0.06, 0.08), "accent": (0.74, 0.86, 0.93)},
+    "kongtong-danxia": {"description": "崆峒紫红层状丹霞砂岩", "base": (0.30, 0.10, 0.07), "accent": (0.64, 0.24, 0.15)},
+}
+
 
 def pbr_mat(name, rgba, roughness=0.75, metallic=0.05, emissive=None, double_sided=False):
     mat = trimesh.visual.material.PBRMaterial(
@@ -704,7 +716,16 @@ def build_sculpted_tree(kind, filename):
 # 8–9. Jagged Faceted Huangshan/Guilin Granite Monoliths & Kunlun Glacial Spires
 # ==============================================================================
 def build_geological_crag(kind, filename):
+    """Build a faceted hero outcrop for the named geology family.
+
+    ``karst`` is reused by the quartzite, metamorphic, granite, basalt and
+    Danxia placements in the world.  ``alpine`` carries the obsidian/glacier
+    treatment used by Kunlun.  Region-specific colour blending happens in the
+    world-space terrain shader, while these GLBs provide silhouette and
+    relief detail at landmark distance.
+    """
     alpine = kind == "alpine"
+    palette = GEOLOGY_PALETTES["kunlun-glacier" if alpine else "temple-quartzite"]
     # Multi-spire craggy mountain formation: towering razor crest + 2 asymmetric cliff buttresses
     sub_specs = (
         [
@@ -776,16 +797,15 @@ def build_geological_crag(kind, filename):
         h = v[i, 1]
         if alpine:
             snow = max(0.0, min(1.0, (up[i] - 0.34) * 2.8 + (h - 18.0) * 0.032))
-            rock_r, rock_g, rock_b = 0.24 * ao[i], 0.28 * ao[i], 0.36 * ao[i]
-            cr = rock_r * (1 - snow) + 0.94 * snow
-            cg = rock_g * (1 - snow) + 0.96 * snow
-            cb = rock_b * (1 - snow) + 0.99 * snow
+            base = np.array(palette["base"], dtype=np.float64) * ao[i]
+            accent = np.array(palette["accent"], dtype=np.float64)
+            cr, cg, cb = base * (1 - snow) + accent * snow
         else:
             moss = max(0.0, min(1.0, (up[i] - 0.42) * 2.6)) * (0.85 if h < 22.0 else 0.45)
-            rock_r, rock_g, rock_b = 0.28 * ao[i], 0.29 * ao[i], 0.27 * ao[i]
-            cr = rock_r * (1 - moss) + 0.12 * moss
-            cg = rock_g * (1 - moss) + 0.25 * moss
-            cb = rock_b * (1 - moss) + 0.11 * moss
+            base = np.array(palette["base"], dtype=np.float64) * ao[i]
+            accent = np.array(palette["accent"], dtype=np.float64)
+            moss_col = np.array([0.12, 0.25, 0.11], dtype=np.float64)
+            cr, cg, cb = base * (1 - moss) + (accent * 0.42 + moss_col * 0.58) * moss
         colors[i] = [int(cr * 255), int(cg * 255), int(cb * 255), 255]
 
     m.visual = trimesh.visual.ColorVisuals(mesh=m, vertex_colors=colors)

@@ -1055,6 +1055,18 @@ export function buildOpenWorldLife({
   }
 
   let clock = 0;
+  const ENTITY_CULL_DISTANCE = 155;
+  const ENTITY_CULL_DISTANCE_SQ = ENTITY_CULL_DISTANCE * ENTITY_CULL_DISTANCE;
+
+  function updateEntityVisibility(entity, playerPos) {
+    if (!playerPos || !entity) return;
+    const holder = entity.f?.g || entity.holder || entity.g;
+    const position = entity.p || holder?.position;
+    if (!holder || !position) return;
+    const dx = position.x - playerPos.x;
+    const dz = position.z - playerPos.z;
+    holder.visible = dx * dx + dz * dz <= ENTITY_CULL_DISTANCE_SQ;
+  }
 
   function tick(dt, playerState = null) {
     const step = clamp(Number(dt) || 0.016, 0.001, 0.06);
@@ -1099,6 +1111,7 @@ export function buildOpenWorldLife({
         m.holder.rotation.set(0, sample.yaw, 0);
       }
       m.rig?.(dist);
+      updateEntityVisibility(m, playerPos);
     }
 
     // Advance soaring mountain crane flocks
@@ -1118,7 +1131,17 @@ export function buildOpenWorldLife({
         const flap = Math.sin(clock * 3.1 + b.phase) * 0.52;
         b.l.rotation.z = flap;
         b.r.rotation.z = -flap;
+        updateEntityVisibility(b, playerPos);
       }
+    }
+
+    // Keep distant actors in the lightweight simulation so schedules,
+    // combat state and route positions remain authoritative while skipping
+    // their expensive articulated draw calls.
+    if (playerPos) {
+      for (const actor of residents) updateEntityVisibility(actor, playerPos);
+      for (const actor of enforcers) updateEntityVisibility(actor, playerPos);
+      for (const actor of crowdActors) updateEntityVisibility(actor, playerPos);
     }
 
     // Sync personal summonable horse when mounted in openworld

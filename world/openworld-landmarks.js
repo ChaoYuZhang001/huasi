@@ -4,8 +4,42 @@
 // floating lotus pads, and dramatic Kunlun/Shaolin/Wudang rock-spire vistas.
 
 import { makeBotanicalLeafTexture } from './openworld-architecture.js';
+import { buildSeamBiomes } from './seam-biomes.js';
+import { createDistanceStreamScheduler } from './quality-profile.js';
 
 const assetCache = new Map();
+const geologyMaterialCache = new Map();
+
+const GEOLOGY_TINTS = Object.freeze({
+  'temple-quartzite': 0x6f695c,
+  'wudang-metamorphic': 0x344b56,
+  'huashan-granite': 0xb8bbb5,
+  'emei-basalt': 0x26373a,
+  'kunlun-glacier': 0x5d7182,
+  'kongtong-danxia': 0x8d4034
+});
+
+function tintGeologyModel(THREE, model, family) {
+  const tint = GEOLOGY_TINTS[family];
+  if (!tint || !model) return;
+  model.traverse(node => {
+    if (!node.isMesh || !node.material) return;
+    const materials = Array.isArray(node.material) ? node.material : [node.material];
+    const tinted = materials.map(material => {
+      const key = `${material.uuid}:${family}`;
+      let copy = geologyMaterialCache.get(key);
+      if (!copy) {
+        copy = material.clone();
+        if (copy.color) copy.color.setHex(tint);
+        if (family === 'emei-basalt' || family === 'kunlun-glacier') copy.roughness = Math.max(copy.roughness || 0.8, 0.88);
+        copy.needsUpdate = true;
+        geologyMaterialCache.set(key, copy);
+      }
+      return copy;
+    });
+    node.material = Array.isArray(node.material) ? tinted : tinted[0];
+  });
+}
 
 // High-detail procedural bark & weathered stone textures for sculpted GLB models
 const procTexCache = new Map();
@@ -321,13 +355,32 @@ export function buildSculptedOpenWorldLandmarks({
   settlementSpawns,
   floorAt,
   waterY = -3.5,
-  weatherUniforms
+  weatherUniforms,
+  seamBiomesEnabled = globalThis.__SANSI_REMOTE_CONFIG__?.enabled?.('seamBiomes', {fallback: true}) ?? true,
+  streamRadius = Number(globalThis.__SANSI_QUALITY_PROFILE__?.streamRadius) || (globalThis.innerWidth && globalThis.innerWidth <= 820 ? 360 : 560)
 }) {
   const group = new THREE.Group();
   group.name = 'openworld-sculpted-landmarks';
+  // The renderer's terrain shader uses these same named geological families.
+  // Expose them on the landmark root so diagnostics and photo-mode overlays
+  // can identify the authored mountain treatment without traversing meshes.
+  group.userData.geologyBands = Object.freeze({
+    temple: '嵩山灰褐竖向层理石英岩绝壁与盆谷',
+    wudang: '武当深青灰变质岩七十二峰',
+    huashan: '华山浅灰白垂直节理花岗岩断崖',
+    emei: '峨眉深玄青柱状玄武岩舍身崖与西侧茶坡',
+    kunlun: '昆仑黑曜冻岩与蓝白冰川刃脊',
+    kongtong: '崆峒紫红层状丹霞砂岩赤壁与岩龛',
+    town: '三四镇高台青石驳岸与水埠石阶'
+  });
   root.add(group);
 
+  const narrowViewport = Number(globalThis.innerWidth) > 0 && Number(globalThis.innerWidth) <= 820;
+  const cullRadius = narrowViewport ? 380 : 580;
+  const effectiveStreamRadius = Math.min(Number(streamRadius) || 560, narrowViewport ? 360 : 560);
   const placements = [];
+  const deferredChunks = [];
+  const firstScreenRadius = 176;
   const spawnOf = id => settlementSpawns?.[id] || null;
   const town = spawnOf('town') || [-62, -0.5, 174];
   const temple = spawnOf('temple') || [110, 26, -450];
@@ -335,22 +388,52 @@ export function buildSculptedOpenWorldLandmarks({
   const wudang = spawnOf('wudang');
   const emei = spawnOf('emei');
   const huashan = spawnOf('huashan');
+  const kongtong = spawnOf('kongtong');
   const sanjiang = spawnOf('sanjiang');
 
-  function placeModel(assetName, x, y, z, { yaw = 0, scale = 1, treeKind = null } = {}) {
+  // C1-height wonder belts stitch the town, Shaolin, Huashan, and Kunlun
+  // regions into authored scenic routes while keeping their own lightweight
+  // scene group for streaming and quality-profile culling.
+  const seamBiomes = seamBiomesEnabled ? buildSeamBiomes({
+    THREE,
+    root: group,
+    settlementSpawns,
+    floorAt,
+    weatherUniforms
+  }) : {count: 0, tick() {}};
+
+  function placeModel(assetName, x, y, z, { yaw = 0, scale = 1, treeKind = null, geology = null } = {}) {
     const holder = new THREE.Group();
     holder.name = `landmark:${assetName}`;
     holder.position.set(x, y, z);
     holder.rotation.y = yaw;
     holder.scale.setScalar(scale);
+    if (geology) holder.userData.geologyFamily = geology;
     group.add(holder);
-    placements.push({ assetName, x, y, z, scale });
+    const firstScreen = Math.hypot(x - town[0], z - town[2]) <= firstScreenRadius;
+    placements.push({ assetName, x, y, z, scale, geology, firstScreen, holder });
 
-    loadNextgenModel(THREE, assetName).then(model => {
+    const attachModel = () => loadNextgenModel(THREE, assetName).then(model => {
       if (!model || !holder.parent) return;
+      tintGeologyModel(THREE, model, geology);
       holder.add(model);
       if (treeKind) attachSculptedCanopy(THREE, holder, treeKind, weatherUniforms);
     });
+    if (firstScreen) {
+      attachModel();
+    } else {
+      holder.visible = false;
+      deferredChunks.push({
+        id: `landmark-${placements.length}`,
+        position: {x, z},
+        holder,
+        load: () => {
+          holder.visible = true;
+          holder.userData.streamLoaded = true;
+          return attachModel();
+        }
+      });
+    }
     return holder;
   }
 
@@ -410,9 +493,9 @@ export function buildSculptedOpenWorldLandmarks({
   placeModel('ancient-ginkgo', temple[0] + 11.5, safeY(temple[0] + 11.5, temple[2] - 5.4, temple[1]), temple[2] - 5.4, { yaw: 1.1, scale: 1.15, treeKind: 'ginkgo' });
   placeModel('huangshan-pine', temple[0] - 11.0, safeY(temple[0] - 11.0, temple[2] - 5.8, temple[1]), temple[2] - 5.8, { yaw: 0.3, scale: 1.18, treeKind: 'pine' });
   // Towering Songshan Shaoshi stratified mountain amphitheater enclosing Shaolin's basin
-  placeModel('karst-peak', temple[0] + 88, temple[1] - 10, temple[2] - 88, { yaw: 0.6, scale: 2.25 });
-  placeModel('karst-peak', temple[0] - 86, temple[1] - 10, temple[2] - 96, { yaw: 2.4, scale: 2.10 });
-  placeModel('karst-peak', temple[0] + 6, temple[1] - 8, temple[2] - 138, { yaw: 1.3, scale: 2.55 });
+  placeModel('karst-peak', temple[0] + 88, temple[1] - 10, temple[2] - 88, { yaw: 0.6, scale: 2.25, geology: 'temple-quartzite' });
+  placeModel('karst-peak', temple[0] - 86, temple[1] - 10, temple[2] - 96, { yaw: 2.4, scale: 2.10, geology: 'temple-quartzite' });
+  placeModel('karst-peak', temple[0] + 6, temple[1] - 8, temple[2] - 138, { yaw: 1.3, scale: 2.55, geology: 'temple-quartzite' });
 
   // --- 3. 昆仑雪顶 · 青藏北缘万山之祖冰川雪谷 (Serrated Snow Peak Ring + 青铜宝鼎双华表 + 雪崖松!) ---
   const kunlunPeaks = [
@@ -423,7 +506,7 @@ export function buildSculptedOpenWorldLandmarks({
     [-108,  18, 2.05, 4.9]
   ];
   for (const [dx, dz, sc, yaw] of kunlunPeaks) {
-    placeModel('alpine-crag', kunlun[0] + dx, kunlun[1] - 22, kunlun[2] + dz, { yaw, scale: sc });
+    placeModel('alpine-crag', kunlun[0] + dx, kunlun[1] - 22, kunlun[2] + dz, { yaw, scale: sc, geology: 'kunlun-glacier' });
   }
   placeForecourtCauldron(kunlun, 9.5, -9.0, 0.84, -0.45);
   placeModel('golden-pavilion', kunlun[0] - 28, safeY(kunlun[0] - 28, kunlun[2] - 24, kunlun[1]) - 0.1, kunlun[2] - 24, { yaw: 0.5, scale: 1.05 });
@@ -435,8 +518,8 @@ export function buildSculptedOpenWorldLandmarks({
     const wgX = wudang[0] + 22, wgZ = wudang[2] - 26;
     placeModel('wudang-gold-hall', wgX, safeY(wgX, wgZ, wudang[1]) + 2.4, wgZ, { yaw: 0.22, scale: 1.15 });
     placeForecourtCauldron(wudang, -1.0, 8.0, 0.84, Math.PI);
-    placeModel('karst-peak', wudang[0] - 72, wudang[1] - 18, wudang[2] - 78, { yaw: 1.2, scale: 2.3 });
-    placeModel('karst-peak', wudang[0] + 68, wudang[1] - 18, wudang[2] - 84, { yaw: 3.0, scale: 2.15 });
+    placeModel('karst-peak', wudang[0] - 72, wudang[1] - 18, wudang[2] - 78, { yaw: 1.2, scale: 2.3, geology: 'wudang-metamorphic' });
+    placeModel('karst-peak', wudang[0] + 68, wudang[1] - 18, wudang[2] - 84, { yaw: 3.0, scale: 2.15, geology: 'wudang-metamorphic' });
     placeModel('huangshan-pine', wudang[0] - 9.5, safeY(wudang[0] - 9.5, wudang[2] - 5.4, wudang[1]), wudang[2] - 5.4, { yaw: 0.5, scale: 1.15, treeKind: 'pine' });
   }
   if (huashan) {
@@ -444,15 +527,21 @@ export function buildSculptedOpenWorldLandmarks({
     const hpX = huashan[0] + 20, hpZ = huashan[2] - 18;
     placeModel('hanging-pavilion', hpX, safeY(hpX, hpZ, huashan[1]) + 1.2, hpZ, { yaw: -0.45, scale: 1.12 });
     placeForecourtCauldron(huashan, 1.0, 8.2, 0.82, Math.PI);
-    placeModel('karst-peak', huashan[0] + 62, huashan[1] - 18, huashan[2] - 68, { yaw: 2.0, scale: 2.45 });
-    placeModel('karst-peak', huashan[0] - 64, huashan[1] - 16, huashan[2] - 72, { yaw: 0.7, scale: 2.25 });
+    placeModel('karst-peak', huashan[0] + 62, huashan[1] - 18, huashan[2] - 68, { yaw: 2.0, scale: 2.45, geology: 'huashan-granite' });
+    placeModel('karst-peak', huashan[0] - 64, huashan[1] - 16, huashan[2] - 72, { yaw: 0.7, scale: 2.25, geology: 'huashan-granite' });
     placeModel('huangshan-pine', huashan[0] - 9.0, safeY(huashan[0] - 9.0, huashan[2] - 5.0, huashan[1]), huashan[2] - 5.0, { yaw: -0.6, scale: 1.1, treeKind: 'pine' });
   }
   if (emei) {
     // 峨眉山 · 四川盆地西南缘舍身崖云海悬空亭 + 报国古塔 + 宝鼎双华表
     placeModel('hanging-pavilion', emei[0] + 22, safeY(emei[0] + 22, emei[2] - 14, emei[1]) + 0.8, emei[2] - 14, { yaw: 0.4, scale: 1.05 });
     placeModel('shaolin-pagoda', emei[0] - 24, safeY(emei[0] - 24, emei[2] - 20, emei[1]), emei[2] - 20, { yaw: 0.6, scale: 0.94 });
+    placeModel('karst-peak', emei[0] + 72, emei[1] - 15, emei[2] - 74, { yaw: 2.2, scale: 2.18, geology: 'emei-basalt' });
     placeForecourtCauldron(emei, 1.0, 8.0, 0.82, Math.PI);
+  }
+  if (kongtong) {
+    // 崆峒丹霞赤壁与岩龛洞窟以层状 karst 体量标记西侧观山窟。
+    placeModel('karst-peak', kongtong[0] + 70, kongtong[1] - 12, kongtong[2] - 64, { yaw: 0.8, scale: 2.15, geology: 'kongtong-danxia' });
+    placeModel('karst-peak', kongtong[0] - 64, kongtong[1] - 10, kongtong[2] - 58, { yaw: 2.6, scale: 1.95, geology: 'kongtong-danxia' });
   }
   if (sanjiang) {
     placeModel('paifang-gate', sanjiang[0] + 12, safeY(sanjiang[0] + 12, sanjiang[2] - 4, sanjiang[1]), sanjiang[2] - 4, { yaw: 0.3, scale: 0.92 });
@@ -464,9 +553,37 @@ export function buildSculptedOpenWorldLandmarks({
   placeModel('karst-peak', 255, 2, -135, { yaw: 1.9, scale: 2.3 });
   placeModel('karst-peak', 360, -2, 48, { yaw: 3.1, scale: 2.05 });
 
+  const streamScheduler = createDistanceStreamScheduler({
+    maxConcurrent: 2,
+    maxDistance: effectiveStreamRadius,
+    loadChunk: chunk => chunk.load()
+  });
+  streamScheduler.register(deferredChunks);
+  // Keep the waterfront hero assets hot while deferring remote landmark GLBs
+  // and their procedural detail textures until the player approaches them.
+  streamScheduler.update({x: town[0], z: town[2]});
+
   return {
     group,
     count: placements.length,
-    placements
+    placements,
+    seamBiomes,
+    streamScheduler,
+    tick(_dt, origin) {
+      const activeRadius = Math.min(Number(globalThis.__SANSI_QUALITY_PROFILE__?.streamRadius) || effectiveStreamRadius, narrowViewport ? 360 : 560);
+      streamScheduler.setMaxDistance(activeRadius);
+      if (origin && Number.isFinite(origin.x) && Number.isFinite(origin.z)) {
+        streamScheduler.update(origin);
+        for (const placement of placements) {
+          const distance = Math.hypot(placement.x - origin.x, placement.z - origin.z);
+          const loaded = placement.firstScreen || placement.holder.userData.streamLoaded;
+          placement.holder.visible = Boolean(loaded && distance <= cullRadius);
+        }
+        if (seamBiomes.group) seamBiomes.group.visible = Math.hypot(town[0] - origin.x, town[2] - origin.z) <= cullRadius;
+      }
+    },
+    streamSnapshot() {
+      return {deferred: deferredChunks.length, ...streamScheduler.snapshot()};
+    }
   };
 }

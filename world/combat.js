@@ -70,11 +70,16 @@ export function createCombatClock({
   goal = 3,
   composure = 3,
   sequence = ['overhead', 'sweep', 'feint'],
+  bossDamageMultiplier = 1,
+  bossHealthMultiplier = 1,
   readyDuration = 0.55,
   telegraphDuration = 1.45,
   exchangeDuration = 0.52,
   settleDuration = 0.95
 } = {}) {
+  const damageMultiplier = clamp(Number(bossDamageMultiplier) || 1, 0.25, 4);
+  const healthMultiplier = clamp(Number(bossHealthMultiplier) || 1, 0.25, 4);
+  const scaledGoal = Math.max(1, Math.round(goal * healthMultiplier));
   const order = Array.isArray(sequence) && sequence.length
     ? sequence.filter(id => Object.hasOwn(COMBAT_STANCES, id))
     : [...STANCE_ORDER];
@@ -128,11 +133,11 @@ export function createCombatClock({
     lastAction = action;
     const result = resolveExchange(stance, action, { windowOpen });
     lastExchange = result;
-    foeBreaks = Math.min(goal, foeBreaks + result.foePosture);
-    playerComposure = Math.max(0, playerComposure - result.playerLoss);
+    foeBreaks = Math.min(scaledGoal, foeBreaks + result.foePosture);
+    playerComposure = Math.max(0, playerComposure - result.playerLoss * damageMultiplier);
     hitstop = result.quality === 'counter' ? 0.085 : result.quality === 'hit' ? 0.07 : 0.035;
 
-    if (foeBreaks >= goal) {
+    if (foeBreaks >= scaledGoal) {
       finish('subdued', '三破其势 · 对方收步拱手认服。');
       return { accepted: true, ...result, outcome, settled: true };
     }
@@ -176,7 +181,7 @@ export function createCombatClock({
       lastAction = null;
       const result = resolveExchange(stance, null, { windowOpen: true });
       lastExchange = result;
-      playerComposure = Math.max(0, playerComposure - result.playerLoss);
+      playerComposure = Math.max(0, playerComposure - result.playerLoss * damageMultiplier);
       hitstop = 0.065;
       if (playerComposure <= 0) {
         finish('yielded', '连失三势 · 稳步退回，不妨歇息后再议。');
@@ -212,7 +217,7 @@ export function createCombatClock({
       u,
       windowOpen: phase === 'telegraph' && u >= 0.24 && u <= 0.96,
       foeBreaks,
-      goal,
+      goal: scaledGoal,
       playerComposure,
       maxComposure: composure,
       lastAction,
@@ -529,7 +534,12 @@ export function createCombatController(h) {
     ensureCss();
     const { foeNpc, foeName = '郑七', arenaId = 'town', sequence, hasEvidence = false, paid = false, onDone } = config;
     if (!foeNpc?.f) return false;
-    clock = createCombatClock({ sequence });
+    const configStore = globalThis.__SANSI_REMOTE_CONFIG__;
+    clock = createCombatClock({
+      sequence,
+      bossDamageMultiplier: configStore?.value?.('bossDamageMultiplier', 1) ?? 1,
+      bossHealthMultiplier: configStore?.value?.('bossHealthMultiplier', 1) ?? 1
+    });
     if (!clock.start()) return false;
 
     const pPos = h.playerPos();

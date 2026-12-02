@@ -29,20 +29,18 @@
    with rich anamorphic cinema edge vignetting instead of a heavy opaque sidebar! */
 #ov:not([data-entry-state="paused"]) {
   background:
-    radial-gradient(ellipse 75% 70% at 54% 40%, rgba(16, 22, 20, 0.04) 0%, rgba(8, 12, 13, 0.56) 100%),
-    linear-gradient(12deg, rgba(7, 11, 12, 0.88) 0%, rgba(9, 14, 15, 0.44) 36%, rgba(9, 14, 15, 0.04) 68%),
-    linear-gradient(180deg, rgba(7, 10, 12, 0.52) 0%, transparent 22%, transparent 62%, rgba(7, 10, 12, 0.84) 100%),
-    url('../tex/sansi-town-arrival.webp') 52% 44%/cover no-repeat,
-    #182220;
+    radial-gradient(ellipse 75% 70% at 54% 40%, rgba(16, 22, 20, 0.02) 0%, rgba(8, 12, 13, 0.30) 100%),
+    linear-gradient(12deg, rgba(7, 11, 12, 0.56) 0%, rgba(9, 14, 15, 0.20) 36%, rgba(9, 14, 15, 0.02) 68%),
+    linear-gradient(180deg, rgba(7, 10, 12, 0.22) 0%, transparent 24%, transparent 64%, rgba(7, 10, 12, 0.38) 100%),
+    rgba(8, 12, 13, 0.08);
 }
 
 body[data-visual-style="hd2d"] #ov:not([data-entry-state="paused"]) {
   background:
-    radial-gradient(ellipse 75% 70% at 54% 40%, rgba(28, 36, 26, 0.06) 0%, rgba(11, 17, 14, 0.62) 100%),
-    linear-gradient(12deg, rgba(11, 18, 14, 0.90) 0%, rgba(18, 28, 22, 0.46) 36%, transparent 68%),
-    linear-gradient(180deg, rgba(10, 16, 13, 0.54) 0%, transparent 22%, transparent 62%, rgba(10, 16, 13, 0.86) 100%),
-    url('../tex/sansi-town-arrival.webp') 52% 44%/cover no-repeat,
-    #1c2a22;
+    radial-gradient(ellipse 75% 70% at 54% 40%, rgba(28, 36, 26, 0.03) 0%, rgba(11, 17, 14, 0.34) 100%),
+    linear-gradient(12deg, rgba(11, 18, 14, 0.58) 0%, rgba(18, 28, 22, 0.24) 36%, transparent 68%),
+    linear-gradient(180deg, rgba(10, 16, 13, 0.26) 0%, transparent 22%, transparent 62%, rgba(10, 16, 13, 0.42) 100%),
+    rgba(14, 22, 17, 0.10);
 }
 
 #ov[data-entry-state="paused"] {
@@ -311,35 +309,6 @@ body.en #ov h1 {
   transition: transform 0.2s ease;
 }
 #entryModes [data-entry="free"]:hover i { transform: translate(4px, -50%); }
-
-#entryModes button[data-entry="resume"] {
-  flex: 0 1 190px;
-  text-align: left;
-  padding: 12px 18px;
-  background: rgba(11, 17, 17, 0.72);
-  border: 1px solid rgba(232, 196, 90, 0.52);
-  backdrop-filter: blur(12px);
-  color: #f6ead0;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
-}
-#entryModes button[data-entry="resume"]:hover {
-  background: rgba(28, 40, 36, 0.86);
-  border-color: #f5d88f;
-  transform: translateY(-2px);
-}
-#entryModes button[data-entry="resume"] strong {
-  display: block;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0.10em;
-  color: #f7df9d;
-}
-#entryModes button[data-entry="resume"] small {
-  display: block;
-  margin-top: 3px;
-  font-size: 11px;
-  opacity: 0.78;
-}
 
 /* Subtle dark-glass inline chapter selector pill tucked cleanly under the hero CTA */
 .entry-route-row {
@@ -698,6 +667,13 @@ body[data-visual-style="hd2d"]:is([data-cinematic="entry"], [data-cinematic="tas
 #caseDirection { font-size: 12px; white-space: nowrap; color: #f1d89c; }
 #caseCompass[hidden] { display: none; }
 @media (max-width: 650px) { #caseCompass { left: 16px; top: 120px; max-width: calc(100vw - 98px); font-size: 12px; } }
+
+/* The open-world radar and the wrapped mobile action bar share the lower
+   corners. Keep a fixed breathing lane so the compass never covers a button. */
+#owRadarWrap { bottom: 108px !important; left: 14px !important; }
+@media (max-width: 650px) {
+  #owRadarWrap { bottom: calc(92px + env(safe-area-inset-bottom)) !important; left: 10px !important; transform: scale(.82); transform-origin: bottom left; }
+}
 
 #travelStatus { position: fixed; z-index: 6; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: min(360px, 78vw); padding: 18px 22px 16px; background: linear-gradient(180deg, rgba(22,31,27,.97), rgba(8,13,12,.96)); border: 1px solid rgba(232,196,90,.7); border-radius: 8px; box-shadow: 0 10px 36px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.05) inset; text-align: center; opacity: 1; transition: opacity 0.25s; pointer-events: none; overflow: hidden; }
 #travelStatus[hidden] { display: none; }

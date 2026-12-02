@@ -37,6 +37,17 @@ test('resolveExchange rewards exact stance counters and cushions defensive reads
   assert.equal(resolveExchange('overhead', 'dodge', { windowOpen: false }).quality, 'early');
 });
 
+test('combat rollout multipliers scale boss goal and incoming damage', () => {
+  const clock = createCombatClock({bossHealthMultiplier: 2, bossDamageMultiplier: 2});
+  assert.equal(clock.start(), true);
+  assert.equal(clock.snapshot().goal, 6);
+  advance(clock, 0.6);
+  const before = clock.snapshot().playerComposure;
+  advance(clock, 1.5);
+  const after = clock.snapshot().playerComposure;
+  assert.ok(after <= before - 2);
+});
+
 test('createCombatClock completes a 3-round posture break victory cleanly', () => {
   const clock = createCombatClock({ sequence: ['overhead', 'sweep', 'feint'] });
   assert.equal(clock.start(), true);

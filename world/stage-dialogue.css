@@ -140,6 +140,15 @@
 }
 
 @media (max-width: 600px) {
+  .sansi-stage-line {
+    bottom: max(214px, calc(env(safe-area-inset-bottom) + 206px));
+    max-width: 62vw;
+    padding: 7px 11px;
+    font-size: 12px;
+    line-height: 1.45;
+    letter-spacing: 1px;
+    text-align: center;
+  }
   #card[data-stage="dialogue"] #cardIn {
     padding: 12px 14px 10px;
   }

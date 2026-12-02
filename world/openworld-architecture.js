@@ -121,6 +121,10 @@ export function buildSweptChineseArchitecture(THREE, root, buildings, materials,
   const ridgeGeos = [];
   const timberGeos = [];
   const baseGeos = [];
+  const riprapGeos = [];
+  let siteRepairWalls = 0;
+  let siteRepairSteps = 0;
+  let siteRepairRiprap = 0;
   const lanternSpots = [];
   let upgradedCount = 0;
 
@@ -293,10 +297,82 @@ export function buildSweptChineseArchitecture(THREE, root, buildings, materials,
     }
 
     // Deep carved stone Sumero retaining podium anchored 4.6m into bedrock/embankment (ZERO floating hall corners!)
-    const footingDepth = b.y0 < 1.0 ? 3.8 : 4.8;
+    const repair = b.__siteRepair;
+    const supportY = Number.isFinite(repair?.foundationY) ? Math.min(b.y0, repair.foundationY) : b.y0;
+    const highAltitudeHall = b.y0 > 18;
+    const repairDepth = Math.max(Number(repair?.bedrockDepth) || 0, b.y0 - supportY + 0.8);
+    const footingDepth = highAltitudeHall
+      ? clamp(Math.max(24, repairDepth), 24, 42)
+      : clamp(Math.max(repairDepth, b.y0 < 1.0 ? 3.8 : 4.8), 3.8, 24.0);
     const footing = new THREE.BoxGeometry(w + 1.25, footingDepth, d + 1.25);
     footing.translate(cx, b.y0 - footingDepth * 0.5 + 0.16, cz);
     baseGeos.push(footing);
+
+    // Site repair annotations come from the four-corner terrain audit.  Build
+    // the requested retaining wall, riprap toe and a short stone stair flight
+    // into the same merged masonry draw call so steep halls visibly meet the
+    // rock bed instead of relying on metadata alone.
+    if (repair?.retainingWall) {
+      const wallHeight = clamp(repair.retainingWallHeight || 1.2, 1.2, 18.0);
+      const wallRepairDepth = Math.max(Number(repair.bedrockDepth) || 0, b.y0 - supportY + 1.2);
+      const wallDepth = highAltitudeHall
+        ? clamp(Math.max(24, wallRepairDepth), 24, 42)
+        : clamp(Math.max(wallRepairDepth, wallHeight + 1.2), 2.4, 24.0);
+      const wallY = b.y0 - wallDepth * 0.5 + 0.08;
+      const wallThickness = clamp(Math.min(w, d) * 0.075, 0.34, 0.82);
+      const wallDefs = [
+        [new THREE.BoxGeometry(w + 1.55, wallDepth, wallThickness), cx, wallY, cz - d * 0.5 - 0.48],
+        [new THREE.BoxGeometry(w + 1.55, wallDepth, wallThickness), cx, wallY, cz + d * 0.5 + 0.48],
+        [new THREE.BoxGeometry(wallThickness, wallDepth, d + 1.55), cx - w * 0.5 - 0.48, wallY, cz],
+        [new THREE.BoxGeometry(wallThickness, wallDepth, d + 1.55), cx + w * 0.5 + 0.48, wallY, cz]
+      ];
+      for (const [wall, wx, wy, wz] of wallDefs) {
+        wall.translate(wx, wy, wz);
+        baseGeos.push(wall);
+        siteRepairWalls++;
+      }
+
+      // A low irregular stone toe reads as loose riprap at the foot of each
+      // wall.  The deterministic layout keeps the geometry stable across
+      // rebuilds while avoiding a texture or particle-system dependency.
+      const riprapRadius = clamp(wallThickness * 0.82, 0.28, 0.62);
+      const riprapY = b.y0 - wallDepth + riprapRadius * 0.68;
+      const riprapPoints = [
+        [cx - w * 0.5, cz - d * 0.5], [cx + w * 0.5, cz - d * 0.5],
+        [cx - w * 0.5, cz + d * 0.5], [cx + w * 0.5, cz + d * 0.5],
+        [cx, cz - d * 0.5 - 0.52], [cx, cz + d * 0.5 + 0.52]
+      ];
+      for (const [rx, rz] of riprapPoints) {
+        const stone = new THREE.DodecahedronGeometry(riprapRadius, 0);
+        stone.scale(1.22, 0.72, 0.96);
+        stone.rotateY((Math.abs(rx) + Math.abs(rz)) * 0.17);
+        stone.translate(rx, riprapY, rz);
+        riprapGeos.push(stone);
+        siteRepairRiprap++;
+      }
+
+      const stairCount = clamp(Math.round(repair.stairSteps || 1), 3, 18);
+      const stairRise = Math.min(wallHeight / stairCount, 0.34);
+      const stairDepth = clamp(Math.min(w, d) * 0.07, 0.42, 0.78);
+      const stairWidth = clamp(Math.min(w, d) * 0.34, 2.2, 5.8);
+      const frontAlongZ = w >= d;
+      const stairSide = repair.stairSide || (frontAlongZ ? 'south' : 'west');
+      const stairSign = stairSide === 'north' || stairSide === 'east' ? 1 : -1;
+      for (let stepIndex = 0; stepIndex < stairCount; stepIndex++) {
+        const level = stepIndex + 1;
+        const step = frontAlongZ
+          ? new THREE.BoxGeometry(stairWidth, stairRise * level, stairDepth)
+          : new THREE.BoxGeometry(stairDepth, stairRise * level, stairWidth);
+        const offset = (stepIndex + 0.5) * stairDepth;
+        step.translate(
+          frontAlongZ ? cx : cx + stairSign * (w * 0.5 + offset),
+          b.y0 - stairRise * level * 0.5,
+          frontAlongZ ? cz + stairSign * (d * 0.5 + offset) : cz
+        );
+        baseGeos.push(step);
+        siteRepairSteps++;
+      }
+    }
     // Upper carved marble terrace cornice rim framing the hall footprint
     const plinthPad = new THREE.BoxGeometry(w + 1.55, 0.36, d + 1.55);
     plinthPad.translate(cx, b.y0 + 0.18, cz);
@@ -361,10 +437,15 @@ export function buildSweptChineseArchitecture(THREE, root, buildings, materials,
     if (w < 6 || d < 6) continue;
     const cx = (s.x0 + s.x1) * 0.5, cz = (s.z0 + s.z1) * 0.5;
     const isCanalPlaza = /三四镇/.test(s.name || '');
+    const topY = Number(s.y1) || 0;
+    const highAltitudeTerrace = topY > 18;
+    const slabBaseY = Number.isFinite(Number(s.y0)) ? Number(s.y0) : topY - (isCanalPlaza ? 4.2 : 9.5);
+    const repairDepth = Math.max(0, topY - slabBaseY + 1.2);
     const wallH = isCanalPlaza ? 4.2 : 9.5;
+    const wallDepth = highAltitudeTerrace ? clamp(Math.max(24, repairDepth), 24, 42) : wallH;
     // Solid carved granite embankment / mountain retaining wall plunging deep into terrain/riverbed
-    const retWall = new THREE.BoxGeometry(w + 0.8, wallH, d + 0.8);
-    retWall.translate(cx, s.y1 - wallH * 0.5 - 0.08, cz);
+    const retWall = new THREE.BoxGeometry(w + 0.8, wallDepth, d + 0.8);
+    retWall.translate(cx, topY - wallDepth * 0.5 - 0.08, cz);
     baseGeos.push(retWall);
     // Stepped stone cornice coping lip along top edge of retaining wall
     const coping = new THREE.BoxGeometry(w + 1.35, 0.36, d + 1.35);
@@ -387,6 +468,14 @@ export function buildSweptChineseArchitecture(THREE, root, buildings, materials,
     const cx = (t.x0 + t.x1) * 0.5, cz = (t.z0 + t.z1) * 0.5;
     const topY = t.y1;
     const isWaterDock = topY < -1.0;
+    if (topY > 18) {
+      const baseY = Number.isFinite(Number(t.y0)) ? Number(t.y0) : topY - 9.5;
+      const repairDepth = Math.max(0, topY - baseY + 1.2);
+      const wallDepth = clamp(Math.max(24, repairDepth), 24, 42);
+      const retaining = new THREE.BoxGeometry(w + 0.8, wallDepth, d + 0.8);
+      retaining.translate(cx, topY - wallDepth * 0.5 - 0.08, cz);
+      baseGeos.push(retaining);
+    }
     for (const sx of [-1, 1]) {
       for (const sz of [-1, 1]) {
         const px = cx + sx * (w * 0.46), pz = cz + sz * (d * 0.46);
@@ -434,6 +523,13 @@ export function buildSweptChineseArchitecture(THREE, root, buildings, materials,
     mesh.receiveShadow = true;
     archGroup.add(mesh);
   }
+  if (riprapGeos.length) {
+    const mesh = new THREE.Mesh(mergeNonIndexed(THREE, riprapGeos), materials.stone);
+    mesh.name = 'openworld-site-repair-riprap';
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    archGroup.add(mesh);
+  }
   if (lanternSpots.length) {
     const lanGeo = new THREE.SphereGeometry(0.26, 8, 6);
     lanGeo.scale(1, 1.24, 1);
@@ -460,6 +556,9 @@ export function buildSweptChineseArchitecture(THREE, root, buildings, materials,
   return {
     group: archGroup,
     buildingsUpgraded: upgradedCount,
+    siteRepairWalls,
+    siteRepairSteps,
+    siteRepairRiprap,
     lanterns: lanternSpots.length
   };
 }
@@ -756,7 +855,9 @@ function makeBotanicalCanopyMaterial(THREE, texture, baseHex, weatherUniforms, k
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform float uWeatherSnow; uniform vec3 uSunDir;\nvarying vec3 vFtWPos; varying vec3 vFtWNrm;')
       .replace('#include <color_fragment>', `#include <color_fragment>
-        float alpineSnow = (1.0 - smoothstep(-640.0, -380.0, vFtWPos.x)) * smoothstep(38.0, 74.0, vFtWPos.y);
+        float kunlunZone = 1.0 - smoothstep(0.42, 1.0, length((vFtWPos.xz - vec2(-720.0, -430.0)) / vec2(250.0, 220.0)));
+        float alpineWest = kunlunZone * (1.0 - smoothstep(-760.0, -560.0, vFtWPos.x));
+        float alpineSnow = alpineWest * smoothstep(52.0, 94.0, vFtWPos.y);
         float snowW = clamp(max(uWeatherSnow * 0.78, alpineSnow) * smoothstep(0.28, 0.82, vFtWNrm.y), 0.0, 0.88);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92, 0.96, 0.99), snowW);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>

@@ -339,7 +339,7 @@ export function createCinematicPipeline(THREE, renderer, { enabled = true } = {}
 }
 
 // Real-time planar mirror reflection camera for open-world rivers & coastal bays.
-export function createWaterReflectionRig(THREE, { width = 768, height = 384, waterY = -3.5 } = {}) {
+export function createWaterReflectionRig(THREE, { width = 512, height = 256, waterY = -3.5 } = {}) {
   const rt = new THREE.WebGLRenderTarget(width, height, {
     type: THREE.HalfFloatType,
     minFilter: THREE.LinearFilter,
@@ -363,20 +363,12 @@ export function createWaterReflectionRig(THREE, { width = 768, height = 384, wat
 
   const lookTarget = new THREE.Vector3();
   const fwd = new THREE.Vector3();
-  let frameCount = 0;
-
   function update(renderer, scene, camera, hiddenNodes = []) {
     if (!renderer || !scene || !camera) return false;
     if (camera.position.y < waterY + 0.35) {
       uniforms.uReflectStrength.value = 0;
       return false;
     }
-    // Render every 2nd frame for ultra-smooth 50 FPS performance
-    if ((frameCount++) % 2 !== 0) {
-      uniforms.uReflectStrength.value = 0.68;
-      return true;
-    }
-
     reflectCam.fov = camera.fov;
     reflectCam.aspect = camera.aspect;
     reflectCam.near = Math.max(0.5, camera.near);

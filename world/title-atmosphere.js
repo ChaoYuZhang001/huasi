@@ -183,3 +183,39 @@ export function mountTitleAtmosphere(overlayEl) {
     }
   };
 }
+
+// A restrained looping camera rail for the title vista. The four beats mirror
+// the arrival route so the underlying 3D scene keeps moving while the entry UI
+// is visible. Consumers only need the sampled position and look target.
+export const TITLE_CAMERA_KEYFRAMES = Object.freeze([
+  Object.freeze({at: 0, position: [-16, 11, 214], target: [-40, 3.2, 172], label: 'wudang-cloud-sea'}),
+  Object.freeze({at: 0.28, position: [-104, 11, 211], target: [-104, 3.8, 198], label: 'mist-bridge-waterfall'}),
+  Object.freeze({at: 0.62, position: [-23, 8, 193], target: [-41, 3.1, 172], label: 'sansi-town-lanterns'}),
+  Object.freeze({at: 0.84, position: [-54, 5.8, 184], target: [-62, 1.8, 174], label: 'hero-handoff'}),
+  Object.freeze({at: 1, position: [-16, 11, 214], target: [-40, 3.2, 172], label: 'wudang-cloud-sea'})
+]);
+
+function smoothstep(value) {
+  const t = Math.max(0, Math.min(1, value));
+  return t * t * (3 - 2 * t);
+}
+
+export function createTitleCameraTrack({keyframes = TITLE_CAMERA_KEYFRAMES, duration = 24} = {}) {
+  const frames = Array.isArray(keyframes) && keyframes.length > 1 ? keyframes : TITLE_CAMERA_KEYFRAMES;
+  const span = Math.max(1, Number(duration) || 24);
+  return {
+    duration: span,
+    sample(time = 0) {
+      const phase = ((Number(time) || 0) / span) % 1;
+      const normalized = phase < 0 ? phase + 1 : phase;
+      let left = frames[0], right = frames[1];
+      for (let i = 1; i < frames.length; i += 1) {
+        if (normalized <= frames[i].at + 1e-6) { left = frames[i - 1]; right = frames[i]; break; }
+      }
+      const spanAt = Math.max(1e-6, right.at - left.at);
+      const k = smoothstep((normalized - left.at) / spanAt);
+      const mix = (a, b) => a.map((value, i) => value + (b[i] - value) * k);
+      return {position: mix(left.position, right.position), target: mix(left.target, right.target), label: normalized === 0 ? left.label : right.label};
+    }
+  };
+}
