@@ -1,3 +1,11 @@
 .DS_Store
 .wrangler/
 node_modules/
+
+# Keep 50MB+ raw 600K-tri WorkBuddy/Hunyuan3D masters & OBJ backups local on workstation
+assets/workbuddy/characters/*.glb
+assets/workbuddy/characters/_extra/
+assets/workbuddy/characters/*-job.json
+assets/workbuddy/props/*.glb
+assets/workbuddy/props/_extra/
+*.blend1
