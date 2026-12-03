@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>三四山河 · Blender 精品空间实机检视厅</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0c0d10; color: #f4ebd8; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Songti SC", sans-serif; }
+  #canvas { width: 100%; height: 100%; display: block; }
+  #bar {
+    position: fixed; top: 14px; left: 14px; right: 14px; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between; gap: 10px; pointer-events: none; z-index: 10;
+  }
+  .panel {
+    pointer-events: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    background: rgba(14, 16, 20, 0.72); backdrop-filter: blur(12px);
+    border: 1px solid rgba(235, 202, 132, 0.24); border-radius: 12px; padding: 8px 12px;
+    font-size: 12px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+  }
+  .title { font-weight: 600; color: #f0cf86; letter-spacing: 0.08em; }
+  button {
+    background: rgba(255, 255, 255, 0.07); color: #f4ebd8; border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 8px; padding: 5px 10px; font-size: 12px; cursor: pointer; transition: all .15s;
+  }
+  button:hover { background: rgba(240, 207, 134, 0.22); border-color: rgba(240, 207, 134, 0.55); }
+  button.active { background: rgba(240, 207, 134, 0.30); border-color: #f0cf86; color: #fff7e2; }
+  #status {
+    position: fixed; left: 14px; bottom: 14px; pointer-events: none; z-index: 10;
+    background: rgba(14, 16, 20, 0.72); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 10px; padding: 8px 12px;
+    font-size: 12px; line-height: 1.5; color: #dfd4be;
+  }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="bar">
+  <div class="panel">
+    <span class="title" id="modelTitle">Blender 精品实机检视</span>
+    <button id="modeOrbit" class="active">环绕检视</button>
+    <button id="modeWalk">第一人称步入 (WASD)</button>
+    <button id="btnReset">重置机位</button>
+  </div>
+  <div class="panel">
+    <button data-hdri="belfast_sunset_puresky.hdr" class="active">暖金暮色</button>
+    <button data-hdri="kloofendal_misty_morning_puresky.hdr">清雾晨光</button>
+    <button data-hdri="kloppenheim_02_puresky.hdr">晴昼天光</button>
+  </div>
+</div>
+<div id="status">正在加载高精度 PBR 场景与 HDRI 天光…</div>
+
+<script type="module">
+import * as THREE from './three.module.min.js';
+globalThis.__SHANSI_THREE = THREE;
+const [{ GLTFLoader }, { RGBELoader }, { MeshoptDecoder }] = await Promise.all([
+  import('./vendor/GLTFLoader.js'),
+  import('./vendor/RGBELoader.js'),
+  import('./vendor/meshopt_decoder.module.js')
+]);
+
+const params = new URLSearchParams(location.search);
+const modelUrl = params.get('model') || './models/blender/fenzhou-tavern.glb';
+const initialMode = params.get('mode') === 'walk' ? 'walk' : 'orbit';
+document.getElementById('modelTitle').textContent = modelUrl.split('/').pop();
+
+const canvas = document.getElementById('canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x1b1d24, 0.006);
+
+const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.08, 300);
+
+// Warm cinematic key + subtle cool fill
+const sun = new THREE.DirectionalLight(0xffdfb0, 2.2);
+sun.position.set(16, 22, 14);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.near = 1;
+sun.shadow.camera.far = 90;
+sun.shadow.camera.left = -22;
+sun.shadow.camera.right = 22;
+sun.shadow.camera.top = 22;
+sun.shadow.camera.bottom = -22;
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.025;
+scene.add(sun);
+
+const hemi = new THREE.HemisphereLight(0xaec6e8, 0x3b2c20, 0.55);
+scene.add(hemi);
+
+// Ground apron so the building never floats in black void
+const ground = new THREE.Mesh(
+  new THREE.CircleGeometry(65, 64),
+  new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.92, metalness: 0.05 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -0.02;
+ground.receiveShadow = true;
+scene.add(ground);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+const rgbe = new RGBELoader();
+let currentEnv = null;
+async function loadHdri(file) {
+  try {
+    const tex = await rgbe.loadAsync(`./tex/hdri/${file}`);
+    const envRT = pmrem.fromEquirectangular(tex);
+    tex.dispose();
+    if (currentEnv) currentEnv.dispose();
+    currentEnv = envRT;
+    scene.environment = envRT.texture;
+    scene.background = envRT.texture;
+    scene.backgroundBlurriness = 0.08;
+    const isSunset = file.includes('sunset');
+    sun.color.setHex(isSunset ? 0xffcfa0 : 0xfff3de);
+    sun.intensity = isSunset ? 2.4 : 2.1;
+    renderer.toneMappingExposure = isSunset ? 1.08 : 0.98;
+  } catch (e) {
+    console.warn('HDRI load fallback:', e);
+  }
+}
+await loadHdri('belfast_sunset_puresky.hdr');
+
+// State for Orbit & First-Person Walk
+const state = {
+  mode: initialMode,
+  target: new THREE.Vector3(0, 2.2, 0),
+  yaw: 0.65,
+  pitch: 0.24,
+  dist: 15,
+  walkPos: new THREE.Vector3(0, 1.65, 9),
+  walkYaw: 0,
+  walkPitch: -0.05,
+  dragging: false,
+  lastX: 0,
+  lastY: 0,
+  keys: new Set(),
+  loaded: false,
+  bounds: null
+};
+
+function applyCamera() {
+  if (state.mode === 'orbit') {
+    const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+    camera.position.set(
+      state.target.x + Math.sin(state.yaw) * cp * state.dist,
+      state.target.y + sp * state.dist,
+      state.target.z + Math.cos(state.yaw) * cp * state.dist
+    );
+    camera.lookAt(state.target);
+  } else {
+    camera.position.copy(state.walkPos);
+    const look = new THREE.Vector3(
+      -Math.sin(state.walkYaw) * Math.cos(state.walkPitch),
+      Math.sin(state.walkPitch),
+      -Math.cos(state.walkYaw) * Math.cos(state.walkPitch)
+    );
+    camera.lookAt(state.walkPos.clone().add(look));
+  }
+}
+
+function resetView() {
+  if (state.bounds) {
+    const c = state.bounds.getCenter(new THREE.Vector3());
+    const s = state.bounds.getSize(new THREE.Vector3());
+    const rad = Math.max(s.x, s.y, s.z, 4);
+    state.target.set(c.x, Math.max(1.5, c.y * 0.78), c.z);
+    state.dist = rad * 1.45;
+    state.yaw = 0.58;
+    state.pitch = 0.22;
+    state.walkPos.set(c.x, 1.65, state.bounds.max.z + 3.2);
+    state.walkYaw = 0;
+    state.walkPitch = 0.02;
+  }
+  applyCamera();
+}
+
+canvas.addEventListener('pointerdown', e => { state.dragging = true; state.lastX = e.clientX; state.lastY = e.clientY; });
+window.addEventListener('pointerup', () => { state.dragging = false; });
+window.addEventListener('pointermove', e => {
+  if (!state.dragging) return;
+  const dx = e.clientX - state.lastX, dy = e.clientY - state.lastY;
+  state.lastX = e.clientX; state.lastY = e.clientY;
+  if (state.mode === 'orbit') {
+    state.yaw -= dx * 0.007;
+    state.pitch = Math.max(-0.2, Math.min(1.35, state.pitch + dy * 0.006));
+  } else {
+    state.walkYaw -= dx * 0.005;
+    state.walkPitch = Math.max(-0.9, Math.min(0.9, state.walkPitch - dy * 0.004));
+  }
+});
+canvas.addEventListener('wheel', e => {
+  if (state.mode !== 'orbit') return;
+  state.dist = Math.max(2.0, Math.min(60, state.dist * (1 + Math.sign(e.deltaY) * 0.1)));
+}, { passive: true });
+window.addEventListener('keydown', e => state.keys.add(e.code));
+window.addEventListener('keyup', e => state.keys.delete(e.code));
+
+document.getElementById('modeOrbit').onclick = () => {
+  state.mode = 'orbit';
+  document.getElementById('modeOrbit').classList.add('active');
+  document.getElementById('modeWalk').classList.remove('active');
+};
+document.getElementById('modeWalk').onclick = () => {
+  state.mode = 'walk';
+  document.getElementById('modeWalk').classList.add('active');
+  document.getElementById('modeOrbit').classList.remove('active');
+};
+document.getElementById('btnReset').onclick = resetView;
+document.querySelectorAll('[data-hdri]').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('[data-hdri]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    loadHdri(btn.dataset.hdri);
+  };
+});
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+const loader = new GLTFLoader();
+loader.setMeshoptDecoder(MeshoptDecoder);
+const statusEl = document.getElementById('status');
+
+let modelRoot = null;
+try {
+  const gltf = await loader.loadAsync(modelUrl);
+  modelRoot = gltf.scene;
+  let meshes = 0, lights = 0;
+  modelRoot.traverse(o => {
+    if (o.isMesh) {
+      meshes++;
+      o.castShadow = true;
+      o.receiveShadow = true;
+    }
+    if (o.isLight) {
+      lights++;
+      // Blender exports luminous flux in watts; normalize gently for Three.js ACES
+      if (o.intensity > 80) o.intensity *= 0.04;
+      o.decay = 2;
+    }
+  });
+  scene.add(modelRoot);
+  state.bounds = new THREE.Box3().setFromObject(modelRoot);
+  state.loaded = true;
+  resetView();
+  const sz = state.bounds.getSize(new THREE.Vector3());
+  statusEl.textContent = `已加载 ${modelUrl.split('/').pop()} · ${meshes} 网格 · ${lights} 室内光源 · 尺寸 ${sz.x.toFixed(1)}×${sz.y.toFixed(1)}×${sz.z.toFixed(1)}m · 拖拽旋转 / 滚轮缩放 / 切换 WASD 步入室内`;
+} catch (err) {
+  statusEl.textContent = `加载失败：${err.message}`;
+  console.error(err);
+}
+
+let lastT = performance.now(), frames = 0, fps = 60, fpsT = lastT;
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+  frames++;
+  if (now - fpsT >= 600) {
+    fps = +(frames * 1000 / (now - fpsT)).toFixed(1);
+    frames = 0;
+    fpsT = now;
+  }
+  if (state.mode === 'walk') {
+    const speed = state.keys.has('ShiftLeft') ? 6.5 : 3.2;
+    const fwd = new THREE.Vector3(-Math.sin(state.walkYaw), 0, -Math.cos(state.walkYaw));
+    const right = new THREE.Vector3(Math.cos(state.walkYaw), 0, -Math.sin(state.walkYaw));
+    if (state.keys.has('KeyW')) state.walkPos.addScaledVector(fwd, speed * dt);
+    if (state.keys.has('KeyS')) state.walkPos.addScaledVector(fwd, -speed * dt);
+    if (state.keys.has('KeyD')) state.walkPos.addScaledVector(right, speed * dt);
+    if (state.keys.has('KeyA')) state.walkPos.addScaledVector(right, -speed * dt);
+    if (state.keys.has('KeyE')) state.walkPos.y += speed * 0.6 * dt;
+    if (state.keys.has('KeyQ')) state.walkPos.y = Math.max(0.4, state.walkPos.y - speed * 0.6 * dt);
+  }
+  applyCamera();
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+
+window.__viewer = {
+  state, scene, camera, renderer,
+  setCam(pos, target) {
+    state.mode = 'walk';
+    state.walkPos.set(pos[0], pos[1], pos[2]);
+    const dir = new THREE.Vector3(target[0] - pos[0], target[1] - pos[1], target[2] - pos[2]).normalize();
+    state.walkYaw = Math.atan2(-dir.x, -dir.z);
+    state.walkPitch = Math.asin(Math.max(-0.98, Math.min(0.98, dir.y)));
+    applyCamera();
+    renderer.render(scene, camera);
+  },
+  stats() {
+    return {
+      loaded: state.loaded,
+      fps,
+      calls: renderer.info.render.calls,
+      tris: renderer.info.render.triangles,
+      bounds: state.bounds ? { min: state.bounds.min.toArray(), max: state.bounds.max.toArray() } : null
+    };
+  }
+};
+</script>
+</body>
+</html>
