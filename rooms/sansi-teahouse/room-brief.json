@@ -1,0 +1,16 @@
+{
+  "schema":"game-room.room-brief.v1",
+  "roomId":"sansi-teahouse",
+  "family":"social-hub",
+  "purpose":"临水茶馆作为三四镇 town:tea 社交集散、茶席互动与说书停留空间；出厂默认纯净零广告原名茶馆，品牌可热换。",
+  "runtimeSurface":"Unreal Engine 5 room import with room-viewer.html preview; social-hub arrival, service counter, four tea seats, storyteller stage and return route.",
+  "boundsMeters":[12,9,3.8],
+  "hero":{"id":"tea-service-counter","role":"茶炉茶柜服务核心与临水景观入口的可读主目的地","reservedBoundsMeters":[3.2,1.8,2.4]},
+  "symmetry":{"mode":"bilateral","order":2,"appliesTo":["architecture","barriers","circulation","repeatedProps"],"exceptions":["东南侧说书小台偏置以保留主入口视线；可替换门匾与挂画槽位为品牌热换接口。"]},
+  "circulation":{"description":"南侧大门直达服务柜台；左右两侧窗前形成临水观景席，中央保留连续环形会客动线，门槛与茶席间保持无障碍通行。","minimumClearanceMeters":1.2},
+  "productionCamera":{"viewport":[1920,1080],"location":[0,-11,2.4],"target":[0,1.2,1.8],"verticalFovDegrees":55},
+  "performanceBudget":{"maxSceneTriangles":1800000,"maxVLowBytes":18000000,"maxHighTextureBytes":268435456},
+  "creditBudget":{"maximumCredits":60,"approvalRequired":true},
+  "environment":{"type":"none","identity":"","source":"","assignmentKey":""},
+  "artifacts":{"floorPlan":"plans/floor-plan.svg","reflectedCeilingPlan":"plans/reflected-ceiling-plan.svg","planMetadata":"plan-metadata.json","wallElevations":["plans/wall-elevation-south.svg"],"visualTarget":"plans/visual-target.svg","openingContactSheet":"plans/opening-contact-sheet.png"}
+}

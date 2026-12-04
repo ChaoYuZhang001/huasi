@@ -1,0 +1,80 @@
+{
+  "schema": "game-room.room-brief.v1",
+  "roomId": "shaolin-great-hall",
+  "family": "gameplay-room",
+  "purpose": "嵩山少林大雄宝殿：主线第二幕试炼与门派首座战大厅，提供可导航、可碰撞、可复位的动作战斗空间。",
+  "runtimeSurface": "Unreal Engine 5 gameplay room with collision containment, navigation, combat camera sightlines, and readable north altar focus.",
+  "boundsMeters": [
+    20,
+    15,
+    7.5
+  ],
+  "hero": {
+    "id": "vairocana_altar",
+    "role": "北端主尊鎏金佛坛与战斗焦点",
+    "reservedBoundsMeters": [
+      4.8,
+      3.5,
+      5.5
+    ]
+  },
+  "symmetry": {
+    "mode": "bilateral",
+    "order": 2,
+    "appliesTo": [
+      "architecture",
+      "barriers",
+      "circulation",
+      "repeatedProps"
+    ],
+    "exceptions": [
+      "北端佛坛位于中轴线上；南侧主到达门洞位于中轴线上；中央战斗区保持对称留空。"
+    ]
+  },
+  "circulation": {
+    "description": "南门进入后沿两侧柱列形成双向恢复环线，中央8m×8m战斗预留区和北端祭坛前缓冲区保持无遮挡。",
+    "minimumClearanceMeters": 8.0
+  },
+  "productionCamera": {
+    "viewport": [
+      1920,
+      1080
+    ],
+    "location": [
+      0,
+      -13,
+      5.2
+    ],
+    "target": [
+      0,
+      4,
+      3.0
+    ],
+    "verticalFovDegrees": 55
+  },
+  "performanceBudget": {
+    "maxSceneTriangles": 2200000,
+    "maxVLowBytes": 100000000,
+    "maxHighTextureBytes": 120000000
+  },
+  "creditBudget": {
+    "maximumCredits": 75,
+    "approvalRequired": true
+  },
+  "environment": {
+    "type": "none",
+    "identity": "",
+    "source": "",
+    "assignmentKey": ""
+  },
+  "artifacts": {
+    "floorPlan": "plans/floor-plan.png",
+    "reflectedCeilingPlan": "plans/reflected-ceiling-plan.png",
+    "planMetadata": "plan-metadata.json",
+    "wallElevations": [
+      "plans/wall-elevation-north.png"
+    ],
+    "visualTarget": "images/visual-target.png",
+    "openingContactSheet": "masks/opening-contact-sheet.png"
+  }
+}

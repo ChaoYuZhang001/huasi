@@ -1,0 +1,49 @@
+{
+  "schema": "game-room.opening-schedule.v1",
+  "roomId": "shaolin-great-hall",
+  "primaryArrival": {
+    "openingId": "gate_south",
+    "exception": ""
+  },
+  "openings": [
+    {
+      "id": "gate_south",
+      "kind": "door",
+      "wall": "south_wall",
+      "widthMeters": 3.6,
+      "heightMeters": 5.0,
+      "sillMeters": 0.0,
+      "depthMeters": 0.8,
+      "destination": "South mountain forecourt and player spawn apron",
+      "mask": "masks/gate-south.png",
+      "cutter": "masks/gate-south.json",
+      "approved": true
+    },
+    {
+      "id": "east_colonnade",
+      "kind": "window",
+      "wall": "east_wall",
+      "widthMeters": 2.5,
+      "heightMeters": 4.5,
+      "sillMeters": 1.2,
+      "depthMeters": 0.5,
+      "destination": "Open east colonnade and recovery lane",
+      "mask": "masks/east-colonnade.png",
+      "cutter": "masks/east-colonnade.json",
+      "approved": true
+    },
+    {
+      "id": "west_colonnade",
+      "kind": "window",
+      "wall": "west_wall",
+      "widthMeters": 2.5,
+      "heightMeters": 4.5,
+      "sillMeters": 1.2,
+      "depthMeters": 0.5,
+      "destination": "Open west colonnade and recovery lane",
+      "mask": "masks/west-colonnade.png",
+      "cutter": "masks/west-colonnade.json",
+      "approved": true
+    }
+  ]
+}

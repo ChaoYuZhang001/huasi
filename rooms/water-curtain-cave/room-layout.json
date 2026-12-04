@@ -1,0 +1,417 @@
+{
+  "schema": "game-room.layout.v1",
+  "roomId": "water-curtain-cave",
+  "units": "meters",
+  "surfaces": [
+    {
+      "id": "floor",
+      "kind": "floor",
+      "dimensionsMeters": [
+        22,
+        22,
+        0.4
+      ],
+      "material": "wet basalt"
+    },
+    {
+      "id": "wall-south",
+      "kind": "wall",
+      "dimensionsMeters": [
+        22,
+        0.5,
+        10
+      ],
+      "material": "basalt with D1 Boolean waterfall opening"
+    },
+    {
+      "id": "wall-north",
+      "kind": "wall",
+      "dimensionsMeters": [
+        22,
+        0.5,
+        10
+      ],
+      "material": "rough cave stone"
+    },
+    {
+      "id": "wall-east",
+      "kind": "wall",
+      "dimensionsMeters": [
+        0.5,
+        22,
+        10
+      ],
+      "material": "rough cave stone"
+    },
+    {
+      "id": "wall-west",
+      "kind": "wall",
+      "dimensionsMeters": [
+        0.5,
+        22,
+        10
+      ],
+      "material": "rough cave stone"
+    },
+    {
+      "id": "ceiling",
+      "kind": "ceiling",
+      "dimensionsMeters": [
+        22,
+        22,
+        0.5
+      ],
+      "material": "natural cavern vault with S1 fissure"
+    },
+    {
+      "id": "north-hero-platform",
+      "kind": "platform",
+      "dimensionsMeters": [
+        8,
+        3,
+        1.2
+      ],
+      "material": "blue-gray carved stone",
+      "destination": "Ruyi Jingu Bang remnant anchor"
+    }
+  ],
+  "instances": [
+    {
+      "id": "dais-01",
+      "assetId": "boss-arena-dais",
+      "position": [
+        11,
+        11,
+        0.3
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "floor"
+    },
+    {
+      "id": "staff-01",
+      "assetId": "ruyi-jingu-bang-remnant",
+      "position": [
+        11,
+        19.2,
+        2.8
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "north-hero-platform"
+    },
+    {
+      "id": "brazier-01",
+      "assetId": "bronze-ritual-brazier",
+      "position": [
+        7,
+        18,
+        0.55
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "floor"
+    },
+    {
+      "id": "brazier-02",
+      "assetId": "bronze-ritual-brazier",
+      "position": [
+        15,
+        18,
+        0.55
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "floor"
+    },
+    {
+      "id": "pillar-01",
+      "assetId": "guardian-stone-pillar",
+      "position": [
+        4,
+        4,
+        1.6
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "floor"
+    },
+    {
+      "id": "pillar-02",
+      "assetId": "guardian-stone-pillar",
+      "position": [
+        18,
+        4,
+        1.6
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "floor"
+    },
+    {
+      "id": "pillar-03",
+      "assetId": "guardian-stone-pillar",
+      "position": [
+        4,
+        18,
+        1.6
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "floor"
+    },
+    {
+      "id": "pillar-04",
+      "assetId": "guardian-stone-pillar",
+      "position": [
+        18,
+        18,
+        1.6
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "floor"
+    },
+    {
+      "id": "pillar-05",
+      "assetId": "guardian-stone-pillar",
+      "position": [
+        4,
+        11,
+        1.6
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "floor"
+    },
+    {
+      "id": "pillar-06",
+      "assetId": "guardian-stone-pillar",
+      "position": [
+        18,
+        11,
+        1.6
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "floor"
+    },
+    {
+      "id": "pillar-07",
+      "assetId": "guardian-stone-pillar",
+      "position": [
+        11,
+        4,
+        1.6
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "floor"
+    },
+    {
+      "id": "pillar-08",
+      "assetId": "guardian-stone-pillar",
+      "position": [
+        11,
+        18,
+        1.6
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "floor"
+    },
+    {
+      "id": "talisman-01",
+      "assetId": "thunder-jade-talisman",
+      "position": [
+        4,
+        11,
+        2.6
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "floor"
+    },
+    {
+      "id": "talisman-02",
+      "assetId": "thunder-jade-talisman",
+      "position": [
+        18,
+        11,
+        2.6
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "floor"
+    },
+    {
+      "id": "talisman-03",
+      "assetId": "thunder-jade-talisman",
+      "position": [
+        11,
+        5,
+        2.6
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "floor"
+    },
+    {
+      "id": "talisman-04",
+      "assetId": "thunder-jade-talisman",
+      "position": [
+        11,
+        17,
+        2.6
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "floor"
+    }
+  ],
+  "productionCamera": {
+    "viewport": [
+      1920,
+      1080
+    ],
+    "location": [
+      11,
+      -16,
+      6.0
+    ],
+    "target": [
+      11,
+      11,
+      3.0
+    ],
+    "verticalFovDegrees": 52
+  }
+}

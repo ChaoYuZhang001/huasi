@@ -1,0 +1,32 @@
+{
+  "schema":"game-room.prop-manifest.v1",
+  "roomId":"sansi-teahouse",
+  "generation":{"provider":"meshy","apiModel":"meshy-5","pricingSource":"https://docs.meshy.ai/en/api/pricing","pricingVerifiedAt":"2026-12-04T06:10:00Z (reference only; no submission)","creditsPerTexturedTask":15,"hardCreditCeiling":60,"maxChargedAttemptsPerAsset":2},
+  "assets":[
+    {
+      "id":"tea-table","function":"四人茶席的低位承托与围坐社交焦点","class":"reusable","description":"温润深胡桃木四腿低茶桌，完整桌面、桌沿和稳固腿脚，服务四组临水茶席。","dimensionsMeters":[1.4,0.8,0.48],"attachmentFace":"floor","semanticFront":"positive-y","intendedInstances":4,
+      "image":{"prompt":"纯白底孤立单件：传统中国茶馆深胡桃木低茶桌，四条稳固桌腿与轻微桌沿，三分之四正面视角，完整未裁剪、可读背面深度、均匀摄影棚光；无茶具、无人物、无房间、无文字、无标志、无水印、无邻近物体、无漂浮零件。","generator":"OpenAI imagegen official built-in","model":"image_gen","source":"images/tea-table.png","approved":true,"approvedBy":"agent:sansi-teahouse-preflight"},
+      "targetPolycount":18000,"texturePrompt":"aged walnut grain, restrained joinery, matte varnish, no lettering","rejectionCriteria":["桌面或四腿被裁切","出现茶具或邻近道具融合","无法自然落地或背面缺失","背景不是纯白或含文字水印"],"attempts":[],"acceptedMesh":null
+    },
+    {
+      "id":"tea-stove","function":"茶水加热与可交互火源标记","class":"reusable","description":"独立铸铁茶炉，方形基座与圆形炉口，作为服务柜台可读热源。","dimensionsMeters":[0.55,0.55,0.62],"attachmentFace":"floor","semanticFront":"positive-y","intendedInstances":1,
+      "image":{"prompt":"纯白底孤立单件：传统中国铸铁茶炉，方形底座、圆形炉口与短烟帽，完整自由站立形态，三分之四正面视角，均匀柔和摄影棚光；无房间、无人物、无茶壶、无文字标志水印、无裁切、无漂浮或融合背景。","generator":"OpenAI imagegen official built-in","model":"image_gen","source":"images/tea-stove.png","approved":true,"approvedBy":"agent:sansi-teahouse-preflight"},
+      "targetPolycount":14000,"texturePrompt":"dark cast iron, subtle heat patina, readable openings, PBR roughness","rejectionCriteria":["炉口结构不完整","出现茶壶或其他融合物","底座无法接触地面","背景含杂物文字或裁切"],"attempts":[],"acceptedMesh":null
+    },
+    {
+      "id":"tea-cabinet","function":"茶叶器具收纳与服务目的地英雄柜","class":"hero","description":"窄体落地胡桃木茶柜，两扇格栅滑门、三层内架与完整背板，位于中央服务核心。","dimensionsMeters":[2.2,0.65,2.2],"attachmentFace":"floor","semanticFront":"negative-y","intendedInstances":1,
+      "image":{"prompt":"纯白底孤立单件：传统中国胡桃木落地茶柜，两扇格栅滑门、三层架、完整背板与脚座，正面三分之四视角，整件未裁剪、均匀摄影棚光；柜内空置，无房间、无人、无茶具、无文字、无标志水印、无邻近道具、无漂浮零件。","generator":"OpenAI imagegen official built-in","model":"image_gen","source":"images/tea-cabinet.png","approved":true,"approvedBy":"agent:sansi-teahouse-preflight"},
+      "targetPolycount":36000,"texturePrompt":"warm walnut, lattice joinery, subtle edge wear, PBR wood grain","rejectionCriteria":["柜体缺背板或滑门融合","比例无法作为落地柜","出现茶具内容物或房间背景","裁切、文字或水印"],"attempts":[],"acceptedMesh":null
+    },
+    {
+      "id":"changeable-plaque","function":"可替换品牌门匾接口；保持出厂零广告默认状态","class":"reusable","description":"空白矩形木门匾，双挂环和浅浮雕边框；运行时可热换纹理或品牌，不重启房间。","dimensionsMeters":[1.8,0.16,0.48],"attachmentFace":"wall","semanticFront":"negative-y","intendedInstances":1,
+      "image":{"prompt":"纯白底孤立单件：空白矩形传统中国木质书法门匾，双挂环与简洁雕花边框，表面完全无字无符号，正面三分之四视角，完整未裁剪、清晰厚度和背面；无房间、人物、邻近道具、文字、标志、水印、漂浮或融合背景。","generator":"OpenAI imagegen official built-in","model":"image_gen","source":"images/changeable-plaque.png","approved":true,"approvedBy":"agent:sansi-teahouse-preflight"},
+      "targetPolycount":9000,"texturePrompt":"blank dark walnut plaque, shallow carved border, no glyphs or decals","rejectionCriteria":["出现任何文字或符号","背面与挂环缺失","表面不平整导致无法替换纹理","背景非纯白或被裁切"],"attempts":[],"acceptedMesh":null
+    },
+    {
+      "id":"storyteller-platform","function":"说书小台的表演锚点与观众朝向焦点","class":"hero","description":"低圆形深色木制说书台，低矮台阶与后侧简洁栏缘，偏置于东南侧但不侵入主通道。","dimensionsMeters":[2.4,2.0,0.38],"attachmentFace":"floor","semanticFront":"positive-y","intendedInstances":1,
+      "image":{"prompt":"纯白底孤立单件：传统中国茶馆低圆形说书小台，深色木材，低矮台阶边和后侧简洁栏缘，完整自由站立三分之四正面视角，均匀摄影棚光；无人物、无麦克风、无房间、无文字标志水印、无裁切、无漂浮或融合背景。","generator":"OpenAI imagegen official built-in","model":"image_gen","source":"images/storyteller-platform.png","approved":true,"approvedBy":"agent:sansi-teahouse-preflight"},
+      "targetPolycount":22000,"texturePrompt":"dark timber stage, subtle worn edges, simple joinery, matte finish","rejectionCriteria":["平台边缘或台阶被裁切","出现人物设备或其他融合道具","底面无法落地","背景含文字水印或杂物"],"attempts":[],"acceptedMesh":null
+    }
+  ]
+}

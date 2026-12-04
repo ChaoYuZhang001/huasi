@@ -8,21 +8,21 @@
       "trisBefore": 598794,
       "trisAfter": 45000,
       "boundsMin": [
-        -0.388,
+        -0.387,
         -0.2,
-        -0.0
+        0.001
       ],
       "boundsMax": [
-        0.388,
-        0.2,
-        1.86
+        0.387,
+        0.201,
+        1.862
       ],
       "glb": "D:\\Projects\\SansiShanhe\\assets\\game-ready\\characters\\hero-male.glb",
-      "glbMB": 2.87,
+      "glbMB": 2.61,
       "fbx": "D:\\Projects\\SansiShanhe\\assets\\game-ready\\characters\\hero-male.fbx",
-      "fbxMB": 22.41,
+      "fbxMB": 22.12,
       "orthoPreview": "D:\\Projects\\SansiShanhe\\assets\\game-ready\\characters\\hero-male-front-ortho.png",
-      "elapsedSec": 17.12
+      "elapsedSec": 16.59
     },
     {
       "id": "hero-female",
@@ -33,20 +33,20 @@
       "trisAfter": 45000,
       "boundsMin": [
         -0.451,
-        -0.247,
+        -0.246,
         -0.001
       ],
       "boundsMax": [
-        0.451,
+        0.45,
         0.246,
-        1.741
+        1.74
       ],
       "glb": "D:\\Projects\\SansiShanhe\\assets\\game-ready\\characters\\hero-female.glb",
-      "glbMB": 3.28,
+      "glbMB": 3.0,
       "fbx": "D:\\Projects\\SansiShanhe\\assets\\game-ready\\characters\\hero-female.fbx",
-      "fbxMB": 25.08,
+      "fbxMB": 24.79,
       "orthoPreview": "D:\\Projects\\SansiShanhe\\assets\\game-ready\\characters\\hero-female-front-ortho.png",
-      "elapsedSec": 13.08
+      "elapsedSec": 14.23
     },
     {
       "id": "boss-great-sage-remnant",
@@ -61,16 +61,16 @@
         -0.001
       ],
       "boundsMax": [
-        0.565,
+        0.563,
         0.315,
         2.15
       ],
       "glb": "D:\\Projects\\SansiShanhe\\assets\\game-ready\\characters\\boss-great-sage-remnant.glb",
-      "glbMB": 4.92,
+      "glbMB": 4.7,
       "fbx": "D:\\Projects\\SansiShanhe\\assets\\game-ready\\characters\\boss-great-sage-remnant.fbx",
-      "fbxMB": 35.29,
+      "fbxMB": 35.04,
       "orthoPreview": "D:\\Projects\\SansiShanhe\\assets\\game-ready\\characters\\boss-great-sage-remnant-front-ortho.png",
-      "elapsedSec": 14.03
+      "elapsedSec": 14.8
     },
     {
       "id": "npc-fenzhou-keeper",
@@ -80,21 +80,21 @@
       "trisBefore": 599256,
       "trisAfter": 38000,
       "boundsMin": [
-        -0.479,
-        -0.203,
-        -0.0
+        -0.478,
+        -0.204,
+        0.0
       ],
       "boundsMax": [
         0.478,
-        0.203,
+        0.202,
         1.76
       ],
       "glb": "D:\\Projects\\SansiShanhe\\assets\\game-ready\\characters\\npc-fenzhou-keeper.glb",
-      "glbMB": 2.7,
+      "glbMB": 2.47,
       "fbx": "D:\\Projects\\SansiShanhe\\assets\\game-ready\\characters\\npc-fenzhou-keeper.fbx",
-      "fbxMB": 25.79,
+      "fbxMB": 25.54,
       "orthoPreview": "D:\\Projects\\SansiShanhe\\assets\\game-ready\\characters\\npc-fenzhou-keeper-front-ortho.png",
-      "elapsedSec": 13.29
+      "elapsedSec": 14.01
     },
     {
       "id": "weapon-ruyi-jingu-bang",
@@ -102,7 +102,7 @@
       "pivot": "center",
       "device": "OPTIX",
       "trisBefore": 600000,
-      "trisAfter": 12000,
+      "trisAfter": 11999,
       "boundsMin": [
         -0.067,
         -0.067,
@@ -118,7 +118,7 @@
       "fbx": "D:\\Projects\\SansiShanhe\\assets\\game-ready\\characters\\weapon-ruyi-jingu-bang.fbx",
       "fbxMB": 36.12,
       "orthoPreview": "D:\\Projects\\SansiShanhe\\assets\\game-ready\\characters\\weapon-ruyi-jingu-bang-front-ortho.png",
-      "elapsedSec": 13.93
+      "elapsedSec": 15.34
     }
   ]
 }

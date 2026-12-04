@@ -1,0 +1,39 @@
+{
+  "schema": "game-room.opening-cutter.v1",
+  "id": "window-west",
+  "kind": "window",
+  "widthMeters": 3.2,
+  "heightMeters": 1.6,
+  "sillMeters": 1.0,
+  "depthMeters": null,
+  "source": "window-west.png",
+  "sourceSha256": "6d79e9eebf8440b2e92bbaa8b7f98015db065c918767e9172d2aa98ccb7acf15",
+  "imageSize": [
+    256,
+    192
+  ],
+  "whitePixelRatio": 0.28664144,
+  "contours": [
+    {
+      "role": "outer",
+      "points": [
+        [
+          0.1254902,
+          0.6858639
+        ],
+        [
+          0.1254902,
+          0.3089005
+        ],
+        [
+          0.8784314,
+          0.3089005
+        ],
+        [
+          0.8784314,
+          0.6858639
+        ]
+      ]
+    }
+  ]
+}

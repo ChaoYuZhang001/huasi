@@ -1,0 +1,39 @@
+{
+  "schema": "game-room.opening-cutter.v1",
+  "id": "D1",
+  "kind": "door",
+  "widthMeters": 4.4,
+  "heightMeters": 6.0,
+  "sillMeters": 0.0,
+  "depthMeters": 0.8,
+  "source": "south-waterfall-door.png",
+  "sourceSha256": "6864b80364ea00d208621ddaa08125ac3b1528735cbfd8b6ffa32cae2ec68ca5",
+  "imageSize": [
+    512,
+    384
+  ],
+  "whitePixelRatio": 0.23380534,
+  "contours": [
+    {
+      "role": "outer",
+      "points": [
+        [
+          0.3365949,
+          0.7075718
+        ],
+        [
+          0.3365949,
+          0.0
+        ],
+        [
+          0.665362,
+          0.0
+        ],
+        [
+          0.665362,
+          0.7075718
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "game-room.opening-cutter.v1",
+  "id": "gate_south",
+  "kind": "door",
+  "widthMeters": 3.6,
+  "heightMeters": 5.0,
+  "sillMeters": 0.0,
+  "depthMeters": 0.8,
+  "source": "gate-south.png",
+  "sourceSha256": "f626c85c42f05d5ec51ea38a4f1b6391d2b12e3fd12f1cb3c78eb60141eaac93",
+  "imageSize": [
+    256,
+    256
+  ],
+  "whitePixelRatio": 0.35864258,
+  "contours": [
+    {
+      "role": "outer",
+      "points": [
+        [
+          0.2823529,
+          0.8117647
+        ],
+        [
+          0.2823529,
+          0.0
+        ],
+        [
+          0.7215686,
+          0.0
+        ],
+        [
+          0.7215686,
+          0.8117647
+        ]
+      ]
+    }
+  ]
+}

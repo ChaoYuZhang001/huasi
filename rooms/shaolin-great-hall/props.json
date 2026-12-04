@@ -1,0 +1,170 @@
+{
+  "schema": "game-room.prop-manifest.v1",
+  "roomId": "shaolin-great-hall",
+  "generation": {
+    "provider": "meshy",
+    "apiModel": "meshy-5",
+    "pricingSource": "https://docs.meshy.ai/en/api/pricing",
+    "pricingVerifiedAt": "2026-12-03T15:20:00+08:00",
+    "creditsPerTexturedTask": 15,
+    "hardCreditCeiling": 75,
+    "maxChargedAttemptsPerAsset": 2
+  },
+  "assets": [
+    {
+      "id": "vairocana_altar",
+      "function": "北端主尊与战斗焦点",
+      "description": "完整坐式毗卢遮那佛与莲台一体化主尊，作为大殿英雄焦点和首座战斗的视觉锚点。",
+      "class": "hero",
+      "dimensionsMeters": [
+        4.0,
+        2.4,
+        4.6
+      ],
+      "attachmentFace": "floor",
+      "semanticFront": "negative-y",
+      "intendedInstances": 1,
+      "image": {
+        "prompt": "One complete seated Vairocana Buddha statue with lotus pedestal, isolated single object on pure white background; realistic 3D product reference, centered uncropped three-quarter view, gilded gold and dark bronze, stable base, no room, no text, no watermark, no neighboring props.",
+        "generator": "OpenAI imagegen",
+        "model": "built-in image_gen",
+        "source": "images/gilded-vairocana-statue.png",
+        "approved": true,
+        "approvedBy": "function-gate-preflight"
+      },
+      "targetPolycount": 90000,
+      "texturePrompt": "restrained gilded gold and dark bronze with carved lotus detail",
+      "rejectionCriteria": [
+        "missing lotus base or back surface",
+        "statue fused to a wall or throne",
+        "cropped head, hands, or feet"
+      ],
+      "attempts": [],
+      "acceptedMesh": null
+    },
+    {
+      "id": "bronze_temple_bell",
+      "function": "东、西侧钟声交互点",
+      "description": "可敲击的古铜钟，成对布置在北部两侧柱列外缘。",
+      "class": "reusable",
+      "dimensionsMeters": [
+        1.6,
+        1.6,
+        2.6
+      ],
+      "attachmentFace": "floor",
+      "semanticFront": "negative-y",
+      "intendedInstances": 2,
+      "image": {
+        "prompt": "One complete ancient Chinese bronze temple bell with crown loop and stable feet, isolated single object on pure white background; neutral three-quarter product render, full uncropped silhouette, aged bronze, no room, no text, no watermark, no neighboring props.",
+        "generator": "OpenAI imagegen",
+        "model": "built-in image_gen",
+        "source": "images/bronze-temple-bell.png",
+        "approved": true,
+        "approvedBy": "function-gate-preflight"
+      },
+      "targetPolycount": 32000,
+      "texturePrompt": "aged dark bronze with restrained green patina and shallow cloud relief",
+      "rejectionCriteria": [
+        "bell body open or incomplete",
+        "missing support feet or crown loop",
+        "fused with stand or second object"
+      ],
+      "attempts": [],
+      "acceptedMesh": null
+    },
+    {
+      "id": "bronze_incense_burner",
+      "function": "祭坛香火与交互提示",
+      "description": "带盖三足青铜香炉，置于主尊两侧，兼作视觉引导与交互点。",
+      "class": "reusable",
+      "dimensionsMeters": [
+        0.9,
+        0.9,
+        1.1
+      ],
+      "attachmentFace": "floor",
+      "semanticFront": "negative-y",
+      "intendedInstances": 2,
+      "image": {
+        "prompt": "One complete lidded Chinese bronze incense burner on three legs with side handles and pierced lid, isolated single object on pure white background; neutral three-quarter product render, full uncropped silhouette, aged bronze, no room, no text, no watermark, no neighboring props.",
+        "generator": "OpenAI imagegen",
+        "model": "built-in image_gen",
+        "source": "images/bronze-incense-burner.png",
+        "approved": true,
+        "approvedBy": "function-gate-preflight"
+      },
+      "targetPolycount": 18000,
+      "texturePrompt": "aged bronze with cloud and lotus relief",
+      "rejectionCriteria": [
+        "missing legs or pierced lid",
+        "floating parts or fused smoke",
+        "cropped finial or base"
+      ],
+      "attempts": [],
+      "acceptedMesh": null
+    },
+    {
+      "id": "ceremonial_vajra",
+      "function": "坛前可拾取的门派仪式道具",
+      "description": "成对摆放于佛坛前侧的金刚杵，作为可拾取仪式道具与尺度参照。",
+      "class": "reusable",
+      "dimensionsMeters": [
+        0.9,
+        0.3,
+        0.3
+      ],
+      "attachmentFace": "floor",
+      "semanticFront": "negative-y",
+      "intendedInstances": 2,
+      "image": {
+        "prompt": "One complete Shaolin ceremonial vajra ritual scepter with symmetrical four-pronged ends, isolated single object on pure white background; neutral three-quarter product render, full uncropped silhouette, dark bronze with restrained gold highlights, no room, no text, no watermark, no neighboring props.",
+        "generator": "OpenAI imagegen",
+        "model": "built-in image_gen",
+        "source": "images/ceremonial-vajra.png",
+        "approved": true,
+        "approvedBy": "function-gate-preflight"
+      },
+      "targetPolycount": 12000,
+      "texturePrompt": "dark bronze with subtle gold edge highlights",
+      "rejectionCriteria": [
+        "missing prongs or central grip",
+        "broken symmetry or fused second object",
+        "cropped ends"
+      ],
+      "attempts": [],
+      "acceptedMesh": null
+    },
+    {
+      "id": "carved_granite_column",
+      "function": "两侧开敞立柱列的结构节奏",
+      "description": "成对开放柱列的雕刻花岗岩柱，柱间保持可见外部与导航通道。",
+      "class": "reusable",
+      "dimensionsMeters": [
+        0.8,
+        0.8,
+        6.8
+      ],
+      "attachmentFace": "floor",
+      "semanticFront": "negative-y",
+      "intendedInstances": 8,
+      "image": {
+        "prompt": "One complete freestanding carved granite temple column with square base, shaft, lotus capital and bracket detail, isolated single object on pure white background; neutral three-quarter product render, full uncropped silhouette, cool charcoal granite, stable flat base, no room, no text, no watermark, no neighboring props.",
+        "generator": "OpenAI imagegen",
+        "model": "built-in image_gen",
+        "source": "images/carved-granite-column.png",
+        "approved": true,
+        "approvedBy": "function-gate-preflight"
+      },
+      "targetPolycount": 26000,
+      "texturePrompt": "cool charcoal granite with restrained lotus relief",
+      "rejectionCriteria": [
+        "column has no complete base or capital",
+        "opaque wall fused between bays",
+        "cropped top or bottom"
+      ],
+      "attempts": [],
+      "acceptedMesh": null
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "game-room.opening-cutter.v1",
+  "id": "S1",
+  "kind": "deep_alcove",
+  "widthMeters": 5.0,
+  "heightMeters": 2.0,
+  "sillMeters": 8.0,
+  "depthMeters": 1.8,
+  "source": "ceiling-skylight-fissure.png",
+  "sourceSha256": "72ec8db27f47c3edd0a4f11489b2d2e19feefdb65ae9506954657c6915dca1a1",
+  "imageSize": [
+    512,
+    384
+  ],
+  "whitePixelRatio": 0.123703,
+  "contours": [
+    {
+      "role": "outer",
+      "points": [
+        [
+          0.3835616,
+          0.7597911
+        ],
+        [
+          0.3835616,
+          0.2375979
+        ],
+        [
+          0.6183953,
+          0.2375979
+        ],
+        [
+          0.6183953,
+          0.7597911
+        ]
+      ]
+    }
+  ]
+}

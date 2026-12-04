@@ -1,0 +1,10 @@
+{
+  "schema":"game-room.room-final-report.v1",
+  "roomId":"sansi-teahouse",
+  "gates":{"function":true,"form":false,"runtime":false},
+  "formChecks":{"floorPlanParity":false,"primaryArrival":false,"symmetry":false,"shell":false,"manifold":false,"booleans":false,"collisions":false,"support":false,"attachmentOrientation":false,"ceilingAttachmentOrientation":false,"seatingOrientation":false,"focalDistribution":false,"heroClearance":false,"colonnades":false,"screenClearance":false,"scale":false,"camera":false,"ceilingCoverage":false,"environmentCoverage":false,"provenance":false},
+  "reviewRenders":{"corners":[],"ceiling":[],"environment":{}},
+  "runtimeChecks":{"vlow":false,"textureTiers":false,"lightmap":false,"lightingManifest":false,"performance":false,"browserCapture":"","errors":[]},
+  "postmortem":{"observations":["Function package defines a 12m x 9m social-hub with an open 2.8m arrival and two canal-facing windows."],"corrections":["Kept service, seating, stage, and changeable brand slot as separate manifest assets."],"remainingRisks":["Boolean wall geometry, final Blender camera, and runtime budgets remain unverified until Form Gate." ]},
+  "proposedLessons":[]
+}

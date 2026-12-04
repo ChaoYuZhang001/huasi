@@ -1,0 +1,10 @@
+{
+  "schema": "game-room.opening-schedule.v1",
+  "roomId": "sansi-teahouse",
+  "primaryArrival": {"openingId": "door-main", "exception": ""},
+  "openings": [
+    {"id":"door-main","kind":"door","wall":"south","widthMeters":2.8,"heightMeters":3.2,"thresholdMeters":0.0,"mask":"masks/door-main.png","cutter":"masks/door-main.cutter.json","destination":"waterfront promenade and visible tea service counter","approved":true},
+    {"id":"window-west","kind":"window","wall":"west","widthMeters":3.2,"heightMeters":1.6,"sillMeters":1.0,"mask":"masks/window-west.png","cutter":"masks/window-west.cutter.json","destination":"canal-side view with daylight and readable depth","approved":true},
+    {"id":"window-east","kind":"window","wall":"east","widthMeters":3.2,"heightMeters":1.6,"sillMeters":1.0,"mask":"masks/window-east.png","cutter":"masks/window-east.cutter.json","destination":"canal-side view with daylight and readable depth","approved":true}
+  ]
+}

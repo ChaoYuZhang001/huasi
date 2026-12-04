@@ -1,0 +1,91 @@
+{
+  "schema": "game-room.room-brief.v1",
+  "roomId": "fenzhou-tavern",
+  "family": "social-hub",
+  "purpose": "永驻核心汾州小馆一楼大堂；提供饮酒、会面、探索与通往二层回廊的清晰社交动线。",
+  "runtimeSurface": "Unreal Engine 5 room package with browser preview contract",
+  "boundsMeters": [
+    14,
+    10,
+    4.2
+  ],
+  "hero": {
+    "id": "lantern-cluster",
+    "role": "暖光宫灯照亮中央三组八仙桌的社交焦点",
+    "reservedBoundsMeters": [
+      4.0,
+      3.5,
+      2.8
+    ]
+  },
+  "symmetry": {
+    "mode": "bilateral",
+    "order": 2,
+    "appliesTo": [
+      "architecture",
+      "barriers",
+      "circulation",
+      "repeatedProps"
+    ],
+    "exceptions": [
+      "左侧服务柜台占用西侧功能带；右后雕花楼梯为通往二层的单侧目的地；中央三桌按社交动线错列但保留主轴净空。"
+    ]
+  },
+  "circulation": {
+    "description": "南侧D1主到达→柜台服务区→中央桌席→右后楼梯回返；窗边保留观景与排队缓冲。",
+    "minimumClearanceMeters": 1.2
+  },
+  "productionCamera": {
+    "viewport": [
+      1920,
+      1080
+    ],
+    "location": [
+      7.0,
+      -11.0,
+      3.2
+    ],
+    "target": [
+      7.0,
+      5.0,
+      2.0
+    ],
+    "verticalFovDegrees": 55
+  },
+  "performanceBudget": {
+    "maxSceneTriangles": 1800000,
+    "maxVLowBytes": 12000000,
+    "maxHighTextureBytes": 268435456
+  },
+  "creditBudget": {
+    "maximumCredits": 75,
+    "approvalRequired": true
+  },
+  "environment": {
+    "type": "none",
+    "identity": "fenzhou-tavern-neutral",
+    "source": "",
+    "assignmentKey": "fenzhou-tavern"
+  },
+  "artifacts": {
+    "floorPlan": "plans/floor-plan.png",
+    "reflectedCeilingPlan": "plans/reflected-ceiling-plan.png",
+    "planMetadata": "plan-metadata.json",
+    "wallElevations": [
+      "plans/wall-elevation-south.png",
+      "plans/wall-elevation-west.png"
+    ],
+    "visualTarget": "plans/visual-target.png",
+    "openingContactSheet": "masks/opening-contact-sheet.png"
+  },
+  "sponsorLocked": true,
+  "forbiddenContent": [
+    "股票代码",
+    "金融行情符号"
+  ],
+  "visualReferences": [
+    "docs/art-refs/fenzhou-tavern/01_ref_exterior.jpg",
+    "docs/art-refs/fenzhou-tavern/02_ref_interior.jpg",
+    "tex/sansi-town-arrival.webp"
+  ]
+}

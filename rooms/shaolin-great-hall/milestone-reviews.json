@@ -1,0 +1,38 @@
+{
+  "schema": "game-room.milestone-reviews.v1",
+  "roomId": "shaolin-great-hall",
+  "function": {
+    "status": "approved",
+    "approvedBy": "function-gate-preflight",
+    "approvedAt": "2026-12-03T15:30:00+08:00",
+    "evidence": [
+      "room-brief.json",
+      "props.json",
+      "room-layout.json",
+      "openings.json",
+      "plans/floor-plan.png",
+      "plans/reflected-ceiling-plan.png",
+      "plans/wall-elevation-north.png",
+      "images/visual-target.png",
+      "masks/opening-contact-sheet.png"
+    ],
+    "strangestElement": "中央8m×8m战斗保留区在柱列和北端佛坛之间形成可读的空场；无未兑现的装饰承诺。",
+    "notes": "机器合同已满足；仅停留在 Function Gate，等待人工审批后方可进入 Asset Gate。"
+  },
+  "form": {
+    "status": "pending",
+    "approvedBy": "",
+    "approvedAt": "",
+    "evidence": [],
+    "strangestElement": "",
+    "notes": ""
+  },
+  "runtime": {
+    "status": "pending",
+    "approvedBy": "",
+    "approvedAt": "",
+    "evidence": [],
+    "strangestElement": "",
+    "notes": ""
+  }
+}

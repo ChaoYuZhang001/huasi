@@ -1,0 +1,7 @@
+{
+  "schema":"game-room.milestone-reviews.v1",
+  "roomId":"sansi-teahouse",
+  "function":{"status":"approved","approvedBy":"agent:sansi-teahouse-function-gate-preflight","approvedAt":"2026-12-04T06:20:00Z","evidence":["room-brief.json","props.json","room-layout.json","openings.json","plan-metadata.json","plans/floor-plan.svg","plans/reflected-ceiling-plan.svg","plans/wall-elevation-south.svg","plans/visual-target.svg","plans/opening-contact-sheet.png"],"strangestElement":"可替换空白门匾与挂画槽位必须保持无广告默认状态，同时仍提供清晰可热换的品牌接口。","notes":"契约与确定性证据齐备；该 agent 预审批只用于 Function validator，提交任何 Meshy 付费任务前仍需人工 Function Gate Approval。"},
+  "form":{"status":"pending","approvedBy":"","approvedAt":"","evidence":[],"strangestElement":"待 Blender Form review","notes":"阻塞至人工 Function Gate Approval。"},
+  "runtime":{"status":"pending","approvedBy":"","approvedAt":"","evidence":[],"strangestElement":"待运行时审查","notes":"阻塞至 Form Gate。"}
+}

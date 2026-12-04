@@ -1,0 +1,150 @@
+{
+  "schema": "game-room.prop-manifest.v1",
+  "roomId": "water-curtain-cave",
+  "generation": {
+    "provider": "meshy",
+    "apiModel": "meshy-5",
+    "pricingSource": "https://docs.meshy.ai/en/api/pricing",
+    "pricingVerifiedAt": "2026-12-04T00:40:00Z (preflight budget only; no submission)",
+    "creditsPerTexturedTask": 15,
+    "hardCreditCeiling": 75,
+    "maxChargedAttemptsPerAsset": 2
+  },
+  "assets": [
+    {
+      "id": "ruyi-jingu-bang-remnant",
+      "function": "anchor the hidden-line objective and phase transition marker",
+      "description": "Single upright broken Ruyi Jingu Bang remnant with stable stone collar, legible as a ritual weapon fragment.",
+      "class": "hero",
+      "dimensionsMeters": [
+        0.55,
+        0.55,
+        3.2
+      ],
+      "attachmentFace": "floor",
+      "semanticFront": "positive-y",
+      "intendedInstances": 1,
+      "targetPolycount": 42000,
+      "rejectionCriteria": [
+        "shaft and collar read as one stable object",
+        "metal silhouette is complete with no floating fragments",
+        "no text or fused altar geometry"
+      ],
+      "image": {
+        "source": "images/props/ruyi-jingu-bang-remnant.png",
+        "prompt": "Isolated single complete Ruyi Jingu Bang remnant staff fragment on a small stable collar, dark iron red-gold metal, full uncropped three-quarter view, pure white studio background, no room, no characters, no text, no watermark.",
+        "generator": "OpenAI image_gen built-in",
+        "approved": true,
+        "approvedBy": "function-gate-preflight"
+      }
+    },
+    {
+      "id": "boss-arena-dais",
+      "function": "define the central circular combat substrate and retain readable ring boundary",
+      "description": "Single circular blue-green carved stone boss dais with raised rim and radial channels.",
+      "class": "reusable",
+      "dimensionsMeters": [
+        13,
+        13,
+        0.6
+      ],
+      "attachmentFace": "floor",
+      "semanticFront": "positive-y",
+      "intendedInstances": 1,
+      "targetPolycount": 65000,
+      "rejectionCriteria": [
+        "circle and raised rim remain readable",
+        "base is flat and stable on floor",
+        "no characters, debris, or room fused into mesh"
+      ],
+      "image": {
+        "source": "images/props/boss-arena-dais.png",
+        "prompt": "Isolated single complete circular blue-green stone boss arena dais with shallow raised rim and radial channels, full uncropped three-quarter view, pure white background, no room, no characters, no text.",
+        "generator": "OpenAI image_gen built-in",
+        "approved": true,
+        "approvedBy": "function-gate-preflight"
+      }
+    },
+    {
+      "id": "bronze-ritual-brazier",
+      "function": "mark the north platform approach with controlled warm ritual light",
+      "description": "Freestanding three-legged bronze brazier with shallow bowl and simple cloud relief.",
+      "class": "reusable",
+      "dimensionsMeters": [
+        0.9,
+        0.9,
+        1.1
+      ],
+      "attachmentFace": "floor",
+      "semanticFront": "positive-y",
+      "intendedInstances": 2,
+      "targetPolycount": 18000,
+      "rejectionCriteria": [
+        "three legs contact the floor",
+        "bowl is complete and no flame is baked in",
+        "no second brazier or background fused into object"
+      ],
+      "image": {
+        "source": "images/props/bronze-ritual-brazier.png",
+        "prompt": "Isolated single complete bronze ritual brazier on three sturdy legs, shallow bowl, dark bronze with restrained patina, pure white studio background, no flame, no room, no text.",
+        "generator": "OpenAI image_gen built-in",
+        "approved": true,
+        "approvedBy": "function-gate-preflight"
+      }
+    },
+    {
+      "id": "guardian-stone-pillar",
+      "function": "bound the outer ring and provide sparse radial cover markers",
+      "description": "Natural charcoal limestone pillar with carved guardian mask relief and grounded base.",
+      "class": "reusable",
+      "dimensionsMeters": [
+        1,
+        1,
+        3.2
+      ],
+      "attachmentFace": "floor",
+      "semanticFront": "positive-y",
+      "intendedInstances": 8,
+      "targetPolycount": 26000,
+      "rejectionCriteria": [
+        "pillar has a stable grounded base",
+        "relief remains on the front face",
+        "no neighboring pillars or wall fused into mesh"
+      ],
+      "image": {
+        "source": "images/props/guardian-stone-pillar.png",
+        "prompt": "Isolated single complete natural cave stone guardian pillar with carved mask relief, full upright silhouette, charcoal limestone, pure white studio background, no room, no people, no text.",
+        "generator": "OpenAI image_gen built-in",
+        "approved": true,
+        "approvedBy": "function-gate-preflight"
+      }
+    },
+    {
+      "id": "thunder-jade-talisman",
+      "function": "signal phase hazards at four outer-ring anchors",
+      "description": "Single faceted dark-jade thunder talisman seated in a minimal carved stone cradle.",
+      "class": "hero",
+      "dimensionsMeters": [
+        0.7,
+        0.45,
+        0.9
+      ],
+      "attachmentFace": "freestanding",
+      "semanticFront": "positive-y",
+      "intendedInstances": 4,
+      "targetPolycount": 22000,
+      "rejectionCriteria": [
+        "jade is seated in a visible cradle",
+        "single object with no floating fragments",
+        "no particles, text, or extra talismans fused"
+      ],
+      "image": {
+        "source": "images/props/thunder-jade-talisman.png",
+        "prompt": "Isolated single complete faceted thunder-jade talisman in a small stone cradle, dark jade with pale lightning veins, pure white studio background, no glow bloom, no room, no text.",
+        "generator": "OpenAI image_gen built-in",
+        "approved": true,
+        "approvedBy": "function-gate-preflight"
+      }
+    }
+  ]
+}

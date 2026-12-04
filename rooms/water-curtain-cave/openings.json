@@ -1,0 +1,36 @@
+{
+  "schema": "game-room.opening-schedule.v1",
+  "roomId": "water-curtain-cave",
+  "primaryArrival": {
+    "openingId": "D1",
+    "exception": ""
+  },
+  "openings": [
+    {
+      "id": "D1",
+      "kind": "door",
+      "wall": "south",
+      "widthMeters": 4.4,
+      "heightMeters": 6.0,
+      "sillMeters": 0.0,
+      "depthMeters": 0.8,
+      "destination": "south waterfall entry apron and visible mist bridge",
+      "mask": "masks/south-waterfall-door.png",
+      "cutter": "masks/south-waterfall-door.json",
+      "approved": true
+    },
+    {
+      "id": "S1",
+      "kind": "deep_alcove",
+      "wall": "ceiling",
+      "widthMeters": 5.0,
+      "heightMeters": 2.0,
+      "sillMeters": 8.0,
+      "depthMeters": 1.8,
+      "destination": "natural ceiling fissure with visible volumetric sky beam",
+      "mask": "masks/ceiling-skylight-fissure.png",
+      "cutter": "masks/ceiling-skylight-fissure.json",
+      "approved": true
+    }
+  ]
+}

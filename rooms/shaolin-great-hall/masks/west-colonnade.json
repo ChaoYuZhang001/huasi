@@ -1,0 +1,39 @@
+{
+  "schema": "game-room.opening-cutter.v1",
+  "id": "west_colonnade",
+  "kind": "window",
+  "widthMeters": 2.5,
+  "heightMeters": 4.5,
+  "sillMeters": 1.2,
+  "depthMeters": 0.5,
+  "source": "west-colonnade.png",
+  "sourceSha256": "f05f93eedb780c13426b6825e426e0fd638ab6392fd6c4804a7bc2a5fffe35a8",
+  "imageSize": [
+    256,
+    256
+  ],
+  "whitePixelRatio": 0.20863342,
+  "contours": [
+    {
+      "role": "outer",
+      "points": [
+        [
+          0.2823529,
+          0.7254902
+        ],
+        [
+          0.2823529,
+          0.254902
+        ],
+        [
+          0.7215686,
+          0.254902
+        ],
+        [
+          0.7215686,
+          0.7254902
+        ]
+      ]
+    }
+  ]
+}

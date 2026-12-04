@@ -1,0 +1,81 @@
+{
+  "schema": "game-room.room-brief.v1",
+  "roomId": "water-curtain-cave",
+  "family": "gameplay-room",
+  "purpose": "Hidden-line climax boss arena in the mist-bridge Water Curtain Cave; supports a two-phase Great Sage Remnant encounter with unrestricted dodge space.",
+  "runtimeSurface": "Unreal Engine 5 gameplay room package with browser preview contract",
+  "boundsMeters": [
+    22,
+    22,
+    10
+  ],
+  "hero": {
+    "id": "ruyi-jingu-bang-remnant",
+    "role": "north altar remnant marker and boss-phase objective anchor",
+    "reservedBoundsMeters": [
+      1.0,
+      1.0,
+      4.0
+    ]
+  },
+  "symmetry": {
+    "mode": "radial",
+    "order": 4,
+    "appliesTo": [
+      "architecture",
+      "barriers",
+      "circulation",
+      "repeatedProps"
+    ],
+    "exceptions": [
+      "south waterfall entry interrupts the radial shell; north hero platform and ceiling fissure are deliberate axial exceptions while the 12m ring and eight pillars remain radial."
+    ]
+  },
+  "circulation": {
+    "description": "South D1 arrival opens to an outer recovery ring; four clear spokes feed the central 12m boss circle; north platform remains outside the combat ring.",
+    "minimumClearanceMeters": 2.0
+  },
+  "productionCamera": {
+    "viewport": [
+      1920,
+      1080
+    ],
+    "location": [
+      11,
+      -16,
+      6.0
+    ],
+    "target": [
+      11,
+      11,
+      3.0
+    ],
+    "verticalFovDegrees": 52
+  },
+  "performanceBudget": {
+    "maxSceneTriangles": 2500000,
+    "maxVLowBytes": 18000000,
+    "maxHighTextureBytes": 402653184
+  },
+  "creditBudget": {
+    "maximumCredits": 75,
+    "approvalRequired": true
+  },
+  "environment": {
+    "type": "none",
+    "identity": "water-curtain-cave-neutral",
+    "source": "",
+    "assignmentKey": "water-curtain-cave"
+  },
+  "artifacts": {
+    "floorPlan": "plans/floor-plan.png",
+    "reflectedCeilingPlan": "plans/reflected-ceiling-plan.png",
+    "planMetadata": "plan-metadata.json",
+    "wallElevations": [
+      "plans/wall-elevation-south.png",
+      "plans/wall-elevation-north.png"
+    ],
+    "visualTarget": "plans/visual-target.png",
+    "openingContactSheet": "masks/opening-contact-sheet.png"
+  }
+}

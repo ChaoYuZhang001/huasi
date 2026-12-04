@@ -1,0 +1,37 @@
+{
+  "schema": "game-room.milestone-reviews.v1",
+  "roomId": "water-curtain-cave",
+  "function": {
+    "status": "approved",
+    "approvedBy": "function-gate-preflight (human approval still required before Asset Gate)",
+    "approvedAt": "2026-12-04T00:40:00Z",
+    "evidence": [
+      "room-brief.json",
+      "props.json",
+      "room-layout.json",
+      "openings.json",
+      "plans/floor-plan.png",
+      "plans/reflected-ceiling-plan.png",
+      "plans/visual-target.png",
+      "masks/opening-contact-sheet.png"
+    ],
+    "strangestElement": "The south waterfall is a real traversal opening while the north staff platform is an axial exception outside the radial combat ring.",
+    "notes": "Function Gate preflight passed; no paid Meshy work submitted; waiting for explicit human approval."
+  },
+  "form": {
+    "status": "pending",
+    "approvedBy": "",
+    "approvedAt": "",
+    "evidence": [],
+    "strangestElement": "",
+    "notes": ""
+  },
+  "runtime": {
+    "status": "pending",
+    "approvedBy": "",
+    "approvedAt": "",
+    "evidence": [],
+    "strangestElement": "",
+    "notes": ""
+  }
+}

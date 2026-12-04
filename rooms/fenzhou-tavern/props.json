@@ -1,0 +1,150 @@
+{
+  "schema": "game-room.prop-manifest.v1",
+  "roomId": "fenzhou-tavern",
+  "generation": {
+    "provider": "meshy",
+    "apiModel": "meshy-5",
+    "pricingSource": "https://docs.meshy.ai/en/api/pricing",
+    "pricingVerifiedAt": "2026-12-04T00:30:00Z (preflight budget only; no submission)",
+    "creditsPerTexturedTask": 15,
+    "hardCreditCeiling": 75,
+    "maxChargedAttemptsPerAsset": 2
+  },
+  "assets": [
+    {
+      "id": "tavern-counter",
+      "function": "serve drinks and establish the primary social service point",
+      "description": "L-shaped aged elm counter with raised serving lip, stable floor footprint and visible rear joinery.",
+      "class": "hero",
+      "dimensionsMeters": [
+        3.8,
+        1.6,
+        1.1
+      ],
+      "attachmentFace": "floor",
+      "semanticFront": "positive-y",
+      "intendedInstances": 1,
+      "targetPolycount": 48000,
+      "rejectionCriteria": [
+        "L shape unreadable from production camera",
+        "counter floats or lacks a stable base",
+        "extra shelves or neighboring objects fused into mesh"
+      ],
+      "image": {
+        "source": "images/props/tavern-counter.png",
+        "prompt": "Isolated single L-shaped old Shanxi tavern wooden counter on pure white, full uncropped silhouette, three-quarter view, aged dark red-brown elm, no room/no text/no watermark.",
+        "generator": "OpenAI image_gen built-in",
+        "approved": true,
+        "approvedBy": "function-gate-preflight"
+      }
+    },
+    {
+      "id": "ba-xian-table",
+      "function": "seat four-player social groups around a central conversation focus",
+      "description": "Square traditional hardwood dining table with four sturdy legs and clear top surface for service props.",
+      "class": "reusable",
+      "dimensionsMeters": [
+        1.5,
+        1.5,
+        0.78
+      ],
+      "attachmentFace": "floor",
+      "semanticFront": "positive-y",
+      "intendedInstances": 3,
+      "targetPolycount": 22000,
+      "rejectionCriteria": [
+        "tabletop or four-leg support missing",
+        "edge profile prevents believable placement",
+        "chairs or dishes fused to the single table"
+      ],
+      "image": {
+        "source": "images/props/ba-xian-table.png",
+        "prompt": "Isolated single square Chinese ba-xian dining table, full uncropped object on pure white, three-quarter view, warm dark timber, no chairs/no dishes/no text.",
+        "generator": "OpenAI image_gen built-in",
+        "approved": true,
+        "approvedBy": "function-gate-preflight"
+      }
+    },
+    {
+      "id": "shanxi-wine-jar",
+      "function": "stock the counter shelf with recognizable local drink vessels",
+      "description": "Single squat matte amber-brown ceramic jar with red cloth seal and cord; instanced across three shelf levels.",
+      "class": "reusable",
+      "dimensionsMeters": [
+        0.42,
+        0.42,
+        0.58
+      ],
+      "attachmentFace": "floor",
+      "semanticFront": "positive-y",
+      "intendedInstances": 6,
+      "targetPolycount": 12000,
+      "rejectionCriteria": [
+        "cloth seal absent or unreadable",
+        "jar cannot stand on a shelf",
+        "labels, characters, or multiple jars fused into one object"
+      ],
+      "image": {
+        "source": "images/props/shanxi-wine-jar.png",
+        "prompt": "Isolated single Shanxi ceramic wine jar with red cloth-sealed mouth on pure white, complete stable silhouette, no text/no label/no shelf.",
+        "generator": "OpenAI image_gen built-in",
+        "approved": true,
+        "approvedBy": "function-gate-preflight"
+      }
+    },
+    {
+      "id": "celadon-service",
+      "function": "provide readable tabletop drinking interaction set",
+      "description": "One stable celadon tray with two cups and one pouring vessel fused as a single service prop.",
+      "class": "reusable",
+      "dimensionsMeters": [
+        0.48,
+        0.32,
+        0.18
+      ],
+      "attachmentFace": "floor",
+      "semanticFront": "positive-y",
+      "intendedInstances": 3,
+      "targetPolycount": 18000,
+      "rejectionCriteria": [
+        "all components not visible and separable",
+        "tray cannot sit flat on table",
+        "glaze has text, logo, or impossible floating pieces"
+      ],
+      "image": {
+        "source": "images/props/celadon-service.png",
+        "prompt": "Isolated single celadon drinking service set on pure white, one tray with two cups and one pouring vessel, full readable depth, no text/no room.",
+        "generator": "OpenAI image_gen built-in",
+        "approved": true,
+        "approvedBy": "function-gate-preflight"
+      }
+    },
+    {
+      "id": "palace-lantern",
+      "function": "provide warm ceiling focal lighting above the social cluster",
+      "description": "Single carved-wood pendant palace lantern with visible canopy and suspension chain; decorative hero lighting module.",
+      "class": "reusable",
+      "dimensionsMeters": [
+        0.72,
+        0.72,
+        1.05
+      ],
+      "attachmentFace": "ceiling",
+      "semanticFront": "negative-z",
+      "intendedInstances": 4,
+      "targetPolycount": 26000,
+      "rejectionCriteria": [
+        "chain or canopy missing",
+        "lantern cannot suspend from ceiling beam",
+        "paper panels opaque or fused to unrelated ceiling geometry"
+      ],
+      "image": {
+        "source": "images/props/palace-lantern.png",
+        "prompt": "Isolated single warm palace lantern pendant with chain and canopy on pure white, complete uncropped silhouette, unlit, no room/no text.",
+        "generator": "OpenAI image_gen built-in",
+        "approved": true,
+        "approvedBy": "function-gate-preflight"
+      }
+    }
+  ]
+}

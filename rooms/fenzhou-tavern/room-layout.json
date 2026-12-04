@@ -1,0 +1,433 @@
+{
+  "schema": "game-room.layout.v1",
+  "roomId": "fenzhou-tavern",
+  "units": "meters",
+  "surfaces": [
+    {
+      "id": "floor",
+      "kind": "floor",
+      "dimensionsMeters": [
+        14,
+        10,
+        0.25
+      ],
+      "material": "aged timber"
+    },
+    {
+      "id": "wall-south",
+      "kind": "wall",
+      "dimensionsMeters": [
+        14,
+        0.3,
+        4.2
+      ],
+      "material": "redwood with D1 opening"
+    },
+    {
+      "id": "wall-north",
+      "kind": "wall",
+      "dimensionsMeters": [
+        14,
+        0.3,
+        4.2
+      ],
+      "material": "plaster and exposed beams"
+    },
+    {
+      "id": "wall-west",
+      "kind": "wall",
+      "dimensionsMeters": [
+        0.3,
+        10,
+        4.2
+      ],
+      "material": "redwood with W1 opening"
+    },
+    {
+      "id": "wall-east",
+      "kind": "wall",
+      "dimensionsMeters": [
+        0.3,
+        10,
+        4.2
+      ],
+      "material": "redwood with W2 opening"
+    },
+    {
+      "id": "ceiling",
+      "kind": "ceiling",
+      "dimensionsMeters": [
+        14,
+        10,
+        0.25
+      ],
+      "material": "exposed timber beams"
+    },
+    {
+      "id": "stair-gallery",
+      "kind": "stair",
+      "dimensionsMeters": [
+        2.1,
+        3.0,
+        3.0
+      ],
+      "material": "carved timber",
+      "destination": "second-floor gallery"
+    }
+  ],
+  "instances": [
+    {
+      "id": "counter-01",
+      "assetId": "tavern-counter",
+      "position": [
+        2.3,
+        2.4,
+        0.55
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "floor"
+    },
+    {
+      "id": "table-01",
+      "assetId": "ba-xian-table",
+      "position": [
+        6.0,
+        3.2,
+        0.39
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "floor"
+    },
+    {
+      "id": "table-02",
+      "assetId": "ba-xian-table",
+      "position": [
+        9.2,
+        3.2,
+        0.39
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "floor"
+    },
+    {
+      "id": "table-03",
+      "assetId": "ba-xian-table",
+      "position": [
+        7.6,
+        6.2,
+        0.39
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "floor"
+    },
+    {
+      "id": "jar-01",
+      "assetId": "shanxi-wine-jar",
+      "position": [
+        1.5,
+        2.1,
+        1.4
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "shelf"
+    },
+    {
+      "id": "jar-02",
+      "assetId": "shanxi-wine-jar",
+      "position": [
+        2.1,
+        2.1,
+        1.4
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "shelf"
+    },
+    {
+      "id": "jar-03",
+      "assetId": "shanxi-wine-jar",
+      "position": [
+        1.5,
+        2.1,
+        2.0
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "shelf"
+    },
+    {
+      "id": "jar-04",
+      "assetId": "shanxi-wine-jar",
+      "position": [
+        2.1,
+        2.1,
+        2.0
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "shelf"
+    },
+    {
+      "id": "jar-05",
+      "assetId": "shanxi-wine-jar",
+      "position": [
+        1.5,
+        2.1,
+        2.6
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "shelf"
+    },
+    {
+      "id": "jar-06",
+      "assetId": "shanxi-wine-jar",
+      "position": [
+        2.1,
+        2.1,
+        2.6
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "shelf"
+    },
+    {
+      "id": "service-01",
+      "assetId": "celadon-service",
+      "position": [
+        6.0,
+        3.2,
+        0.88
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "table-01"
+    },
+    {
+      "id": "service-02",
+      "assetId": "celadon-service",
+      "position": [
+        9.2,
+        3.2,
+        0.88
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "table-02"
+    },
+    {
+      "id": "service-03",
+      "assetId": "celadon-service",
+      "position": [
+        7.6,
+        6.2,
+        0.88
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "table-03"
+    },
+    {
+      "id": "lantern-01",
+      "assetId": "palace-lantern",
+      "position": [
+        4.8,
+        3.1,
+        3.65
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "ceiling"
+    },
+    {
+      "id": "lantern-02",
+      "assetId": "palace-lantern",
+      "position": [
+        7.2,
+        3.1,
+        3.65
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "ceiling"
+    },
+    {
+      "id": "lantern-03",
+      "assetId": "palace-lantern",
+      "position": [
+        5.9,
+        6.0,
+        3.65
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "ceiling"
+    },
+    {
+      "id": "lantern-04",
+      "assetId": "palace-lantern",
+      "position": [
+        9.0,
+        6.0,
+        3.65
+      ],
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "support": "ceiling"
+    }
+  ],
+  "productionCamera": {
+    "location": [
+      7.0,
+      -11.0,
+      3.2
+    ],
+    "target": [
+      7.0,
+      5.0,
+      2.0
+    ],
+    "verticalFovDegrees": 55
+  }
+}

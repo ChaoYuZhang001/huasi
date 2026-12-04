@@ -1,0 +1,26 @@
+{
+  "schema":"game-room.layout.v1",
+  "roomId":"sansi-teahouse",
+  "units":"meters",
+  "surfaces":[
+    {"id":"floor","kind":"floor","dimensionsMeters":[12,9,0.2],"location":[0,0,0],"rotationDegrees":[0,0,0],"material":{"baseColor":[0.34,0.24,0.16,1],"metallic":0.0,"roughness":0.72}},
+    {"id":"wall-south","kind":"wall","dimensionsMeters":[12,0.3,3.8],"location":[0,-4.35,1.9],"rotationDegrees":[0,0,0],"material":{"baseColor":[0.28,0.18,0.12,1],"metallic":0.0,"roughness":0.75}},
+    {"id":"wall-north","kind":"wall","dimensionsMeters":[12,0.3,3.8],"location":[0,4.35,1.9],"rotationDegrees":[0,0,0],"material":{"baseColor":[0.28,0.18,0.12,1],"metallic":0.0,"roughness":0.75}},
+    {"id":"wall-west","kind":"wall","dimensionsMeters":[0.3,8.4,3.8],"location":[-5.85,0,1.9],"rotationDegrees":[0,0,0],"material":{"baseColor":[0.28,0.18,0.12,1],"metallic":0.0,"roughness":0.75}},
+    {"id":"wall-east","kind":"wall","dimensionsMeters":[0.3,8.4,3.8],"location":[5.85,0,1.9],"rotationDegrees":[0,0,0],"material":{"baseColor":[0.28,0.18,0.12,1],"metallic":0.0,"roughness":0.75}},
+    {"id":"ceiling","kind":"ceiling","dimensionsMeters":[12,9,0.2],"location":[0,0,3.8],"rotationDegrees":[0,0,0],"material":{"baseColor":[0.18,0.12,0.08,1],"metallic":0.0,"roughness":0.82}},
+    {"id":"beam-north","kind":"beam","dimensionsMeters":[11.2,0.25,0.25],"location":[0,3.8,3.55],"rotationDegrees":[0,0,0],"material":{"baseColor":[0.20,0.10,0.05,1],"metallic":0.0,"roughness":0.7}},
+    {"id":"beam-south","kind":"beam","dimensionsMeters":[11.2,0.25,0.25],"location":[0,-3.8,3.55],"rotationDegrees":[0,0,0],"material":{"baseColor":[0.20,0.10,0.05,1],"metallic":0.0,"roughness":0.7}}
+  ],
+  "instances":[
+    {"id":"tea-table-a","assetId":"tea-table","location":[-3.4,-1.4,0.25],"rotationDegrees":[0,0,0],"scale":[1,1,1]},
+    {"id":"tea-table-b","assetId":"tea-table","location":[3.4,-1.4,0.25],"rotationDegrees":[0,0,180],"scale":[1,1,1]},
+    {"id":"tea-table-c","assetId":"tea-table","location":[-3.4,2.1,0.25],"rotationDegrees":[0,0,0],"scale":[1,1,1]},
+    {"id":"tea-table-d","assetId":"tea-table","location":[3.4,2.1,0.25],"rotationDegrees":[0,0,180],"scale":[1,1,1]},
+    {"id":"tea-stove-service","assetId":"tea-stove","location":[0,2.2,0.31],"rotationDegrees":[0,0,0],"scale":[1,1,1]},
+    {"id":"tea-cabinet-hero","assetId":"tea-cabinet","location":[0,3.72,1.1],"rotationDegrees":[0,0,180],"scale":[1,1,1]},
+    {"id":"changeable-plaque-slot","assetId":"changeable-plaque","location":[0,-4.18,3.1],"rotationDegrees":[0,0,0],"scale":[1,1,1]},
+    {"id":"storyteller-platform-east","assetId":"storyteller-platform","location":[3.2,3.0,0.19],"rotationDegrees":[0,0,180],"scale":[1,1,1]}
+  ],
+  "productionCamera":{"location":[0,-11,2.4],"target":[0,1.2,1.8],"verticalFovDegrees":55}
+}
