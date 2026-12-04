@@ -3,8 +3,8 @@
   "roomId": "fenzhou-tavern",
   "function": {
     "status": "approved",
-    "approvedBy": "function-gate-preflight (human approval still required before Asset Gate)",
-    "approvedAt": "2026-12-04T00:30:00Z",
+    "approvedBy": "human-approved",
+    "approvedAt": "2026-12-04",
     "evidence": [
       "room-brief.json",
       "props.json",
@@ -16,15 +16,40 @@
       "masks/opening-contact-sheet.png"
     ],
     "strangestElement": "右后单侧雕花楼梯是有明确目的地的回廊连接，不是装饰假门；已在动线中标注。",
-    "notes": "确定性 Function Gate preflight passed; this package intentionally stops before any paid Meshy call and awaits human approval."
+    "notes": "Function Gate and the five independent asset reference images were explicitly approved by the human user in this conversation on 2026-12-04. Generation uses workbuddy-hunyuan3d / hunyuan3d with zero credit consumption and a zero credit ceiling. Meshy calls are prohibited. All 20 assets across the four rooms must remain independent. Submissions in this round: 0. Form Gate remains pending human approval.",
+    "approvalSource": "explicit-human-approval-in-this-conversation"
   },
   "form": {
     "status": "pending",
     "approvedBy": "",
     "approvedAt": "",
-    "evidence": [],
-    "strangestElement": "",
-    "notes": ""
+    "evidence": [
+      "fenzhou-tavern.blend",
+      "audit-report.json",
+      "form-preflight-report.json",
+      "geometry-verification.json",
+      "showcase-verification.json",
+      "final-report.json",
+      "renders/corner-nw.png",
+      "renders/corner-ne.png",
+      "renders/corner-sw.png",
+      "renders/corner-se.png",
+      "renders/ceiling-center-up.png",
+      "renders/ceiling-oblique-1.png",
+      "renders/ceiling-oblique-2.png",
+      "renders/hero-production-camera.png",
+      "renders/hero-with-keeper-showcase.png",
+      "renders/entrance-apron-detail.png",
+      "plans/floor-plan.png",
+      "plans/reflected-ceiling-plan.png",
+      "render-manifest.json",
+      "adapter-validate-form.json",
+      "renders/review-contact-sheet.png",
+      "renders/geometry-review-contact.png",
+      "validation-summary.json"
+    ],
+    "strangestElement": "南墙 D1 是贯通阈值的真 Boolean 开洞；左侧 L 形柜台与右后楼梯共同形成可读的到达/服务动线。",
+    "notes": "Technical preflight and independent Blender geometry, support, scale, camera, and showcase checks passed. Form Gate remains pending human visual review. Showcase characters are saved only in fenzhou-tavern-showcase.blend."
   },
   "runtime": {
     "status": "pending",

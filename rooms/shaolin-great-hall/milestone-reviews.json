@@ -3,8 +3,8 @@
   "roomId": "shaolin-great-hall",
   "function": {
     "status": "approved",
-    "approvedBy": "function-gate-preflight",
-    "approvedAt": "2026-12-03T15:30:00+08:00",
+    "approvedBy": "human-approved",
+    "approvedAt": "2026-12-04",
     "evidence": [
       "room-brief.json",
       "props.json",
@@ -17,7 +17,8 @@
       "masks/opening-contact-sheet.png"
     ],
     "strangestElement": "中央8m×8m战斗保留区在柱列和北端佛坛之间形成可读的空场；无未兑现的装饰承诺。",
-    "notes": "机器合同已满足；仅停留在 Function Gate，等待人工审批后方可进入 Asset Gate。"
+    "notes": "Function Gate and the five independent asset reference images were explicitly approved by the human user in this conversation on 2026-12-04. Generation uses workbuddy-hunyuan3d / hunyuan3d with zero credit consumption and a zero credit ceiling. Meshy calls are prohibited. All 20 assets across the four rooms must remain independent. Submissions in this round: 0. Generation status: waiting-daily-quota.",
+    "approvalSource": "explicit-human-approval-in-this-conversation"
   },
   "form": {
     "status": "pending",

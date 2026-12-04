@@ -2,13 +2,21 @@
   "schema": "game-room.prop-manifest.v1",
   "roomId": "water-curtain-cave",
   "generation": {
-    "provider": "meshy",
-    "apiModel": "meshy-5",
-    "pricingSource": "https://docs.meshy.ai/en/api/pricing",
-    "pricingVerifiedAt": "2026-12-04T00:40:00Z (preflight budget only; no submission)",
-    "creditsPerTexturedTask": 15,
-    "hardCreditCeiling": 75,
-    "maxChargedAttemptsPerAsset": 2
+    "provider": "workbuddy-hunyuan3d",
+    "apiModel": "hunyuan3d",
+    "creditsPerTexturedTask": 0,
+    "hardCreditCeiling": 0,
+    "maxChargedAttemptsPerAsset": 0,
+    "consumedCredits": 0,
+    "meshyCallsAllowed": false,
+    "assetMergingAllowed": false,
+    "independentAssetCount": 5,
+    "totalIndependentAssets": 20,
+    "submissionsThisRound": 0,
+    "decisionDate": "2026-12-04",
+    "approvalSource": "explicit-human-approval-in-this-conversation",
+    "status": "waiting-daily-quota",
+    "notes": "Explicit human approval in this conversation on 2026-12-04. Keep all 20 assets independent across the four rooms. Waiting for the daily WorkBuddy Hunyuan3D quota. Submissions in this round: 0. Meshy calls are prohibited."
   },
   "assets": [
     {
@@ -35,7 +43,9 @@
         "prompt": "Isolated single complete Ruyi Jingu Bang remnant staff fragment on a small stable collar, dark iron red-gold metal, full uncropped three-quarter view, pure white studio background, no room, no characters, no text, no watermark.",
         "generator": "OpenAI image_gen built-in",
         "approved": true,
-        "approvedBy": "function-gate-preflight"
+        "approvedBy": "human-approved",
+        "approvedAt": "2026-12-04",
+        "approvalSource": "explicit-human-approval-in-this-conversation"
       }
     },
     {
@@ -62,7 +72,9 @@
         "prompt": "Isolated single complete circular blue-green stone boss arena dais with shallow raised rim and radial channels, full uncropped three-quarter view, pure white background, no room, no characters, no text.",
         "generator": "OpenAI image_gen built-in",
         "approved": true,
-        "approvedBy": "function-gate-preflight"
+        "approvedBy": "human-approved",
+        "approvedAt": "2026-12-04",
+        "approvalSource": "explicit-human-approval-in-this-conversation"
       }
     },
     {
@@ -89,7 +101,9 @@
         "prompt": "Isolated single complete bronze ritual brazier on three sturdy legs, shallow bowl, dark bronze with restrained patina, pure white studio background, no flame, no room, no text.",
         "generator": "OpenAI image_gen built-in",
         "approved": true,
-        "approvedBy": "function-gate-preflight"
+        "approvedBy": "human-approved",
+        "approvedAt": "2026-12-04",
+        "approvalSource": "explicit-human-approval-in-this-conversation"
       }
     },
     {
@@ -116,7 +130,9 @@
         "prompt": "Isolated single complete natural cave stone guardian pillar with carved mask relief, full upright silhouette, charcoal limestone, pure white studio background, no room, no people, no text.",
         "generator": "OpenAI image_gen built-in",
         "approved": true,
-        "approvedBy": "function-gate-preflight"
+        "approvedBy": "human-approved",
+        "approvedAt": "2026-12-04",
+        "approvalSource": "explicit-human-approval-in-this-conversation"
       }
     },
     {
@@ -143,7 +159,9 @@
         "prompt": "Isolated single complete faceted thunder-jade talisman in a small stone cradle, dark jade with pale lightning veins, pure white studio background, no glow bloom, no room, no text.",
         "generator": "OpenAI image_gen built-in",
         "approved": true,
-        "approvedBy": "function-gate-preflight"
+        "approvedBy": "human-approved",
+        "approvedAt": "2026-12-04",
+        "approvalSource": "explicit-human-approval-in-this-conversation"
       }
     }
   ]

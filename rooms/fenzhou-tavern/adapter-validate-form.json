@@ -1,0 +1,24 @@
+{
+  "schema": "sansi-shanhe.room-gate-validation.v1",
+  "package": "D:\\Projects\\SansiShanhe\\rooms\\fenzhou-tavern",
+  "gate": "form",
+  "mode": "machine-preflight",
+  "humanFormApproval": "pending",
+  "passed": true,
+  "message": "PASS: form gate",
+  "errors": [],
+  "wave": {
+    "roomCount": 4,
+    "independentAssetCount": 20,
+    "verifiedAcceptedMeshCount": 5,
+    "provider": "workbuddy-hunyuan3d",
+    "creditPolicy": "integer-zero-only",
+    "meshyEvidenceScope": "generation and asset submission records in the four room manifests"
+  },
+  "upstream": {
+    "source": "C:\\Users\\zhang\\.codex\\plugins\\cache\\openai-curated-remote\\build-3d-game-rooms\\0.3.3\\skills\\build-3d-game-rooms\\scripts\\room_contracts.py",
+    "sha256": "f9a3a34183fa6f458723fbda3133ab32bcfad3b6675bcfa08212b8ff001a9e94",
+    "providerChecksReplaced": 5,
+    "formApprovalChecksDeferred": 2
+  }
+}

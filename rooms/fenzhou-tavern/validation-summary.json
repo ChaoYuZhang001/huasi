@@ -1,0 +1,168 @@
+{
+  "schema": "sansi-shanhe.form-validation-summary.v1",
+  "roomId": "fenzhou-tavern",
+  "reviewDate": "2026-12-04",
+  "status": "technical-preflight-passed-human-approval-pending",
+  "functionReviews": [
+    {
+      "roomId": "fenzhou-tavern",
+      "passed": true,
+      "message": "PASS: function gate",
+      "signoff": "human-approved"
+    },
+    {
+      "roomId": "sansi-teahouse",
+      "passed": true,
+      "message": "PASS: function gate",
+      "signoff": "human-approved"
+    },
+    {
+      "roomId": "shaolin-great-hall",
+      "passed": true,
+      "message": "PASS: function gate",
+      "signoff": "human-approved"
+    },
+    {
+      "roomId": "water-curtain-cave",
+      "passed": true,
+      "message": "PASS: function gate",
+      "signoff": "human-approved"
+    }
+  ],
+  "wave": {
+    "roomCount": 4,
+    "independentAssetCount": 20,
+    "verifiedAcceptedMeshCount": 5,
+    "provider": "workbuddy-hunyuan3d",
+    "creditPolicy": "integer-zero-only",
+    "meshyEvidenceScope": "generation and asset submission records in the four room manifests"
+  },
+  "officialValidator": {
+    "command": "python -B \"C:\\Users\\zhang\\.codex\\plugins\\cache\\openai-curated-remote\\build-3d-game-rooms\\0.3.3\\skills\\build-3d-game-rooms\\scripts\\validate_room.py\" rooms/fenzhou-tavern --gate form",
+    "passed": false,
+    "exitCode": 1,
+    "errors": [
+      "props.json: generation must use Meshy model meshy-5",
+      "props.json: current official Meshy pricing verification is required",
+      "props.json: positive creditsPerTexturedTask is required",
+      "props.json: hardCreditCeiling must be positive and no greater than the room credit budget",
+      "props.json: maxChargedAttemptsPerAsset must equal 2",
+      "Form gate: explicit approval is required",
+      "final-report.json: gates.form must be true"
+    ],
+    "providerPolicyFailures": 5,
+    "humanApprovalFailures": 2
+  },
+  "workbuddyAdapter": {
+    "command": "python -B tools/room-gates/validate_room.py rooms/fenzhou-tavern --gate form",
+    "passed": true,
+    "mode": "machine-preflight",
+    "message": "PASS: form gate",
+    "humanFormApproval": "pending",
+    "upstream": {
+      "source": "C:\\Users\\zhang\\.codex\\plugins\\cache\\openai-curated-remote\\build-3d-game-rooms\\0.3.3\\skills\\build-3d-game-rooms\\scripts\\room_contracts.py",
+      "sha256": "f9a3a34183fa6f458723fbda3133ab32bcfad3b6675bcfa08212b8ff001a9e94",
+      "providerChecksReplaced": 5,
+      "formApprovalChecksDeferred": 2
+    },
+    "implementationPublishedInThisPush": false
+  },
+  "strictFormValidation": {
+    "passed": false,
+    "exitCode": 1,
+    "errors": [
+      "strict validation requires dated human-approved Form signoff",
+      "Form gate: explicit approval is required",
+      "final-report.json: gates.form must be true"
+    ]
+  },
+  "adapterRegressionTests": {
+    "passed": true,
+    "testCount": 19,
+    "exitCode": 0
+  },
+  "sourceSyntaxChecks": {
+    "passed": true,
+    "fileCount": 6
+  },
+  "geometry": {
+    "passed": true,
+    "evidence": "geometry-verification.json"
+  },
+  "showcase": {
+    "passed": true,
+    "evidence": "showcase-verification.json"
+  },
+  "officialBlenderAudit": {
+    "executed": true,
+    "evidence": "audit-report.json",
+    "boundsIncludeExteriorBacking": true,
+    "interiorClearBoundsMeters": [
+      14,
+      10,
+      4.2
+    ]
+  },
+  "fileIntegrity": {
+    "requiredRenderCount": 9,
+    "supplementaryImageCount": 6,
+    "allPngDecoded": true,
+    "blendFiles": [
+      {
+        "path": "fenzhou-tavern.blend",
+        "bytes": 17314438,
+        "sha256": "5f65a31ba2569f3a7a07bcd0f1c004c053a57969d893a1082e41515f01c58930",
+        "mebibytes": 16.51,
+        "submittedInThisPush": false
+      },
+      {
+        "path": "fenzhou-tavern-showcase.blend",
+        "bytes": 22439351,
+        "sha256": "2e3d6dfbe173c2f1222115bca1bdc1e410dc2ff1cdf6b7dcd6630e9020a69b66",
+        "mebibytes": 21.4,
+        "submittedInThisPush": false
+      }
+    ]
+  },
+  "evidenceFiles": [
+    {
+      "path": "final-report.json",
+      "bytes": 6836,
+      "sha256": "ad8614ed375607185a922d802cf7907f9bf6f5240bfc8bc6d17faedd074969fc"
+    },
+    {
+      "path": "geometry-verification.json",
+      "bytes": 16030,
+      "sha256": "a02d3a3b5db75d2dbf92bd825552c5f97525a43c3b05631d077fd8ca8c60d959"
+    },
+    {
+      "path": "showcase-verification.json",
+      "bytes": 1291,
+      "sha256": "f5c52081281d10d940a56271db7df29e7a9c5eaebfc8e83a7e4da9a782a383a9"
+    },
+    {
+      "path": "form-preflight-report.json",
+      "bytes": 15373,
+      "sha256": "596fa3e34d9323f9198e78ce841cf377e8548ef0e84c0e0146f25db4a1b88ebd"
+    },
+    {
+      "path": "audit-report.json",
+      "bytes": 1924,
+      "sha256": "2fc6465af7efa0a5524bd535992f7879c318601e94501bc6758b5cee40791832"
+    },
+    {
+      "path": "render-manifest.json",
+      "bytes": 10288,
+      "sha256": "1707863d9e8bdc46b257fd5670f14a1214808d504f7ad212a03c9dd83e68e2ae"
+    }
+  ],
+  "reviewStatus": {
+    "function": "human-approved",
+    "form": "pending",
+    "runtime": "pending"
+  },
+  "confidence": {
+    "technicalEvidence": "high",
+    "visualApproval": "pending-human-review"
+  }
+}

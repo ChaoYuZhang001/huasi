@@ -2,13 +2,20 @@
   "schema": "game-room.prop-manifest.v1",
   "roomId": "fenzhou-tavern",
   "generation": {
-    "provider": "meshy",
-    "apiModel": "meshy-5",
-    "pricingSource": "https://docs.meshy.ai/en/api/pricing",
-    "pricingVerifiedAt": "2026-12-04T00:30:00Z (preflight budget only; no submission)",
-    "creditsPerTexturedTask": 15,
-    "hardCreditCeiling": 75,
-    "maxChargedAttemptsPerAsset": 2
+    "provider": "workbuddy-hunyuan3d",
+    "apiModel": "hunyuan3d",
+    "creditsPerTexturedTask": 0,
+    "hardCreditCeiling": 0,
+    "maxChargedAttemptsPerAsset": 0,
+    "consumedCredits": 0,
+    "meshyCallsAllowed": false,
+    "assetMergingAllowed": false,
+    "independentAssetCount": 5,
+    "totalIndependentAssets": 20,
+    "submissionsThisRound": 0,
+    "decisionDate": "2026-12-04",
+    "approvalSource": "explicit-human-approval-in-this-conversation",
+    "notes": "Explicit human approval in this conversation on 2026-12-04. Keep all 20 assets independent across the four rooms. Existing accepted meshes remain the recorded generation evidence. Submissions in this round: 0. Meshy calls are prohibited."
   },
   "assets": [
     {
@@ -17,8 +24,8 @@
       "description": "L-shaped aged elm counter with raised serving lip, stable floor footprint and visible rear joinery.",
       "class": "hero",
       "dimensionsMeters": [
-        3.8,
-        1.6,
+        2.198392522295706,
+        1.6800702056739847,
         1.1
       ],
       "attachmentFace": "floor",
@@ -35,7 +42,9 @@
         "prompt": "Isolated single L-shaped old Shanxi tavern wooden counter on pure white, full uncropped silhouette, three-quarter view, aged dark red-brown elm, no room/no text/no watermark.",
         "generator": "OpenAI image_gen built-in",
         "approved": true,
-        "approvedBy": "function-gate-preflight"
+        "approvedBy": "human-approved",
+        "approvedAt": "2026-12-04",
+        "approvalSource": "explicit-human-approval-in-this-conversation"
       },
       "acceptedMesh": {
         "path": "assets/tavern-counter.glb",
@@ -51,7 +60,14 @@
           "trisAfter": 47999,
           "glbMB": 3.52
         }
-      ]
+      ],
+      "sourceDimensionsMeters": [
+        3.7999281883239746,
+        2.9040064811706543,
+        1.901353359222412
+      ],
+      "scalePolicy": "uniform-height",
+      "uniformScale": 0.5785352810220726
     },
     {
       "id": "ba-xian-table",
@@ -59,8 +75,8 @@
       "description": "Square traditional hardwood dining table with four sturdy legs and clear top surface for service props.",
       "class": "reusable",
       "dimensionsMeters": [
-        1.5,
-        1.5,
+        1.0167625682961157,
+        1.0332268867078302,
         0.78
       ],
       "attachmentFace": "floor",
@@ -77,7 +93,9 @@
         "prompt": "Isolated single square Chinese ba-xian dining table, full uncropped object on pure white, three-quarter view, warm dark timber, no chairs/no dishes/no text.",
         "generator": "OpenAI image_gen built-in",
         "approved": true,
-        "approvedBy": "function-gate-preflight"
+        "approvedBy": "human-approved",
+        "approvedAt": "2026-12-04",
+        "approvalSource": "explicit-human-approval-in-this-conversation"
       },
       "acceptedMesh": {
         "path": "assets/ba-xian-table.glb",
@@ -93,7 +111,14 @@
           "trisAfter": 21999,
           "glbMB": 2.65
         }
-      ]
+      ],
+      "sourceDimensionsMeters": [
+        1.4759883880615234,
+        1.4998888969421387,
+        1.1322908401489258
+      ],
+      "scalePolicy": "uniform-height",
+      "uniformScale": 0.6888689481029535
     },
     {
       "id": "shanxi-wine-jar",
@@ -101,8 +126,8 @@
       "description": "Single squat matte amber-brown ceramic jar with red cloth seal and cord; instanced across three shelf levels.",
       "class": "reusable",
       "dimensionsMeters": [
-        0.42,
-        0.42,
+        0.4680424201789471,
+        0.4699159025578187,
         0.58
       ],
       "attachmentFace": "floor",
@@ -119,7 +144,9 @@
         "prompt": "Isolated single Shanxi ceramic wine jar with red cloth-sealed mouth on pure white, complete stable silhouette, no text/no label/no shelf.",
         "generator": "OpenAI image_gen built-in",
         "approved": true,
-        "approvedBy": "function-gate-preflight"
+        "approvedBy": "human-approved",
+        "approvedAt": "2026-12-04",
+        "approvalSource": "explicit-human-approval-in-this-conversation"
       },
       "acceptedMesh": {
         "path": "assets/shanxi-wine-jar.glb",
@@ -135,7 +162,14 @@
           "trisAfter": 11999,
           "glbMB": 2.37
         }
-      ]
+      ],
+      "sourceDimensionsMeters": [
+        0.4680972397327423,
+        0.4699709415435791,
+        0.5800679326057434
+      ],
+      "scalePolicy": "uniform-height",
+      "uniformScale": 0.9998828885343855
     },
     {
       "id": "celadon-service",
@@ -143,8 +177,8 @@
       "description": "One stable celadon tray with two cups and one pouring vessel fused as a single service prop.",
       "class": "reusable",
       "dimensionsMeters": [
-        0.48,
-        0.32,
+        0.3285908094672527,
+        0.3286781925856995,
         0.18
       ],
       "attachmentFace": "floor",
@@ -161,7 +195,9 @@
         "prompt": "Isolated single celadon drinking service set on pure white, one tray with two cups and one pouring vessel, full readable depth, no text/no room.",
         "generator": "OpenAI image_gen built-in",
         "approved": true,
-        "approvedBy": "function-gate-preflight"
+        "approvedBy": "human-approved",
+        "approvedAt": "2026-12-04",
+        "approvalSource": "explicit-human-approval-in-this-conversation"
       },
       "acceptedMesh": {
         "path": "assets/celadon-service.glb",
@@ -177,7 +213,14 @@
           "trisAfter": 17999,
           "glbMB": 0.96
         }
-      ]
+      ],
+      "sourceDimensionsMeters": [
+        0.47987115383148193,
+        0.47999876737594604,
+        0.2628704309463501
+      ],
+      "scalePolicy": "uniform-height",
+      "uniformScale": 0.6847479929636386
     },
     {
       "id": "palace-lantern",
@@ -185,9 +228,9 @@
       "description": "Single carved-wood pendant palace lantern with visible canopy and suspension chain; decorative hero lighting module.",
       "class": "reusable",
       "dimensionsMeters": [
-        0.72,
-        0.72,
-        1.05
+        0.4186039474428234,
+        0.427132976508053,
+        1.25
       ],
       "attachmentFace": "ceiling",
       "semanticFront": "negative-z",
@@ -203,7 +246,9 @@
         "prompt": "Isolated single warm palace lantern pendant with chain and canopy on pure white, complete uncropped silhouette, unlit, no room/no text.",
         "generator": "OpenAI image_gen built-in",
         "approved": true,
-        "approvedBy": "function-gate-preflight"
+        "approvedBy": "human-approved",
+        "approvedAt": "2026-12-04",
+        "approvalSource": "explicit-human-approval-in-this-conversation"
       },
       "acceptedMesh": {
         "path": "assets/palace-lantern.glb",
@@ -219,7 +264,14 @@
           "trisAfter": 26000,
           "glbMB": 3.37
         }
-      ]
+      ],
+      "sourceDimensionsMeters": [
+        0.35158658027648926,
+        0.3587501347064972,
+        1.0498783588409424
+      ],
+      "scalePolicy": "uniform-height",
+      "uniformScale": 1.190614121601659
     }
   ]
 }

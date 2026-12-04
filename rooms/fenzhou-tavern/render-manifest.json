@@ -1,0 +1,401 @@
+{
+  "schema": "sansi-shanhe.form-render-manifest.v1",
+  "roomId": "fenzhou-tavern",
+  "reviewDate": "2026-12-04",
+  "humanFormApproval": "pending",
+  "captureType": "offline-Blender-Cycles-render",
+  "renderer": {
+    "executable": "D:/Tools/Blender 5.3/blender.exe",
+    "engine": "CYCLES",
+    "computeDeviceType": "OPTIX",
+    "devices": [
+      "NVIDIA GeForce RTX 4060"
+    ],
+    "samples": 48,
+    "denoiser": "OPENIMAGEDENOISE",
+    "maximumConcurrentBlenderProcesses": 1
+  },
+  "requiredRenders": [
+    {
+      "path": "renders/corner-nw.png",
+      "bytes": 1018191,
+      "sha256": "bf3ce0c7dd71fa2e67ceb5c5f0eac69a60574385df8db24c590199cd6ec7bc3c",
+      "resolution": [
+        1280,
+        720
+      ],
+      "mode": "RGB",
+      "camera": {
+        "path": "renders/corner-nw.png",
+        "resolution": [
+          1280,
+          720
+        ],
+        "camera": "FormReviewCamera",
+        "location": [
+          0.75,
+          9.149999618530273,
+          3.549999952316284
+        ],
+        "rotationEuler": [
+          1.3074814081192017,
+          5.9481344294454175e-08,
+          -2.210446357727051
+        ],
+        "horizontalFovDegrees": 120.00000333930423,
+        "samples": 48,
+        "denoiser": "OPENIMAGEDENOISE",
+        "device": "OPTIX"
+      }
+    },
+    {
+      "path": "renders/corner-ne.png",
+      "bytes": 1049422,
+      "sha256": "0bfb2d11ce32e242abf20717bfc5ec091a2dfcb0ae30f14dee03e3b14350b01a",
+      "resolution": [
+        1280,
+        720
+      ],
+      "mode": "RGB",
+      "camera": {
+        "path": "renders/corner-ne.png",
+        "resolution": [
+          1280,
+          720
+        ],
+        "camera": "FormReviewCamera",
+        "location": [
+          13.0,
+          9.149999618530273,
+          3.549999952316284
+        ],
+        "rotationEuler": [
+          1.3009012937545776,
+          5.8423907489668636e-08,
+          2.2301063537597656
+        ],
+        "horizontalFovDegrees": 120.00000333930423,
+        "samples": 48,
+        "denoiser": "OPENIMAGEDENOISE",
+        "device": "OPTIX"
+      }
+    },
+    {
+      "path": "renders/corner-sw.png",
+      "bytes": 1065247,
+      "sha256": "4c6594c8611fd1230a60057f8f252c3e6c1c6856234e46c897e9602c958c7b02",
+      "resolution": [
+        1280,
+        720
+      ],
+      "mode": "RGB",
+      "camera": {
+        "path": "renders/corner-sw.png",
+        "resolution": [
+          1280,
+          720
+        ],
+        "camera": "FormReviewCamera",
+        "location": [
+          1.0499999523162842,
+          1.149999976158142,
+          1.9500000476837158
+        ],
+        "rotationEuler": [
+          1.5707963705062866,
+          3.7022729770797014e-08,
+          -0.9964914917945862
+        ],
+        "horizontalFovDegrees": 120.00000333930423,
+        "samples": 48,
+        "denoiser": "OPENIMAGEDENOISE",
+        "device": "OPTIX"
+      }
+    },
+    {
+      "path": "renders/corner-se.png",
+      "bytes": 1035177,
+      "sha256": "40810859d1935ca04ac35bf8cbd9423a03876d2f9b54beb9cd4ec7848a8b9d88",
+      "resolution": [
+        1280,
+        720
+      ],
+      "mode": "RGB",
+      "camera": {
+        "path": "renders/corner-se.png",
+        "resolution": [
+          1280,
+          720
+        ],
+        "camera": "FormReviewCamera",
+        "location": [
+          12.949999809265137,
+          1.149999976158142,
+          1.9500000476837158
+        ],
+        "rotationEuler": [
+          1.5707963705062866,
+          -3.7022729770797014e-08,
+          0.9964914917945862
+        ],
+        "horizontalFovDegrees": 120.00000333930423,
+        "samples": 48,
+        "denoiser": "OPENIMAGEDENOISE",
+        "device": "OPTIX"
+      }
+    },
+    {
+      "path": "renders/ceiling-center-up.png",
+      "bytes": 848371,
+      "sha256": "f95d1f2cbf707e41e3b881620859dbc910f626fc4ac054eafb92ddd2e6e67ff6",
+      "resolution": [
+        1280,
+        720
+      ],
+      "mode": "RGB",
+      "camera": {
+        "path": "renders/ceiling-center-up.png",
+        "resolution": [
+          1280,
+          720
+        ],
+        "camera": "FormReviewCamera",
+        "location": [
+          7.0,
+          5.0,
+          0.5
+        ],
+        "rotationEuler": [
+          8.742277657347586e-08,
+          3.1415927410125732,
+          -8.742277657347586e-08
+        ],
+        "horizontalFovDegrees": 126.86990322915143,
+        "samples": 48,
+        "denoiser": "OPENIMAGEDENOISE",
+        "device": "OPTIX"
+      }
+    },
+    {
+      "path": "renders/ceiling-oblique-1.png",
+      "bytes": 1077559,
+      "sha256": "c0e98a268e4838a9e3e6f3618506ba855f4e9c7733f396f7faa0537fd5be90ec",
+      "resolution": [
+        1280,
+        720
+      ],
+      "mode": "RGB",
+      "camera": {
+        "path": "renders/ceiling-oblique-1.png",
+        "resolution": [
+          1280,
+          720
+        ],
+        "camera": "FormReviewCamera",
+        "location": [
+          3.0,
+          2.0,
+          1.350000023841858
+        ],
+        "rotationEuler": [
+          1.9652281999588013,
+          -3.714417218247945e-08,
+          -0.8379813432693481
+        ],
+        "horizontalFovDegrees": 100.38885683585096,
+        "samples": 48,
+        "denoiser": "OPENIMAGEDENOISE",
+        "device": "OPTIX"
+      }
+    },
+    {
+      "path": "renders/ceiling-oblique-2.png",
+      "bytes": 1089271,
+      "sha256": "62992dd05363a4991a481fa9c748f28ae260b88a5d70de3e6164d47930747f98",
+      "resolution": [
+        1280,
+        720
+      ],
+      "mode": "RGB",
+      "camera": {
+        "path": "renders/ceiling-oblique-2.png",
+        "resolution": [
+          1280,
+          720
+        ],
+        "camera": "FormReviewCamera",
+        "location": [
+          11.0,
+          8.0,
+          1.350000023841858
+        ],
+        "rotationEuler": [
+          1.9652281999588013,
+          -2.7006374025972946e-08,
+          2.3036115169525146
+        ],
+        "horizontalFovDegrees": 100.38885683585096,
+        "samples": 48,
+        "denoiser": "OPENIMAGEDENOISE",
+        "device": "OPTIX"
+      }
+    },
+    {
+      "path": "renders/hero-production-camera.png",
+      "bytes": 2351748,
+      "sha256": "4dac1c918237a62654921536e2a6cfbe173bb87598fc9ae4b2291e654f4d7d61",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mode": "RGB",
+      "camera": {
+        "path": "renders/hero-production-camera.png",
+        "resolution": [
+          1920,
+          1080
+        ],
+        "camera": "HeroProductionCamera",
+        "location": [
+          7.0,
+          0.6499999761581421,
+          1.7599999904632568
+        ],
+        "rotationEuler": [
+          1.5940232276916504,
+          -8.067191359373282e-11,
+          0.07751431316137314
+        ],
+        "horizontalFovDegrees": 98.53578553289148,
+        "samples": 48,
+        "denoiser": "OPENIMAGEDENOISE",
+        "device": "OPTIX"
+      }
+    },
+    {
+      "path": "renders/hero-with-keeper-showcase.png",
+      "bytes": 2338779,
+      "sha256": "720c472349055cc3779bbefb88194345f00fe7ae9b8d62e1b718705cadd618e7",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "mode": "RGB",
+      "camera": {
+        "path": "renders/hero-with-keeper-showcase.png",
+        "resolution": [
+          1920,
+          1080
+        ],
+        "camera": "ShowcaseCamera",
+        "location": [
+          7.0,
+          0.8999999761581421,
+          1.649999976158142
+        ],
+        "rotationEuler": [
+          1.551934003829956,
+          6.201945268458076e-08,
+          0.6246355772018433
+        ],
+        "horizontalFovDegrees": 71.50777759085639,
+        "samples": 48,
+        "denoiser": "OPENIMAGEDENOISE",
+        "device": "OPTIX"
+      }
+    }
+  ],
+  "supplementaryImages": [
+    {
+      "path": "renders/entrance-apron-detail.png",
+      "bytes": 1347017,
+      "sha256": "2336027a2bd3f9ac59be472431faed2faabe2f0aab2f66013fec9b62e08ca028",
+      "resolution": [
+        1440,
+        900
+      ]
+    },
+    {
+      "path": "renders/audit-view.png",
+      "bytes": 173907,
+      "sha256": "8d7ae2f6f5e54c84f0f2f7d61f2499d9638ca6c3b76d938f0a42fe69d127c558",
+      "resolution": [
+        640,
+        360
+      ]
+    },
+    {
+      "path": "renders/review-contact-sheet.png",
+      "bytes": 1879166,
+      "sha256": "3a803487947cd22f02bfc0d58ecfe577a56d8767a07f184bf09d693b2821f78b",
+      "resolution": [
+        2560,
+        800
+      ]
+    },
+    {
+      "path": "renders/geometry-review-contact.png",
+      "bytes": 667972,
+      "sha256": "70876102a8ac5ef1d09fb3203bc4d06f785e530ca4a6e230cedb2b84c0f740f3",
+      "resolution": [
+        1400,
+        1000
+      ]
+    },
+    {
+      "path": "plans/floor-plan.png",
+      "bytes": 781599,
+      "sha256": "ce96ba34e2a1fb41be6e1d75bc2896314f2a7ba090f9412db999e18ce4591a1a",
+      "resolution": [
+        1400,
+        1100
+      ]
+    },
+    {
+      "path": "plans/reflected-ceiling-plan.png",
+      "bytes": 841339,
+      "sha256": "88b1a8422220c648bed37798f272d95e0f4369355965839e50bbf04d44b43407",
+      "resolution": [
+        1400,
+        1100
+      ]
+    }
+  ],
+  "localBlendFiles": [
+    {
+      "path": "fenzhou-tavern.blend",
+      "bytes": 17314438,
+      "sha256": "5f65a31ba2569f3a7a07bcd0f1c004c053a57969d893a1082e41515f01c58930",
+      "mebibytes": 16.51,
+      "submittedInThisPush": false
+    },
+    {
+      "path": "fenzhou-tavern-showcase.blend",
+      "bytes": 22439351,
+      "sha256": "2e3d6dfbe173c2f1222115bca1bdc1e410dc2ff1cdf6b7dcd6630e9020a69b66",
+      "mebibytes": 21.4,
+      "submittedInThisPush": false
+    }
+  ],
+  "localSourceFiles": [
+    {
+      "path": "form_gate_build.py",
+      "sha256": "f8076200c6c848a5e060cbda0c1bcf3151d1baa8e09c538fa022fc658d19bbb3",
+      "submittedInThisPush": false
+    },
+    {
+      "path": "verify_form_geometry.py",
+      "sha256": "9163767aefefb5e5671b2faaae07e0dd80070eb51f68d442272aa001f593a24f",
+      "submittedInThisPush": false
+    },
+    {
+      "path": "verify_showcase.py",
+      "sha256": "796691f31d49531de421390a66e33591eca4e6778b444716756340db07c76f48",
+      "submittedInThisPush": false
+    }
+  ],
+  "reviewNotes": [
+    "The showcase uses a separate scene file. The main blend contains zero character objects and zero armature datablocks.",
+    "Form human approval is pending. Runtime export has not been performed."
+  ]
+}

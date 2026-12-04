@@ -1,0 +1,653 @@
+{
+  "schema": "game-room.workbuddy-form-preflight.v2",
+  "roomId": "fenzhou-tavern",
+  "provider": "workbuddy-hunyuan3d",
+  "paidApiCalls": 0,
+  "consumedCredits": 0,
+  "devices": [
+    "NVIDIA GeForce RTX 4060"
+  ],
+  "samples": 48,
+  "denoiser": "OPENIMAGEDENOISE",
+  "instanceCount": 17,
+  "sources": {
+    "tavern-counter": {
+      "sourceDimensionsMeters": [
+        3.7999281883239746,
+        2.9040064811706543,
+        1.901353359222412
+      ],
+      "uniformScale": 0.5785352810220726,
+      "placedDimensionsMeters": [
+        2.198392522295706,
+        1.6800702056739847,
+        1.1
+      ],
+      "sha256": "3c642ba1f9b5173d233149670e2ecdd297e26bd17b6f7c60d9ddc0981c0008e7"
+    },
+    "ba-xian-table": {
+      "sourceDimensionsMeters": [
+        1.4759883880615234,
+        1.4998888969421387,
+        1.1322908401489258
+      ],
+      "uniformScale": 0.6888689481029535,
+      "placedDimensionsMeters": [
+        1.0167625682961157,
+        1.0332268867078302,
+        0.78
+      ],
+      "sha256": "1ef78ca99205bc2243073cca09a4a92bec2affbdf82c48dea9f5233b2756f41b"
+    },
+    "shanxi-wine-jar": {
+      "sourceDimensionsMeters": [
+        0.4680972397327423,
+        0.4699709415435791,
+        0.5800679326057434
+      ],
+      "uniformScale": 0.9998828885343855,
+      "placedDimensionsMeters": [
+        0.4680424201789471,
+        0.4699159025578187,
+        0.58
+      ],
+      "sha256": "5fd47f375057eeab851ba102fd1dd71be3bd41d27f98024001eafadc51cb1dda"
+    },
+    "celadon-service": {
+      "sourceDimensionsMeters": [
+        0.47987115383148193,
+        0.47999876737594604,
+        0.2628704309463501
+      ],
+      "uniformScale": 0.6847479929636386,
+      "placedDimensionsMeters": [
+        0.3285908094672527,
+        0.3286781925856995,
+        0.18
+      ],
+      "sha256": "89a629cb0094efe30627592cc7d2e780aea13d11a020605641c0e6d22aa343f4"
+    },
+    "palace-lantern": {
+      "sourceDimensionsMeters": [
+        0.35158658027648926,
+        0.3587501347064972,
+        1.0498783588409424
+      ],
+      "uniformScale": 1.190614121601659,
+      "placedDimensionsMeters": [
+        0.4186039474428234,
+        0.427132976508053,
+        1.25
+      ],
+      "sha256": "eb6123bce0d0ec734a16cbfceec0334b026d41f10feedf0203cbf0baedbb441a"
+    }
+  },
+  "booleans": [
+    {
+      "id": "D1",
+      "wall": "SHELL_wall-south",
+      "solver": "EXACT",
+      "operation": "DIFFERENCE",
+      "applied": true,
+      "dimensionsMeters": [
+        3.2,
+        3.0
+      ],
+      "nonManifoldEdges": 0
+    },
+    {
+      "id": "W1",
+      "wall": "SHELL_wall-west",
+      "solver": "EXACT",
+      "operation": "DIFFERENCE",
+      "applied": true,
+      "dimensionsMeters": [
+        2.4,
+        1.8
+      ],
+      "nonManifoldEdges": 0
+    },
+    {
+      "id": "W2",
+      "wall": "SHELL_wall-east",
+      "solver": "EXACT",
+      "operation": "DIFFERENCE",
+      "applied": true,
+      "dimensionsMeters": [
+        2.4,
+        1.8
+      ],
+      "nonManifoldEdges": 0
+    }
+  ],
+  "support": {
+    "counter-01": {
+      "support": "floor",
+      "contactGapMeters": -0.0005000000237487257,
+      "overSupport": true,
+      "passed": true,
+      "bounds": {
+        "min": [
+          1.2008037567138672,
+          4.059965133666992,
+          -0.0005000000237487257
+        ],
+        "max": [
+          3.399196147918701,
+          5.740035057067871,
+          1.0994999408721924
+        ]
+      },
+      "uniformScale": 0.5785352810220726
+    },
+    "table-01": {
+      "support": "floor",
+      "contactGapMeters": -0.0005000000237487257,
+      "overSupport": true,
+      "passed": true,
+      "bounds": {
+        "min": [
+          5.491618633270264,
+          2.6833865642547607,
+          -0.0005000000237487257
+        ],
+        "max": [
+          6.508381366729736,
+          3.716613531112671,
+          0.7794999480247498
+        ]
+      },
+      "uniformScale": 0.6888689481029535
+    },
+    "table-02": {
+      "support": "floor",
+      "contactGapMeters": -0.0005000000237487257,
+      "overSupport": true,
+      "passed": true,
+      "bounds": {
+        "min": [
+          9.091619491577148,
+          2.6833865642547607,
+          -0.0005000000237487257
+        ],
+        "max": [
+          10.108381271362305,
+          3.716613531112671,
+          0.7794999480247498
+        ]
+      },
+      "uniformScale": 0.6888689481029535
+    },
+    "table-03": {
+      "support": "floor",
+      "contactGapMeters": -0.0005000000237487257,
+      "overSupport": true,
+      "passed": true,
+      "bounds": {
+        "min": [
+          7.091618537902832,
+          6.283386707305908,
+          -0.0005000000237487257
+        ],
+        "max": [
+          8.108381271362305,
+          7.316613674163818,
+          0.7794999480247498
+        ]
+      },
+      "uniformScale": 0.6888689481029535
+    },
+    "jar-01": {
+      "support": "shelf-1",
+      "contactGapMeters": -0.000500023365020752,
+      "overSupport": true,
+      "passed": true,
+      "bounds": {
+        "min": [
+          1.7659788131713867,
+          6.565042018890381,
+          0.8395000100135803
+        ],
+        "max": [
+          2.2340211868286133,
+          7.034958362579346,
+          1.4194999933242798
+        ]
+      },
+      "uniformScale": 0.9998828885343855
+    },
+    "jar-02": {
+      "support": "shelf-1",
+      "contactGapMeters": -0.000500023365020752,
+      "overSupport": true,
+      "passed": true,
+      "bounds": {
+        "min": [
+          2.365978717803955,
+          6.565042018890381,
+          0.8395000100135803
+        ],
+        "max": [
+          2.8340210914611816,
+          7.034958362579346,
+          1.4194999933242798
+        ]
+      },
+      "uniformScale": 0.9998828885343855
+    },
+    "jar-03": {
+      "support": "shelf-2",
+      "contactGapMeters": -0.0004999637603759766,
+      "overSupport": true,
+      "passed": true,
+      "bounds": {
+        "min": [
+          1.7659788131713867,
+          6.565042018890381,
+          1.5095000267028809
+        ],
+        "max": [
+          2.2340211868286133,
+          7.034958362579346,
+          2.0894999504089355
+        ]
+      },
+      "uniformScale": 0.9998828885343855
+    },
+    "jar-04": {
+      "support": "shelf-2",
+      "contactGapMeters": -0.0004999637603759766,
+      "overSupport": true,
+      "passed": true,
+      "bounds": {
+        "min": [
+          2.365978717803955,
+          6.565042018890381,
+          1.5095000267028809
+        ],
+        "max": [
+          2.8340210914611816,
+          7.034958362579346,
+          2.0894999504089355
+        ]
+      },
+      "uniformScale": 0.9998828885343855
+    },
+    "jar-05": {
+      "support": "shelf-3",
+      "contactGapMeters": -0.0004999637603759766,
+      "overSupport": true,
+      "passed": true,
+      "bounds": {
+        "min": [
+          1.7659788131713867,
+          6.565042018890381,
+          2.179500102996826
+        ],
+        "max": [
+          2.2340211868286133,
+          7.034958362579346,
+          2.759500026702881
+        ]
+      },
+      "uniformScale": 0.9998828885343855
+    },
+    "jar-06": {
+      "support": "shelf-3",
+      "contactGapMeters": -0.0004999637603759766,
+      "overSupport": true,
+      "passed": true,
+      "bounds": {
+        "min": [
+          2.365978717803955,
+          6.565042018890381,
+          2.179500102996826
+        ],
+        "max": [
+          2.8340210914611816,
+          7.034958362579346,
+          2.759500026702881
+        ]
+      },
+      "uniformScale": 0.9998828885343855
+    },
+    "service-01": {
+      "support": "table-01",
+      "contactGapMeters": -0.000500023365020752,
+      "overSupport": true,
+      "passed": true,
+      "bounds": {
+        "min": [
+          5.835704803466797,
+          3.035660982131958,
+          0.778999924659729
+        ],
+        "max": [
+          6.164295196533203,
+          3.3643391132354736,
+          0.9589998722076416
+        ]
+      },
+      "uniformScale": 0.6847479929636386
+    },
+    "service-02": {
+      "support": "table-02",
+      "contactGapMeters": -0.000500023365020752,
+      "overSupport": true,
+      "passed": true,
+      "bounds": {
+        "min": [
+          9.435705184936523,
+          3.035660982131958,
+          0.778999924659729
+        ],
+        "max": [
+          9.76429557800293,
+          3.3643391132354736,
+          0.9589998722076416
+        ]
+      },
+      "uniformScale": 0.6847479929636386
+    },
+    "service-03": {
+      "support": "table-03",
+      "contactGapMeters": -0.000500023365020752,
+      "overSupport": true,
+      "passed": true,
+      "bounds": {
+        "min": [
+          7.435704708099365,
+          6.6356611251831055,
+          0.778999924659729
+        ],
+        "max": [
+          7.7642951011657715,
+          6.964339256286621,
+          0.9589998722076416
+        ]
+      },
+      "uniformScale": 0.6847479929636386
+    },
+    "lantern-01": {
+      "support": "suspension",
+      "contactGapMeters": -3.814697269177714e-08,
+      "overSupport": true,
+      "passed": true,
+      "bounds": {
+        "min": [
+          4.5906982421875,
+          4.3864336013793945,
+          2.7100000381469727
+        ],
+        "max": [
+          5.009302139282227,
+          4.813566207885742,
+          3.9600000381469727
+        ]
+      },
+      "uniformScale": 1.190614121601659
+    },
+    "lantern-02": {
+      "support": "suspension",
+      "contactGapMeters": -3.814697269177714e-08,
+      "overSupport": true,
+      "passed": true,
+      "bounds": {
+        "min": [
+          8.5906982421875,
+          4.3864336013793945,
+          2.7100000381469727
+        ],
+        "max": [
+          9.009302139282227,
+          4.813566207885742,
+          3.9600000381469727
+        ]
+      },
+      "uniformScale": 1.190614121601659
+    },
+    "lantern-03": {
+      "support": "suspension",
+      "contactGapMeters": -3.814697269177714e-08,
+      "overSupport": true,
+      "passed": true,
+      "bounds": {
+        "min": [
+          5.690698146820068,
+          6.8864336013793945,
+          2.7100000381469727
+        ],
+        "max": [
+          6.109302043914795,
+          7.313566207885742,
+          3.9600000381469727
+        ]
+      },
+      "uniformScale": 1.190614121601659
+    },
+    "lantern-04": {
+      "support": "suspension",
+      "contactGapMeters": -3.814697269177714e-08,
+      "overSupport": true,
+      "passed": true,
+      "bounds": {
+        "min": [
+          8.790698051452637,
+          6.8864336013793945,
+          2.7100000381469727
+        ],
+        "max": [
+          9.209301948547363,
+          7.313566207885742,
+          3.9600000381469727
+        ]
+      },
+      "uniformScale": 1.190614121601659
+    }
+  },
+  "nonManifoldShell": {},
+  "instanceCollisions": [],
+  "renders": [
+    {
+      "path": "renders/corner-nw.png",
+      "resolution": [
+        1280,
+        720
+      ],
+      "camera": "FormReviewCamera",
+      "location": [
+        0.75,
+        9.149999618530273,
+        3.549999952316284
+      ],
+      "rotationEuler": [
+        1.3074814081192017,
+        5.9481344294454175e-08,
+        -2.210446357727051
+      ],
+      "horizontalFovDegrees": 120.00000333930423,
+      "samples": 48,
+      "denoiser": "OPENIMAGEDENOISE",
+      "device": "OPTIX"
+    },
+    {
+      "path": "renders/corner-ne.png",
+      "resolution": [
+        1280,
+        720
+      ],
+      "camera": "FormReviewCamera",
+      "location": [
+        13.0,
+        9.149999618530273,
+        3.549999952316284
+      ],
+      "rotationEuler": [
+        1.3009012937545776,
+        5.8423907489668636e-08,
+        2.2301063537597656
+      ],
+      "horizontalFovDegrees": 120.00000333930423,
+      "samples": 48,
+      "denoiser": "OPENIMAGEDENOISE",
+      "device": "OPTIX"
+    },
+    {
+      "path": "renders/corner-sw.png",
+      "resolution": [
+        1280,
+        720
+      ],
+      "camera": "FormReviewCamera",
+      "location": [
+        1.0499999523162842,
+        1.149999976158142,
+        1.9500000476837158
+      ],
+      "rotationEuler": [
+        1.5707963705062866,
+        3.7022729770797014e-08,
+        -0.9964914917945862
+      ],
+      "horizontalFovDegrees": 120.00000333930423,
+      "samples": 48,
+      "denoiser": "OPENIMAGEDENOISE",
+      "device": "OPTIX"
+    },
+    {
+      "path": "renders/corner-se.png",
+      "resolution": [
+        1280,
+        720
+      ],
+      "camera": "FormReviewCamera",
+      "location": [
+        12.949999809265137,
+        1.149999976158142,
+        1.9500000476837158
+      ],
+      "rotationEuler": [
+        1.5707963705062866,
+        -3.7022729770797014e-08,
+        0.9964914917945862
+      ],
+      "horizontalFovDegrees": 120.00000333930423,
+      "samples": 48,
+      "denoiser": "OPENIMAGEDENOISE",
+      "device": "OPTIX"
+    },
+    {
+      "path": "renders/ceiling-center-up.png",
+      "resolution": [
+        1280,
+        720
+      ],
+      "camera": "FormReviewCamera",
+      "location": [
+        7.0,
+        5.0,
+        0.5
+      ],
+      "rotationEuler": [
+        8.742277657347586e-08,
+        3.1415927410125732,
+        -8.742277657347586e-08
+      ],
+      "horizontalFovDegrees": 126.86990322915143,
+      "samples": 48,
+      "denoiser": "OPENIMAGEDENOISE",
+      "device": "OPTIX"
+    },
+    {
+      "path": "renders/ceiling-oblique-1.png",
+      "resolution": [
+        1280,
+        720
+      ],
+      "camera": "FormReviewCamera",
+      "location": [
+        3.0,
+        2.0,
+        1.350000023841858
+      ],
+      "rotationEuler": [
+        1.9652281999588013,
+        -3.714417218247945e-08,
+        -0.8379813432693481
+      ],
+      "horizontalFovDegrees": 100.38885683585096,
+      "samples": 48,
+      "denoiser": "OPENIMAGEDENOISE",
+      "device": "OPTIX"
+    },
+    {
+      "path": "renders/ceiling-oblique-2.png",
+      "resolution": [
+        1280,
+        720
+      ],
+      "camera": "FormReviewCamera",
+      "location": [
+        11.0,
+        8.0,
+        1.350000023841858
+      ],
+      "rotationEuler": [
+        1.9652281999588013,
+        -2.7006374025972946e-08,
+        2.3036115169525146
+      ],
+      "horizontalFovDegrees": 100.38885683585096,
+      "samples": 48,
+      "denoiser": "OPENIMAGEDENOISE",
+      "device": "OPTIX"
+    },
+    {
+      "path": "renders/hero-production-camera.png",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "camera": "HeroProductionCamera",
+      "location": [
+        7.0,
+        0.6499999761581421,
+        1.7599999904632568
+      ],
+      "rotationEuler": [
+        1.5940232276916504,
+        -8.067191359373282e-11,
+        0.07751431316137314
+      ],
+      "horizontalFovDegrees": 98.53578553289148,
+      "samples": 48,
+      "denoiser": "OPENIMAGEDENOISE",
+      "device": "OPTIX"
+    },
+    {
+      "path": "renders/hero-with-keeper-showcase.png",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "camera": "ShowcaseCamera",
+      "location": [
+        7.0,
+        0.8999999761581421,
+        1.649999976158142
+      ],
+      "rotationEuler": [
+        1.551934003829956,
+        6.201945268458076e-08,
+        0.6246355772018433
+      ],
+      "horizontalFovDegrees": 71.50777759085639,
+      "samples": 48,
+      "denoiser": "OPENIMAGEDENOISE",
+      "device": "OPTIX"
+    }
+  ],
+  "mainBlendContainsCharacters": false,
+  "showcaseBlend": "fenzhou-tavern-showcase.blend",
+  "humanFormApproval": "pending"
+}

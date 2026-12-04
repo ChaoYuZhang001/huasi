@@ -2,13 +2,21 @@
   "schema": "game-room.prop-manifest.v1",
   "roomId": "shaolin-great-hall",
   "generation": {
-    "provider": "meshy",
-    "apiModel": "meshy-5",
-    "pricingSource": "https://docs.meshy.ai/en/api/pricing",
-    "pricingVerifiedAt": "2026-12-03T15:20:00+08:00",
-    "creditsPerTexturedTask": 15,
-    "hardCreditCeiling": 75,
-    "maxChargedAttemptsPerAsset": 2
+    "provider": "workbuddy-hunyuan3d",
+    "apiModel": "hunyuan3d",
+    "creditsPerTexturedTask": 0,
+    "hardCreditCeiling": 0,
+    "maxChargedAttemptsPerAsset": 0,
+    "consumedCredits": 0,
+    "meshyCallsAllowed": false,
+    "assetMergingAllowed": false,
+    "independentAssetCount": 5,
+    "totalIndependentAssets": 20,
+    "submissionsThisRound": 0,
+    "decisionDate": "2026-12-04",
+    "approvalSource": "explicit-human-approval-in-this-conversation",
+    "status": "waiting-daily-quota",
+    "notes": "Explicit human approval in this conversation on 2026-12-04. Keep all 20 assets independent across the four rooms. Waiting for the daily WorkBuddy Hunyuan3D quota. Submissions in this round: 0. Meshy calls are prohibited."
   },
   "assets": [
     {
@@ -17,7 +25,7 @@
       "description": "完整坐式毗卢遮那佛与莲台一体化主尊，作为大殿英雄焦点和首座战斗的视觉锚点。",
       "class": "hero",
       "dimensionsMeters": [
-        4.0,
+        4,
         2.4,
         4.6
       ],
@@ -30,7 +38,9 @@
         "model": "built-in image_gen",
         "source": "images/gilded-vairocana-statue.png",
         "approved": true,
-        "approvedBy": "function-gate-preflight"
+        "approvedBy": "human-approved",
+        "approvedAt": "2026-12-04",
+        "approvalSource": "explicit-human-approval-in-this-conversation"
       },
       "targetPolycount": 90000,
       "texturePrompt": "restrained gilded gold and dark bronze with carved lotus detail",
@@ -61,7 +71,9 @@
         "model": "built-in image_gen",
         "source": "images/bronze-temple-bell.png",
         "approved": true,
-        "approvedBy": "function-gate-preflight"
+        "approvedBy": "human-approved",
+        "approvedAt": "2026-12-04",
+        "approvalSource": "explicit-human-approval-in-this-conversation"
       },
       "targetPolycount": 32000,
       "texturePrompt": "aged dark bronze with restrained green patina and shallow cloud relief",
@@ -92,7 +104,9 @@
         "model": "built-in image_gen",
         "source": "images/bronze-incense-burner.png",
         "approved": true,
-        "approvedBy": "function-gate-preflight"
+        "approvedBy": "human-approved",
+        "approvedAt": "2026-12-04",
+        "approvalSource": "explicit-human-approval-in-this-conversation"
       },
       "targetPolycount": 18000,
       "texturePrompt": "aged bronze with cloud and lotus relief",
@@ -123,7 +137,9 @@
         "model": "built-in image_gen",
         "source": "images/ceremonial-vajra.png",
         "approved": true,
-        "approvedBy": "function-gate-preflight"
+        "approvedBy": "human-approved",
+        "approvedAt": "2026-12-04",
+        "approvalSource": "explicit-human-approval-in-this-conversation"
       },
       "targetPolycount": 12000,
       "texturePrompt": "dark bronze with subtle gold edge highlights",
@@ -154,7 +170,9 @@
         "model": "built-in image_gen",
         "source": "images/carved-granite-column.png",
         "approved": true,
-        "approvedBy": "function-gate-preflight"
+        "approvedBy": "human-approved",
+        "approvedAt": "2026-12-04",
+        "approvalSource": "explicit-human-approval-in-this-conversation"
       },
       "targetPolycount": 26000,
       "texturePrompt": "cool charcoal granite with restrained lotus relief",

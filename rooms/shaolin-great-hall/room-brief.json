@@ -58,8 +58,10 @@
     "maxHighTextureBytes": 120000000
   },
   "creditBudget": {
-    "maximumCredits": 75,
-    "approvalRequired": true
+    "maximumCredits": 0,
+    "approvalRequired": true,
+    "paidMeshyAllowed": false,
+    "route": "WorkBuddy Hunyuan3D daily free quota only"
   },
   "environment": {
     "type": "none",

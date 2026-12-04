@@ -7,31 +7,59 @@
     "runtime": false
   },
   "formChecks": {
-    "floorPlanParity": false,
-    "primaryArrival": false,
-    "symmetry": false,
-    "shell": false,
-    "manifold": false,
-    "booleans": false,
-    "collisions": false,
-    "support": false,
-    "attachmentOrientation": false,
-    "ceilingAttachmentOrientation": false,
-    "seatingOrientation": false,
-    "focalDistribution": false,
-    "heroClearance": false,
-    "colonnades": false,
-    "screenClearance": false,
-    "scale": false,
-    "camera": false,
-    "ceilingCoverage": false,
-    "environmentCoverage": false,
-    "provenance": false
+    "floorPlanParity": true,
+    "primaryArrival": true,
+    "symmetry": true,
+    "shell": true,
+    "manifold": true,
+    "booleans": true,
+    "collisions": true,
+    "support": true,
+    "attachmentOrientation": true,
+    "ceilingAttachmentOrientation": true,
+    "seatingOrientation": true,
+    "focalDistribution": true,
+    "heroClearance": true,
+    "colonnades": true,
+    "screenClearance": true,
+    "scale": true,
+    "camera": true,
+    "ceilingCoverage": true,
+    "environmentCoverage": true,
+    "provenance": true
   },
   "reviewRenders": {
-    "corners": [],
-    "ceiling": [],
+    "corners": [
+      "renders/corner-nw.png",
+      "renders/corner-ne.png",
+      "renders/corner-sw.png",
+      "renders/corner-se.png"
+    ],
+    "ceiling": [
+      "renders/ceiling-center-up.png",
+      "renders/ceiling-oblique-1.png",
+      "renders/ceiling-oblique-2.png"
+    ],
+    "heroProduction": "renders/hero-production-camera.png",
+    "showcase": "renders/hero-with-keeper-showcase.png",
     "environment": {}
+  },
+  "formEvidence": {
+    "status": "technical-preflight-passed-human-approval-pending",
+    "preflightReport": "form-preflight-report.json",
+    "independentGeometry": "geometry-verification.json",
+    "blenderAudit": "audit-report.json",
+    "showcaseVerification": "showcase-verification.json",
+    "entranceDetail": "renders/entrance-apron-detail.png",
+    "renderContactSheet": "renders/review-contact-sheet.png",
+    "planContactSheet": "renders/geometry-review-contact.png",
+    "humanApprovalRequired": true,
+    "humanApprovalStatus": "pending",
+    "renderManifest": "render-manifest.json",
+    "validationSummary": "validation-summary.json",
+    "adapterValidation": "adapter-validate-form.json",
+    "officialValidationPassed": false,
+    "adapterTechnicalPreflightPassed": true
   },
   "runtimeChecks": {
     "vlow": false,
@@ -42,14 +70,140 @@
     "browserCapture": "",
     "errors": []
   },
+  "provenance": {
+    "provider": "workbuddy-hunyuan3d",
+    "apiModel": "hunyuan3d",
+    "paidApiCalls": 0,
+    "consumedCredits": 0,
+    "meshGenerationSubmissionsThisRound": 0,
+    "meshyCalls": 0,
+    "meshyAllowed": false,
+    "assetMergingAllowed": false,
+    "independentAssetCount": 20,
+    "roomAcceptedAssetCount": 5,
+    "mainBlend": "fenzhou-tavern.blend",
+    "showcaseBlend": "fenzhou-tavern-showcase.blend",
+    "mainBlendContainsCharacters": false,
+    "runtimeExportPerformed": false
+  },
   "postmortem": {
     "observations": [
-      "Function package is isolated to rooms/fenzhou-tavern; all key prop images are pure-white single-object references."
+      "Built the sealed tavern shell from evaluated geometry and applied EXACT Boolean DIFFERENCE cuts for D1, W1, and W2.",
+      "D1 passed 200/200 through-opening probes. W1 and W2 each passed 85/85 probes. All six shell meshes reported zero non-manifold edges.",
+      "Placed 17 independent WorkBuddy GLB instances with uniform-height scaling. The independent verification passed supports, scale, floor-plan parity, 12 seat orientations, four lantern mounts, and the 1.32 m minimum circulation width.",
+      "Rendered four corner views, three ceiling views, a 1920x1080 production hero, and a separate character showcase. Cycles used OptiX GPU, 48 samples, and OpenImageDenoise.",
+      "The showcase repair excluded two armature custom-shape helpers from rendering and height normalization. The main scene contains zero character meshes and zero armature datablocks."
     ],
-    "corrections": [],
+    "corrections": [
+      "Corrected palace-lantern and tavern-counter proportions through uniform-height scaling recorded in props.json and form-preflight-report.json.",
+      "Adjusted the gallery stair and upper gallery height to fit the 4.2 m shell while preserving the declared circulation route.",
+      "Added the arrival apron, Chinese sign geometry, physical window lattice, dusk exterior backing, PBR shell materials, and warm practical and sunset lighting.",
+      "Moved the character showcase to a separate blend and kept character objects out of the production blend."
+    ],
     "remainingRisks": [
-      "Human approval required before Asset Gate; no Meshy task submitted."
+      "Human Form Gate approval remains pending after visual review of the submitted renders and metadata.",
+      "Runtime export and Runtime Gate validation remain intentionally pending."
     ]
   },
-  "proposedLessons": []
+  "proposedLessons": [],
+  "authoringDecisions": {
+    "approvalDate": "2026-12-04",
+    "stair": {
+      "riserCount": 14,
+      "riserHeightMeters": 0.16,
+      "galleryDeckHeightMeters": 2.24,
+      "roomClearHeightMeters": 4.2,
+      "upperHeadroomMeters": 1.96
+    },
+    "layoutAdjustmentsMeters": {
+      "counterCenterXY": [
+        2.3,
+        4.9
+      ],
+      "wineRackCenterXY": [
+        2.3,
+        6.8
+      ],
+      "table02CenterXY": [
+        9.6,
+        3.2
+      ],
+      "table03CenterXY": [
+        7.6,
+        6.8
+      ]
+    },
+    "northernCornerCameraHeightMeters": 3.55,
+    "cameraAdjustmentReason": "Raised northern corner cameras to reduce shelf and stair occlusion.",
+    "scalePolicy": "Uniform-height scaling of measured source GLBs for every imported prop instance.",
+    "renderCaptureType": "offline-Blender-Cycles-render",
+    "pushScope": "Review PNG and JSON files. Blend and local build/verification/adapter scripts remain local."
+  },
+  "technicalEvidence": {
+    "geometryPassed": true,
+    "showcasePassed": true,
+    "nonManifoldShellEdges": 0,
+    "openingThroughProbes": {
+      "D1": {
+        "clear": 200,
+        "total": 200,
+        "dimensionsMeters": [
+          3.2,
+          3.0
+        ]
+      },
+      "W1": {
+        "clear": 85,
+        "total": 85,
+        "dimensionsMeters": [
+          2.4,
+          1.8
+        ]
+      },
+      "W2": {
+        "clear": 85,
+        "total": 85,
+        "dimensionsMeters": [
+          2.4,
+          1.8
+        ]
+      }
+    },
+    "supportedInstances": 17,
+    "floorPlanParityInstances": 17,
+    "verifiedSeatingOrientations": 12,
+    "verifiedLanternMounts": 4,
+    "minimumCirculationWidthMeters": 1.3200006103515634,
+    "visibleSceneTriangles": 385236,
+    "mainCharacterObjects": 0,
+    "mainArmatureDatablocks": 0,
+    "supportContactToleranceMeters": 0.001,
+    "placedAssetDimensionsMeters": {
+      "tavern-counter": [
+        2.198392522295706,
+        1.6800702056739847,
+        1.1
+      ],
+      "ba-xian-table": [
+        1.0167625682961157,
+        1.0332268867078302,
+        0.78
+      ],
+      "shanxi-wine-jar": [
+        0.4680424201789471,
+        0.4699159025578187,
+        0.58
+      ],
+      "celadon-service": [
+        0.3285908094672527,
+        0.3286781925856995,
+        0.18
+      ],
+      "palace-lantern": [
+        0.4186039474428234,
+        0.427132976508053,
+        1.25
+      ]
+    }
+  }
 }

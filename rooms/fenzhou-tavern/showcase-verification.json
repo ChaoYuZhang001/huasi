@@ -1,0 +1,58 @@
+{
+  "schema": "game-room.showcase-verification.v1",
+  "actors": [
+    {
+      "id": "SHOWCASE_Keeper",
+      "bounds": {
+        "min": [
+          1.821404218673706,
+          5.897463321685791,
+          -0.0004999736556783319
+        ],
+        "max": [
+          2.7785959243774414,
+          6.302539825439453,
+          1.7595001459121704
+        ]
+      },
+      "heightMeters": 1.7600001195678487,
+      "targetHeightMeters": 1.76,
+      "floorContactGapMeters": -0.0004999736556783319,
+      "passed": true
+    },
+    {
+      "id": "SHOWCASE_Hero",
+      "bounds": {
+        "min": [
+          4.7324395179748535,
+          4.18751335144043,
+          -0.0004998436197638512
+        ],
+        "max": [
+          5.409782409667969,
+          4.738194465637207,
+          1.8194999694824219
+        ]
+      },
+      "heightMeters": 1.8199998131021857,
+      "targetHeightMeters": 1.82,
+      "floorContactGapMeters": -0.0004998436197638512,
+      "passed": true
+    }
+  ],
+  "visibleActorMeshes": 2,
+  "hiddenBoneCustomShapes": 2,
+  "allBoneCustomShapesHidden": true,
+  "collisionPairs": [],
+  "mainBlendUnchanged": true,
+  "camera": {
+    "name": "ShowcaseCamera",
+    "lensMm": 25.0,
+    "resolution": [
+      1920,
+      1080
+    ]
+  },
+  "showcaseOnly": true,
+  "passed": true
+}

@@ -3,20 +3,35 @@
   "roomId": "water-curtain-cave",
   "function": {
     "status": "approved",
-    "approvedBy": "function-gate-preflight (human approval still required before Asset Gate)",
-    "approvedAt": "2026-12-04T00:40:00Z",
+    "approvedBy": "human-approved",
+    "approvedAt": "2026-12-04",
     "evidence": [
       "room-brief.json",
       "props.json",
       "room-layout.json",
       "openings.json",
+      "plan-metadata.json",
       "plans/floor-plan.png",
       "plans/reflected-ceiling-plan.png",
+      "plans/wall-elevation-south.png",
+      "plans/wall-elevation-north.png",
       "plans/visual-target.png",
-      "masks/opening-contact-sheet.png"
+      "masks/opening-contact-sheet.png",
+      "masks/south-waterfall-door.png",
+      "masks/south-waterfall-door.json",
+      "masks/south-waterfall-door.preview.png",
+      "masks/ceiling-skylight-fissure.png",
+      "masks/ceiling-skylight-fissure.json",
+      "masks/ceiling-skylight-fissure.preview.png",
+      "images/props/ruyi-jingu-bang-remnant.png",
+      "images/props/boss-arena-dais.png",
+      "images/props/bronze-ritual-brazier.png",
+      "images/props/guardian-stone-pillar.png",
+      "images/props/thunder-jade-talisman.png"
     ],
     "strangestElement": "The south waterfall is a real traversal opening while the north staff platform is an axial exception outside the radial combat ring.",
-    "notes": "Function Gate preflight passed; no paid Meshy work submitted; waiting for explicit human approval."
+    "notes": "Function Gate and the five independent asset reference images were explicitly approved by the human user in this conversation on 2026-12-04. Generation uses workbuddy-hunyuan3d / hunyuan3d with zero credit consumption and a zero credit ceiling. Meshy calls are prohibited. All 20 assets across the four rooms must remain independent. Submissions in this round: 0. Generation status: waiting-daily-quota.",
+    "approvalSource": "explicit-human-approval-in-this-conversation"
   },
   "form": {
     "status": "pending",
