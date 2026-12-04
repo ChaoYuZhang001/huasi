@@ -2,9 +2,9 @@
   "characters": [
     {
       "id": "hero-male",
-      "heightMeters": 1.859,
-      "anatomicalHeightMeters": 1.879,
-      "neckZ": 1.625,
+      "heightMeters": 1.862,
+      "anatomicalHeightMeters": 1.882,
+      "neckZ": 1.627,
       "proxyVoxelMeters": 0.016,
       "totalBones": 27,
       "deformBones": 24,
@@ -16,11 +16,11 @@
       "zeroWeightVertsFixed": 0,
       "zeroWeightVerts": 0,
       "glb": "assets/rigged/hero-male-rigged.glb",
-      "glbMB": 3.36,
+      "glbMB": 4.11,
       "fbx": "assets/rigged/hero-male-rigged.fbx",
-      "fbxMB": 3.27,
+      "fbxMB": 4.56,
       "qaSheet": "assets/rigged/hero-male-rig-qa.png",
-      "elapsedSec": 6.63
+      "elapsedSec": 8.7
     },
     {
       "id": "hero-female",
@@ -38,18 +38,18 @@
       "zeroWeightVertsFixed": 0,
       "zeroWeightVerts": 0,
       "glb": "assets/rigged/hero-female-rigged.glb",
-      "glbMB": 3.75,
+      "glbMB": 4.54,
       "fbx": "assets/rigged/hero-female-rigged.fbx",
-      "fbxMB": 3.46,
+      "fbxMB": 4.89,
       "qaSheet": "assets/rigged/hero-female-rig-qa.png",
-      "elapsedSec": 6.44
+      "elapsedSec": 3.8
     },
     {
       "id": "boss-great-sage-remnant",
       "heightMeters": 2.151,
       "anatomicalHeightMeters": 1.897,
       "neckZ": 1.681,
-      "proxyVoxelMeters": 0.028,
+      "proxyVoxelMeters": 0.016,
       "totalBones": 27,
       "deformBones": 24,
       "socketBones": [
@@ -57,21 +57,21 @@
         "weapon_l",
         "weapon_r"
       ],
-      "zeroWeightVertsFixed": 0,
+      "zeroWeightVertsFixed": 12,
       "zeroWeightVerts": 0,
       "glb": "assets/rigged/boss-great-sage-remnant-rigged.glb",
-      "glbMB": 5.68,
+      "glbMB": 5.64,
       "fbx": "assets/rigged/boss-great-sage-remnant-rigged.fbx",
-      "fbxMB": 4.67,
+      "fbxMB": 5.86,
       "qaSheet": "assets/rigged/boss-great-sage-remnant-rig-qa.png",
-      "elapsedSec": 7.94
+      "elapsedSec": 3.83
     },
     {
       "id": "npc-fenzhou-keeper",
       "heightMeters": 1.759,
       "anatomicalHeightMeters": 1.779,
       "neckZ": 1.546,
-      "proxyVoxelMeters": 0.016,
+      "proxyVoxelMeters": 0.018,
       "totalBones": 27,
       "deformBones": 24,
       "socketBones": [
@@ -82,11 +82,11 @@
       "zeroWeightVertsFixed": 7,
       "zeroWeightVerts": 0,
       "glb": "assets/rigged/npc-fenzhou-keeper-rigged.glb",
-      "glbMB": 3.09,
+      "glbMB": 3.07,
       "fbx": "assets/rigged/npc-fenzhou-keeper-rigged.fbx",
-      "fbxMB": 2.85,
+      "fbxMB": 3.31,
       "qaSheet": "assets/rigged/npc-fenzhou-keeper-rig-qa.png",
-      "elapsedSec": 6.0
+      "elapsedSec": 3.32
     }
   ]
 }
