@@ -2,10 +2,10 @@
   "characters": [
     {
       "id": "hero-male",
-      "heightMeters": 1.862,
-      "anatomicalHeightMeters": 1.882,
-      "neckZ": 1.627,
-      "proxyVoxelMeters": 0.016,
+      "heightMeters": 1.859,
+      "anatomicalHeightMeters": 1.879,
+      "neckZ": 1.625,
+      "proxyVoxelMeters": 0.018,
       "totalBones": 27,
       "deformBones": 24,
       "socketBones": [
@@ -16,16 +16,16 @@
       "zeroWeightVertsFixed": 0,
       "zeroWeightVerts": 0,
       "glb": "assets/rigged/hero-male-rigged.glb",
-      "glbMB": 4.11,
+      "glbMB": 3.92,
       "fbx": "assets/rigged/hero-male-rigged.fbx",
-      "fbxMB": 4.56,
+      "fbxMB": 3.84,
       "qaSheet": "assets/rigged/hero-male-rig-qa.png",
-      "elapsedSec": 8.7
+      "elapsedSec": 3.77
     },
     {
       "id": "hero-female",
-      "heightMeters": 1.741,
-      "anatomicalHeightMeters": 1.761,
+      "heightMeters": 1.74,
+      "anatomicalHeightMeters": 1.76,
       "neckZ": 1.467,
       "proxyVoxelMeters": 0.016,
       "totalBones": 27,
@@ -38,16 +38,16 @@
       "zeroWeightVertsFixed": 0,
       "zeroWeightVerts": 0,
       "glb": "assets/rigged/hero-female-rigged.glb",
-      "glbMB": 4.54,
+      "glbMB": 4.38,
       "fbx": "assets/rigged/hero-female-rigged.fbx",
-      "fbxMB": 4.89,
+      "fbxMB": 4.22,
       "qaSheet": "assets/rigged/hero-female-rig-qa.png",
-      "elapsedSec": 3.8
+      "elapsedSec": 3.51
     },
     {
       "id": "boss-great-sage-remnant",
       "heightMeters": 2.151,
-      "anatomicalHeightMeters": 1.897,
+      "anatomicalHeightMeters": 1.898,
       "neckZ": 1.681,
       "proxyVoxelMeters": 0.016,
       "totalBones": 27,
@@ -57,21 +57,21 @@
         "weapon_l",
         "weapon_r"
       ],
-      "zeroWeightVertsFixed": 12,
+      "zeroWeightVertsFixed": 0,
       "zeroWeightVerts": 0,
       "glb": "assets/rigged/boss-great-sage-remnant-rigged.glb",
-      "glbMB": 5.64,
+      "glbMB": 5.48,
       "fbx": "assets/rigged/boss-great-sage-remnant-rigged.fbx",
-      "fbxMB": 5.86,
+      "fbxMB": 4.91,
       "qaSheet": "assets/rigged/boss-great-sage-remnant-rig-qa.png",
-      "elapsedSec": 3.83
+      "elapsedSec": 3.55
     },
     {
       "id": "npc-fenzhou-keeper",
       "heightMeters": 1.759,
       "anatomicalHeightMeters": 1.779,
-      "neckZ": 1.546,
-      "proxyVoxelMeters": 0.018,
+      "neckZ": 1.547,
+      "proxyVoxelMeters": 0.016,
       "totalBones": 27,
       "deformBones": 24,
       "socketBones": [
@@ -79,14 +79,14 @@
         "weapon_l",
         "weapon_r"
       ],
-      "zeroWeightVertsFixed": 7,
+      "zeroWeightVertsFixed": 0,
       "zeroWeightVerts": 0,
       "glb": "assets/rigged/npc-fenzhou-keeper-rigged.glb",
-      "glbMB": 3.07,
+      "glbMB": 2.97,
       "fbx": "assets/rigged/npc-fenzhou-keeper-rigged.fbx",
-      "fbxMB": 3.31,
+      "fbxMB": 2.8,
       "qaSheet": "assets/rigged/npc-fenzhou-keeper-rig-qa.png",
-      "elapsedSec": 3.32
+      "elapsedSec": 3.01
     }
   ]
 }
