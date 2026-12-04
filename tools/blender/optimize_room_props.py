@@ -28,6 +28,7 @@ import time
 from pathlib import Path
 
 import bpy
+import bmesh
 from mathutils import Vector
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -114,6 +115,15 @@ def optimize_prop(src_glb: Path, out_glb: Path, asset: dict) -> dict:
     for obj in list(scene.objects):
         if obj != main_obj:
             bpy.data.objects.remove(obj, do_unlink=True)
+
+    # Weld split glTF UV-seam vertices BEFORE decimation so props stay watertight & crack-free
+    bm_weld = bmesh.new()
+    bm_weld.from_mesh(main_obj.data)
+    bmesh.ops.remove_doubles(bm_weld, verts=bm_weld.verts, dist=0.0005)
+    bmesh.ops.recalc_face_normals(bm_weld, faces=bm_weld.faces)
+    bm_weld.to_mesh(main_obj.data)
+    bm_weld.free()
+    main_obj.data.update()
 
     tris_before = count_tris([main_obj])
 

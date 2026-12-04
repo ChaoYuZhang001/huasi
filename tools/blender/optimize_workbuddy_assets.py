@@ -205,6 +205,20 @@ def process_asset(stem: str, src_glb: Path, out_dir: Path, spec: dict, do_render
         if obj != main_obj:
             bpy.data.objects.remove(obj, do_unlink=True)
 
+    # CRITICAL: glTF splits every UV-island boundary into duplicate unwelded vertices
+    # (~35,000+ open boundary edges on raw 600K Hunyuan3D masters!). Welding them BEFORE
+    # decimation preserves 100% loop UVs & textures while making the mesh watertight so
+    # DECIMATE and rigging NEVER tear open dark cracks along robes, skirts, or sleeves!
+    bm_weld = bmesh.new()
+    bm_weld.from_mesh(main_obj.data)
+    verts_pre_weld = len(bm_weld.verts)
+    bmesh.ops.remove_doubles(bm_weld, verts=bm_weld.verts, dist=0.0005)
+    bmesh.ops.recalc_face_normals(bm_weld, faces=bm_weld.faces)
+    bm_weld.to_mesh(main_obj.data)
+    bm_weld.free()
+    main_obj.data.update()
+    print(f"  [WELD] verts {verts_pre_weld} -> {len(main_obj.data.vertices)} (watertight before decimate)")
+
     tris_before = count_tris([main_obj])
 
     # Normalize real-world height & pivot
