@@ -13,6 +13,9 @@ assets/workbuddy/props/**/*-job.json
 *.blend1
 
 assets/game-ready/characters/*.fbx
+assets/rigged/*.fbx
+assets/rigged/**/*.fbx
+assets/rigged/hunyuan/
 
 
 __pycache__/
