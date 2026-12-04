@@ -2,18 +2,18 @@
   "schema": "game-room.room-brief.v1",
   "roomId": "fenzhou-tavern",
   "family": "social-hub",
-  "purpose": "永驻核心汾州小馆一楼大堂；提供饮酒、会面、探索与通往二层回廊的清晰社交动线。",
+  "purpose": "汾州小馆双层中庭。由南门入席、柜台迎客，沿东侧楼梯抵达北墙雅间与俯瞰席。",
   "runtimeSurface": "Unreal Engine 5 room package with browser preview contract",
   "boundsMeters": [
     14,
     10,
-    4.2
+    6.4
   ],
   "hero": {
     "id": "lantern-cluster",
     "role": "暖光宫灯照亮中央三组八仙桌的社交焦点",
     "reservedBoundsMeters": [
-      4.0,
+      4,
       3.5,
       2.8
     ]
@@ -32,7 +32,7 @@
     ]
   },
   "circulation": {
-    "description": "南侧D1主到达→柜台服务区→中央桌席→右后楼梯回返；窗边保留观景与排队缓冲。",
+    "description": "南门进入大堂，经东侧楼梯上行二十级，到达北墙回廊与三扇雅间门。廊下青砖地面以缓坡收低 0.16 米，为实体楼板留下厚度。",
     "minimumClearanceMeters": 1.2
   },
   "productionCamera": {
@@ -42,15 +42,15 @@
     ],
     "location": [
       7,
-      0.65,
-      1.76
+      -0.76,
+      1.69
     ],
     "target": [
-      6.6,
-      5.8,
-      1.88
+      7.16,
+      7.1,
+      2.88
     ],
-    "verticalFovDegrees": 66.3
+    "verticalFovDegrees": 63.069583810376585
   },
   "performanceBudget": {
     "maxSceneTriangles": 1800000,
@@ -78,7 +78,8 @@
       "plans/wall-elevation-west.png"
     ],
     "visualTarget": "plans/visual-target.png",
-    "openingContactSheet": "masks/opening-contact-sheet.png"
+    "openingContactSheet": "masks/opening-contact-sheet.png",
+    "galleryPlan": "plans/gallery-plan.png"
   },
   "sponsorLocked": true,
   "forbiddenContent": [
@@ -89,5 +90,14 @@
     "docs/art-refs/fenzhou-tavern/01_ref_exterior.jpg",
     "docs/art-refs/fenzhou-tavern/02_ref_interior.jpg",
     "tex/sansi-town-arrival.webp"
-  ]
+  ],
+  "storyHeights": {
+    "floorDatumMeters": 0,
+    "galleryFloorMeters": 3.2,
+    "ceilingMeters": 6.4,
+    "lowerFloorBeneathDeckMeters": -0.16,
+    "lowerClearHeightMeters": 3.2,
+    "upperClearHeightMeters": 3.2,
+    "characterHeightMeters": 1.86
+  }
 }

@@ -42,7 +42,13 @@
     ],
     "heroProduction": "renders/hero-production-camera.png",
     "showcase": "renders/hero-with-keeper-showcase.png",
-    "environment": {}
+    "environment": {},
+    "detail": [
+      "renders/gallery-walkthrough.png",
+      "renders/stair-landing.png",
+      "renders/entrance-apron-detail.png",
+      "renders/dusk-street-from-D1.png"
+    ]
   },
   "formEvidence": {
     "status": "technical-preflight-passed-human-approval-pending",
@@ -59,7 +65,9 @@
     "validationSummary": "validation-summary.json",
     "adapterValidation": "adapter-validate-form.json",
     "officialValidationPassed": false,
-    "adapterTechnicalPreflightPassed": true
+    "adapterTechnicalPreflightPassed": true,
+    "stairAndGallery": "atrium-navigation.json",
+    "galleryPlan": "plans/gallery-plan.png"
   },
   "runtimeChecks": {
     "vlow": false,
@@ -84,126 +92,157 @@
     "mainBlend": "fenzhou-tavern.blend",
     "showcaseBlend": "fenzhou-tavern-showcase.blend",
     "mainBlendContainsCharacters": false,
-    "runtimeExportPerformed": false
+    "runtimeExportPerformed": false,
+    "workScope": "fenzhou-tavern",
+    "generationSubmissionsThisRevision": 0
   },
   "postmortem": {
     "observations": [
-      "Built the sealed tavern shell from evaluated geometry and applied EXACT Boolean DIFFERENCE cuts for D1, W1, and W2.",
-      "D1 passed 200/200 through-opening probes. W1 and W2 each passed 85/85 probes. All six shell meshes reported zero non-manifold edges.",
-      "Placed 17 independent WorkBuddy GLB instances with uniform-height scaling. The independent verification passed supports, scale, floor-plan parity, 12 seat orientations, four lantern mounts, and the 1.32 m minimum circulation width.",
-      "Rendered four corner views, three ceiling views, a 1920x1080 production hero, and a separate character showcase. Cycles used OptiX GPU, 48 samples, and OpenImageDenoise.",
-      "The showcase repair excluded two armature custom-shape helpers from rendering and height normalization. The main scene contains zero character meshes and zero armature datablocks."
+      "验收路径覆盖入口、全部二十级踏步、楼梯顶端的转向与整面北墙回廊。男主的站立标称身高为 1.86 米，角色包络半径为 0.25 米。",
+      "已对掌柜双脚在柜台内腔的位置，以及三张脸在展示镜头中的遮挡情况做网格射线检查。"
     ],
     "corrections": [
-      "Corrected palace-lantern and tavern-counter proportions through uniform-height scaling recorded in props.json and form-preflight-report.json.",
-      "Adjusted the gallery stair and upper gallery height to fit the 4.2 m shell while preserving the declared circulation route.",
-      "Added the arrival apron, Chinese sign geometry, physical window lattice, dusk exterior backing, PBR shell materials, and warm practical and sunset lighting.",
-      "Moved the character showcase to a separate blend and kept character objects out of the production blend."
+      "收回纸窗的凸出线脚，重新测量二楼通宽。",
+      "把西北机位放在一楼，使贴北墙的酒架完全离开画幅。",
+      "以五座连片瓦屋和两盏远景红灯替换门外独立支架。"
     ],
     "remainingRisks": [
-      "Human Form Gate approval remains pending after visual review of the submitted renders and metadata.",
-      "Runtime export and Runtime Gate validation remain intentionally pending."
+      "Form 画面与美术方向等待外部审核官终验。Runtime Gate 待后续流程。"
     ]
   },
   "proposedLessons": [],
   "authoringDecisions": {
-    "approvalDate": "2026-12-04",
-    "stair": {
-      "riserCount": 14,
-      "riserHeightMeters": 0.16,
-      "galleryDeckHeightMeters": 2.24,
-      "roomClearHeightMeters": 4.2,
-      "upperHeadroomMeters": 1.96
-    },
-    "layoutAdjustmentsMeters": {
-      "counterCenterXY": [
-        2.3,
-        4.9
+    "northGalleryWidthMeters": 2.16,
+    "deckThicknessMeters": 0.16,
+    "floorProfileYZ": [
+      [
+        0,
+        0
       ],
-      "wineRackCenterXY": [
-        2.3,
-        6.8
+      [
+        6.15,
+        0
       ],
-      "table02CenterXY": [
-        9.6,
-        3.2
+      [
+        7.54,
+        -0.16
       ],
-      "table03CenterXY": [
-        7.6,
-        6.8
+      [
+        10,
+        -0.16
       ]
+    ],
+    "upperDoors": "Three 0.18 m recessed private-room door assemblies, closed during review.",
+    "stairs": {
+      "centerX": 12.42,
+      "startY": 1.94,
+      "endY": 7.54,
+      "widthMeters": 1.85,
+      "riserCount": 20,
+      "riseMeters": 0.16,
+      "goingMeters": 0.28
     },
-    "northernCornerCameraHeightMeters": 3.55,
-    "cameraAdjustmentReason": "Raised northern corner cameras to reduce shelf and stair occlusion.",
-    "scalePolicy": "Uniform-height scaling of measured source GLBs for every imported prop instance.",
-    "renderCaptureType": "offline-Blender-Cycles-render",
-    "pushScope": "Review PNG and JSON files. Blend and local build/verification/adapter scripts remain local."
+    "showcaseCast": [
+      "keeper inside counter",
+      "male hero beside table",
+      "female hero on north gallery"
+    ],
+    "lanterns": "Two honey-colored shades over the lower hall and two cinnabar shades beside the gallery. All four use 2600 K points and emissive material.",
+    "renderer": "Blender Cycles, OptiX, 48 samples and OpenImageDenoise",
+    "productionCamera": {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "location": [
+        7,
+        -0.76,
+        1.69
+      ],
+      "target": [
+        7.16,
+        7.1,
+        2.88
+      ],
+      "verticalFovDegrees": 63.069583810376585
+    }
   },
   "technicalEvidence": {
     "geometryPassed": true,
+    "navigationPassed": true,
     "showcasePassed": true,
-    "nonManifoldShellEdges": 0,
-    "openingThroughProbes": {
+    "boundsMeters": [
+      14,
+      10,
+      6.4
+    ],
+    "shellNonManifoldEdges": 0,
+    "openings": {
       "D1": {
-        "clear": 200,
-        "total": 200,
-        "dimensionsMeters": [
+        "sizeMeters": [
           3.2,
           3.0
-        ]
+        ],
+        "raysClear": 200,
+        "raysTested": 200
       },
       "W1": {
-        "clear": 85,
-        "total": 85,
-        "dimensionsMeters": [
+        "sizeMeters": [
           2.4,
           1.8
-        ]
+        ],
+        "raysClear": 85,
+        "raysTested": 85
       },
       "W2": {
-        "clear": 85,
-        "total": 85,
-        "dimensionsMeters": [
+        "sizeMeters": [
           2.4,
           1.8
-        ]
+        ],
+        "raysClear": 85,
+        "raysTested": 85
       }
     },
+    "uniformScaleInstances": 17,
     "supportedInstances": 17,
-    "floorPlanParityInstances": 17,
-    "verifiedSeatingOrientations": 12,
-    "verifiedLanternMounts": 4,
-    "minimumCirculationWidthMeters": 1.3200006103515634,
-    "visibleSceneTriangles": 385236,
-    "mainCharacterObjects": 0,
-    "mainArmatureDatablocks": 0,
-    "supportContactToleranceMeters": 0.001,
-    "placedAssetDimensionsMeters": {
-      "tavern-counter": [
-        2.198392522295706,
-        1.6800702056739847,
-        1.1
-      ],
-      "ba-xian-table": [
-        1.0167625682961157,
-        1.0332268867078302,
-        0.78
-      ],
-      "shanxi-wine-jar": [
-        0.4680424201789471,
-        0.4699159025578187,
-        0.58
-      ],
-      "celadon-service": [
-        0.3285908094672527,
-        0.3286781925856995,
-        0.18
-      ],
-      "palace-lantern": [
-        0.4186039474428234,
-        0.427132976508053,
-        1.25
-      ]
-    }
-  }
+    "planParityInstances": 17,
+    "stairRiserCount": 20,
+    "stationCounts": {
+      "entry": 71,
+      "stairs": 20,
+      "gallery": 107,
+      "doorApproaches": 9
+    },
+    "minimumOverheadClearanceMeters": {
+      "entry": 3.0,
+      "stairs": 3.2,
+      "gallery": 3.2,
+      "doorApproaches": 2.365
+    },
+    "clearUnderDeckMeters": 3.199999898672104,
+    "clearOverDeckMeters": 3.200000286102295,
+    "finishedGalleryWidthMeters": [
+      2.022277355194092,
+      2.1599999999999993
+    ],
+    "rackMaxGapMeters": 9.5367431640625e-07,
+    "rackAndJarVerticesInNorthwestFrame": 0,
+    "recessedDoors": [
+      0.18,
+      0.18,
+      0.18
+    ],
+    "interiorLightTemperatures": [
+      2600.0,
+      2600.0,
+      2600.0,
+      2600.0
+    ],
+    "keeperInsideCounter": true,
+    "showcaseCollisions": [],
+    "mainArmatures": 0,
+    "triangleCountInOfficialMeshAudit": 406644
+  },
+  "reviewDate": "2026-12-05",
+  "baseRevision": "b47dc62"
 }

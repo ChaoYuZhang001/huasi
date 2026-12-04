@@ -1,5 +1,5 @@
 {
-  "schema": "game-room.independent-form-geometry.v1",
+  "schema": "game-room.independent-form-geometry.v2",
   "blend": "D:\\Projects\\SansiShanhe\\rooms\\fenzhou-tavern\\fenzhou-tavern.blend",
   "openings": [
     {
@@ -58,79 +58,79 @@
     {
       "instanceId": "counter-01",
       "support": "floor",
-      "gapMeters": -0.0005000000237487257,
+      "gapMeters": 4.999999873689376e-06,
       "passed": true
     },
     {
       "instanceId": "table-01",
       "support": "floor",
-      "gapMeters": -0.0005000000237487257,
+      "gapMeters": 4.999999873689376e-06,
       "passed": true
     },
     {
       "instanceId": "table-02",
       "support": "floor",
-      "gapMeters": -0.0005000000237487257,
+      "gapMeters": 4.999999873689376e-06,
       "passed": true
     },
     {
       "instanceId": "table-03",
       "support": "floor",
-      "gapMeters": -0.0005000000237487257,
+      "gapMeters": 4.902482032775879e-06,
       "passed": true
     },
     {
       "instanceId": "jar-01",
       "support": "shelf-1",
-      "gapMeters": -0.000500023365020752,
+      "gapMeters": 5.0067901611328125e-06,
       "passed": true
     },
     {
       "instanceId": "jar-02",
       "support": "shelf-1",
-      "gapMeters": -0.000500023365020752,
+      "gapMeters": 5.0067901611328125e-06,
       "passed": true
     },
     {
       "instanceId": "jar-03",
       "support": "shelf-2",
-      "gapMeters": -0.0004999637603759766,
+      "gapMeters": 5.125999450683594e-06,
       "passed": true
     },
     {
       "instanceId": "jar-04",
       "support": "shelf-2",
-      "gapMeters": -0.0004999637603759766,
+      "gapMeters": 5.125999450683594e-06,
       "passed": true
     },
     {
       "instanceId": "jar-05",
       "support": "shelf-3",
-      "gapMeters": -0.0004999637603759766,
+      "gapMeters": 5.0067901611328125e-06,
       "passed": true
     },
     {
       "instanceId": "jar-06",
       "support": "shelf-3",
-      "gapMeters": -0.0004999637603759766,
+      "gapMeters": 5.0067901611328125e-06,
       "passed": true
     },
     {
       "instanceId": "service-01",
       "support": "table-01",
-      "gapMeters": -0.000500023365020752,
+      "gapMeters": 5.0067901611328125e-06,
       "passed": true
     },
     {
       "instanceId": "service-02",
       "support": "table-02",
-      "gapMeters": -0.000500023365020752,
+      "gapMeters": 5.0067901611328125e-06,
       "passed": true
     },
     {
       "instanceId": "service-03",
       "support": "table-03",
-      "gapMeters": -0.000500023365020752,
+      "gapMeters": 5.0067901611328125e-06,
       "passed": true
     },
     {
@@ -251,7 +251,7 @@
       "dimensionsMeters": [
         2.198392391204834,
         1.680069923400879,
-        1.099999940895941
+        1.0999999114228558
       ],
       "declaredDimensionsMeters": [
         2.198392522295706,
@@ -267,7 +267,7 @@
       "dimensionsMeters": [
         1.0167627334594727,
         1.0332269668579102,
-        0.7799999480484985
+        0.779999978180058
       ],
       "declaredDimensionsMeters": [
         1.0167625682961157,
@@ -283,7 +283,7 @@
       "dimensionsMeters": [
         1.0167617797851562,
         1.0332269668579102,
-        0.7799999480484985
+        0.779999978180058
       ],
       "declaredDimensionsMeters": [
         1.0167625682961157,
@@ -298,15 +298,15 @@
       "instanceId": "table-03",
       "dimensionsMeters": [
         1.0167627334594727,
-        1.0332269668579102,
-        0.7799999480484985
+        1.0332260131835938,
+        0.7799999564886093
       ],
       "declaredDimensionsMeters": [
         1.0167625682961157,
         1.0332268867078302,
         0.78
       ],
-      "maximumErrorMeters": 1.6516335699101603e-07,
+      "maximumErrorMeters": 8.735242364998896e-07,
       "uniformScale": 0.6888689481029535,
       "passed": true
     },
@@ -314,15 +314,15 @@
       "instanceId": "jar-01",
       "dimensionsMeters": [
         0.46804237365722656,
-        0.46991634368896484,
-        0.5799999833106995
+        0.46991539001464844,
+        0.5800000429153442
       ],
       "declaredDimensionsMeters": [
         0.4680424201789471,
         0.4699159025578187,
         0.58
       ],
-      "maximumErrorMeters": 4.4113114616717297e-07,
+      "maximumErrorMeters": 5.12543170239077e-07,
       "uniformScale": 0.9998828885343855,
       "passed": true
     },
@@ -330,15 +330,15 @@
       "instanceId": "jar-02",
       "dimensionsMeters": [
         0.46804237365722656,
-        0.46991634368896484,
-        0.5799999833106995
+        0.46991539001464844,
+        0.5800000429153442
       ],
       "declaredDimensionsMeters": [
         0.4680424201789471,
         0.4699159025578187,
         0.58
       ],
-      "maximumErrorMeters": 4.4113114616717297e-07,
+      "maximumErrorMeters": 5.12543170239077e-07,
       "uniformScale": 0.9998828885343855,
       "passed": true
     },
@@ -346,15 +346,15 @@
       "instanceId": "jar-03",
       "dimensionsMeters": [
         0.46804237365722656,
-        0.46991634368896484,
-        0.5799999237060547
+        0.46991539001464844,
+        0.5800000429153442
       ],
       "declaredDimensionsMeters": [
         0.4680424201789471,
         0.4699159025578187,
         0.58
       ],
-      "maximumErrorMeters": 4.4113114616717297e-07,
+      "maximumErrorMeters": 5.12543170239077e-07,
       "uniformScale": 0.9998828885343855,
       "passed": true
     },
@@ -362,15 +362,15 @@
       "instanceId": "jar-04",
       "dimensionsMeters": [
         0.46804237365722656,
-        0.46991634368896484,
-        0.5799999237060547
+        0.46991539001464844,
+        0.5800000429153442
       ],
       "declaredDimensionsMeters": [
         0.4680424201789471,
         0.4699159025578187,
         0.58
       ],
-      "maximumErrorMeters": 4.4113114616717297e-07,
+      "maximumErrorMeters": 5.12543170239077e-07,
       "uniformScale": 0.9998828885343855,
       "passed": true
     },
@@ -378,7 +378,7 @@
       "instanceId": "jar-05",
       "dimensionsMeters": [
         0.46804237365722656,
-        0.46991634368896484,
+        0.46991539001464844,
         0.5799999237060547
       ],
       "declaredDimensionsMeters": [
@@ -386,7 +386,7 @@
         0.4699159025578187,
         0.58
       ],
-      "maximumErrorMeters": 4.4113114616717297e-07,
+      "maximumErrorMeters": 5.12543170239077e-07,
       "uniformScale": 0.9998828885343855,
       "passed": true
     },
@@ -394,7 +394,7 @@
       "instanceId": "jar-06",
       "dimensionsMeters": [
         0.46804237365722656,
-        0.46991634368896484,
+        0.46991539001464844,
         0.5799999237060547
       ],
       "declaredDimensionsMeters": [
@@ -402,7 +402,7 @@
         0.4699159025578187,
         0.58
       ],
-      "maximumErrorMeters": 4.4113114616717297e-07,
+      "maximumErrorMeters": 5.12543170239077e-07,
       "uniformScale": 0.9998828885343855,
       "passed": true
     },
@@ -443,7 +443,7 @@
       "dimensionsMeters": [
         0.32859039306640625,
         0.3286781311035156,
-        0.1799999475479126
+        0.18000000715255737
       ],
       "declaredDimensionsMeters": [
         0.3285908094672527,
@@ -458,15 +458,15 @@
       "instanceId": "lantern-01",
       "dimensionsMeters": [
         0.41860389709472656,
-        0.42713260650634766,
-        1.25
+        0.42713308334350586,
+        1.249999761581421
       ],
       "declaredDimensionsMeters": [
         0.4186039474428234,
         0.427132976508053,
         1.25
       ],
-      "maximumErrorMeters": 3.7000170532985877e-07,
+      "maximumErrorMeters": 2.384185791015625e-07,
       "uniformScale": 1.190614121601659,
       "passed": true
     },
@@ -474,15 +474,15 @@
       "instanceId": "lantern-02",
       "dimensionsMeters": [
         0.41860389709472656,
-        0.42713260650634766,
-        1.25
+        0.42713308334350586,
+        1.249999761581421
       ],
       "declaredDimensionsMeters": [
         0.4186039474428234,
         0.427132976508053,
         1.25
       ],
-      "maximumErrorMeters": 3.7000170532985877e-07,
+      "maximumErrorMeters": 2.384185791015625e-07,
       "uniformScale": 1.190614121601659,
       "passed": true
     },
@@ -522,7 +522,7 @@
   "shell": [
     {
       "object": "SHELL_floor",
-      "triangles": 12,
+      "triangles": 20,
       "nonManifoldEdges": 0
     },
     {
@@ -532,7 +532,7 @@
     },
     {
       "object": "SHELL_wall-north",
-      "triangles": 12,
+      "triangles": 60,
       "nonManifoldEdges": 0
     },
     {
@@ -559,32 +559,28 @@
       ],
       [
         7,
-        1.45
+        1.12
       ],
       [
-        7.8,
-        1.45
+        10.8,
+        1.12
       ],
       [
-        7.8,
-        4.98
+        12.42,
+        1.12
       ],
       [
-        10.7,
-        4.98
-      ],
-      [
-        12.35,
-        5.22
+        12.42,
+        1.94
       ]
     ],
-    "minimumCenterlineToDressingMeters": 0.6600003051757817,
-    "clearWidthMeters": 1.3200006103515634,
+    "minimumCenterlineToDressingMeters": 0.9599999237060546,
+    "clearWidthMeters": 1.9199998474121092,
     "nearest": {
-      "object": "table-02_seat3_Seat",
+      "object": "table-02_seat1_Seat",
       "at": [
-        9.370833333333334,
-        4.98
+        9.4,
+        1.12
       ]
     },
     "passed": true
@@ -601,19 +597,19 @@
     "camera": "HeroProductionCamera",
     "mainSceneCharacterCount": 0,
     "sponsorLocked": true,
-    "cameraLensMm": 15.5,
-    "cameraHorizontalFovDegrees": 98.53578553289148,
-    "cameraSensorVerticalFovDegrees": 75.4936096130982,
-    "cameraVerticalFovDegrees": 66.30721074491228,
-    "exposure": -0.15000000596046448,
+    "cameraLensMm": 16.5,
+    "cameraHorizontalFovDegrees": 94.97910795657991,
+    "cameraSensorVerticalFovDegrees": 72.05474596978019,
+    "cameraVerticalFovDegrees": 63.06958570099841,
+    "exposure": -0.41999998688697815,
     "mainSceneArmatureDatablocks": 0
   },
-  "visibleMeshes": 446,
-  "triangles": 385236,
+  "visibleMeshes": 675,
+  "triangles": 406644,
   "charactersInMainScene": [],
   "passed": true,
   "structuralCollisionSweep": {
-    "broadPhaseCandidatePairs": 0,
+    "broadPhaseCandidatePairs": 1,
     "collisionPairs": [],
     "maximumIgnoredContactDepthMeters": 0.001,
     "passed": true
@@ -622,28 +618,28 @@
     {
       "instanceId": "lantern-01",
       "suspensionGapMeters": 0.0,
-      "ceilingContactMeters": -1.9073486345888568e-07,
+      "ceilingContactMeters": -4.76837158203125e-07,
       "lightInsideBounds": true,
       "passed": true
     },
     {
       "instanceId": "lantern-02",
       "suspensionGapMeters": 0.0,
-      "ceilingContactMeters": -1.9073486345888568e-07,
+      "ceilingContactMeters": -4.76837158203125e-07,
       "lightInsideBounds": true,
       "passed": true
     },
     {
       "instanceId": "lantern-03",
       "suspensionGapMeters": 0.0,
-      "ceilingContactMeters": -1.9073486345888568e-07,
+      "ceilingContactMeters": 0.0,
       "lightInsideBounds": true,
       "passed": true
     },
     {
       "instanceId": "lantern-04",
       "suspensionGapMeters": 0.0,
-      "ceilingContactMeters": -1.9073486345888568e-07,
+      "ceilingContactMeters": 0.0,
       "lightInsideBounds": true,
       "passed": true
     }
@@ -701,7 +697,7 @@
     },
     {
       "seat": "table-03_seat3_Seat",
-      "inwardDot": 1.0,
+      "inwardDot": 0.9999999403953552,
       "passed": true
     },
     {

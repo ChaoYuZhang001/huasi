@@ -1,34 +1,9 @@
 {
-  "schema": "sansi-shanhe.form-validation-summary.v1",
+  "schema": "sansi-shanhe.form-validation-summary.v2",
   "roomId": "fenzhou-tavern",
-  "reviewDate": "2026-12-04",
+  "baseRevision": "b47dc62",
+  "reviewDate": "2026-12-05",
   "status": "technical-preflight-passed-human-approval-pending",
-  "functionReviews": [
-    {
-      "roomId": "fenzhou-tavern",
-      "passed": true,
-      "message": "PASS: function gate",
-      "signoff": "human-approved"
-    },
-    {
-      "roomId": "sansi-teahouse",
-      "passed": true,
-      "message": "PASS: function gate",
-      "signoff": "human-approved"
-    },
-    {
-      "roomId": "shaolin-great-hall",
-      "passed": true,
-      "message": "PASS: function gate",
-      "signoff": "human-approved"
-    },
-    {
-      "roomId": "water-curtain-cave",
-      "passed": true,
-      "message": "PASS: function gate",
-      "signoff": "human-approved"
-    }
-  ],
   "wave": {
     "roomCount": 4,
     "independentAssetCount": 20,
@@ -38,9 +13,9 @@
     "meshyEvidenceScope": "generation and asset submission records in the four room manifests"
   },
   "officialValidator": {
-    "command": "python -B \"C:\\Users\\zhang\\.codex\\plugins\\cache\\openai-curated-remote\\build-3d-game-rooms\\0.3.3\\skills\\build-3d-game-rooms\\scripts\\validate_room.py\" rooms/fenzhou-tavern --gate form",
-    "passed": false,
+    "tool": "build-3d-game-rooms 0.3.3 / validate_room.py",
     "exitCode": 1,
+    "passed": false,
     "errors": [
       "props.json: generation must use Meshy model meshy-5",
       "props.json: current official Meshy pricing verification is required",
@@ -55,8 +30,8 @@
   },
   "workbuddyAdapter": {
     "command": "python -B tools/room-gates/validate_room.py rooms/fenzhou-tavern --gate form",
-    "passed": true,
     "mode": "machine-preflight",
+    "passed": true,
     "message": "PASS: form gate",
     "humanFormApproval": "pending",
     "upstream": {
@@ -64,8 +39,7 @@
       "sha256": "f9a3a34183fa6f458723fbda3133ab32bcfad3b6675bcfa08212b8ff001a9e94",
       "providerChecksReplaced": 5,
       "formApprovalChecksDeferred": 2
-    },
-    "implementationPublishedInThisPush": false
+    }
   },
   "strictFormValidation": {
     "passed": false,
@@ -78,82 +52,119 @@
   },
   "adapterRegressionTests": {
     "passed": true,
-    "testCount": 19,
-    "exitCode": 0
-  },
-  "sourceSyntaxChecks": {
-    "passed": true,
-    "fileCount": 6
-  },
-  "geometry": {
-    "passed": true,
-    "evidence": "geometry-verification.json"
-  },
-  "showcase": {
-    "passed": true,
-    "evidence": "showcase-verification.json"
+    "testCount": 19
   },
   "officialBlenderAudit": {
     "executed": true,
-    "evidence": "audit-report.json",
-    "boundsIncludeExteriorBacking": true,
-    "interiorClearBoundsMeters": [
-      14,
-      10,
-      4.2
-    ]
+    "report": "audit-report.json",
+    "visibleMeshTriangles": 406644,
+    "boundsIncludeExteriorScenery": true
+  },
+  "measuredTests": {
+    "entranceStairGalleryAndDoorStations": {
+      "entry": 71,
+      "stairs": 20,
+      "gallery": 107,
+      "doorApproaches": 9
+    },
+    "headroomMeters": {
+      "entry": 3.0,
+      "stairs": 3.2,
+      "gallery": 3.2,
+      "doorApproaches": 2.365
+    },
+    "geometry": true,
+    "showcase": true,
+    "navigation": true
   },
   "fileIntegrity": {
-    "requiredRenderCount": 9,
-    "supplementaryImageCount": 6,
-    "allPngDecoded": true,
+    "cyclesImageCount": 13,
+    "auxiliaryPngCount": 8,
     "blendFiles": [
       {
         "path": "fenzhou-tavern.blend",
-        "bytes": 17314438,
-        "sha256": "5f65a31ba2569f3a7a07bcd0f1c004c053a57969d893a1082e41515f01c58930",
-        "mebibytes": 16.51,
-        "submittedInThisPush": false
+        "bytes": 16214673,
+        "sha256": "e6754440070e1be96ed08a98221d9b2727c6d837eef9012095e9531a7c15ea03",
+        "mebibytes": 15.46,
+        "submittedInThisPush": true
       },
       {
         "path": "fenzhou-tavern-showcase.blend",
-        "bytes": 22439351,
-        "sha256": "2e3d6dfbe173c2f1222115bca1bdc1e410dc2ff1cdf6b7dcd6630e9020a69b66",
-        "mebibytes": 21.4,
-        "submittedInThisPush": false
+        "bytes": 28685946,
+        "sha256": "097f8ff2873e0a6a123bf0939bf86d300fd819bb7260033a2169b3b8aa1daece",
+        "mebibytes": 27.36,
+        "submittedInThisPush": true
+      }
+    ],
+    "reopenedScenes": [
+      {
+        "path": "fenzhou-tavern.blend",
+        "fileImages": 15,
+        "imagesWithExternalDependencies": [],
+        "externalFonts": [],
+        "bakedInscriptionMeshes": 2,
+        "passed": true
+      },
+      {
+        "path": "fenzhou-tavern-showcase.blend",
+        "fileImages": 24,
+        "imagesWithExternalDependencies": [],
+        "externalFonts": [],
+        "bakedInscriptionMeshes": 2,
+        "passed": true
       }
     ]
   },
   "evidenceFiles": [
     {
+      "path": "room-brief.json",
+      "bytes": 2782,
+      "sha256": "cedf91036e7b49082e6515400c7ba9e18f28bf2193e1125fed461c75f7c4fffc"
+    },
+    {
+      "path": "room-layout.json",
+      "bytes": 17403,
+      "sha256": "436f5716aefe86551be79fe4c6c5cd6e47f51ed9b34d23f63dd2001a9f5de9b2"
+    },
+    {
+      "path": "plan-metadata.json",
+      "bytes": 240408,
+      "sha256": "904f7e3b02bd20df0de1081014d236caf4da8cdb6b6349a8ea94c6446ef22b90"
+    },
+    {
       "path": "final-report.json",
-      "bytes": 6836,
-      "sha256": "ad8614ed375607185a922d802cf7907f9bf6f5240bfc8bc6d17faedd074969fc"
+      "bytes": 6649,
+      "sha256": "f5198e8b6179aa0ea3634833104a363da122b4fd614c33223e2e37e01097593c"
     },
     {
       "path": "geometry-verification.json",
-      "bytes": 16030,
-      "sha256": "a02d3a3b5db75d2dbf92bd825552c5f97525a43c3b05631d077fd8ca8c60d959"
+      "bytes": 15957,
+      "sha256": "92f73617898f9639f8ca4186dafd3a09f5597c2c0f4ebd67ad9bee9a45d9d279"
+    },
+    {
+      "path": "atrium-navigation.json",
+      "bytes": 70397,
+      "sha256": "dc68a8e3d0ba3cc42feaa94ee304a19101a34a9bf4f8ba0eb0fbfea1e6729d84"
     },
     {
       "path": "showcase-verification.json",
-      "bytes": 1291,
-      "sha256": "f5c52081281d10d940a56271db7df29e7a9c5eaebfc8e83a7e4da9a782a383a9"
+      "bytes": 4002,
+      "sha256": "84c7c1b65a571fb3bb6d1ae0f958f9dd3e359e3b3da363717ee09c36940c9b86"
     },
     {
       "path": "form-preflight-report.json",
-      "bytes": 15373,
-      "sha256": "596fa3e34d9323f9198e78ce841cf377e8548ef0e84c0e0146f25db4a1b88ebd"
+      "bytes": 17717,
+      "sha256": "538bcc9e563891e9374f19f46a16ff75ea81e40e2e1249c8d9247d413085fff8"
     },
     {
       "path": "audit-report.json",
-      "bytes": 1924,
-      "sha256": "2fc6465af7efa0a5524bd535992f7879c318601e94501bc6758b5cee40791832"
+      "bytes": 2258,
+      "sha256": "5eca5fba1a647f1de4725855c6f8686bacea1ded374196d8a2725e541b1a2046"
     },
     {
       "path": "render-manifest.json",
-      "bytes": 10288,
-      "sha256": "1707863d9e8bdc46b257fd5670f14a1214808d504f7ad212a03c9dd83e68e2ae"
+      "bytes": 13725,
+      "sha256": "b2a3538569d10371368ef6a8759ab3623b1cdadb44aff8747896219b9fd6d7cb"
     }
   ],
   "reviewStatus": {
@@ -161,8 +172,9 @@
     "form": "pending",
     "runtime": "pending"
   },
-  "confidence": {
-    "technicalEvidence": "high",
-    "visualApproval": "pending-human-review"
+  "sourceSyntaxChecks": {
+    "passed": true,
+    "fileCount": 4,
+    "ruffPyflakes": "passed"
   }
 }

@@ -1,53 +1,154 @@
 {
-  "schema": "game-room.showcase-verification.v1",
+  "schema": "game-room.showcase-verification.v2",
   "actors": [
     {
       "id": "SHOWCASE_Keeper",
-      "bounds": {
+      "source": "assets/rigged/npc-fenzhou-keeper-rigged.glb",
+      "sourceSHA256": "965cb9e4a2e6f56500c00b40bdeff170fb41dd10d9f13d0e57dfb9428479b25d",
+      "standingHeightMeters": 1.76,
+      "posedHeightMeters": 1.7496584985638037,
+      "worldBoundsMeters": {
         "min": [
-          1.821404218673706,
-          5.897463321685791,
-          -0.0004999736556783319
+          2.435636281967163,
+          4.879137992858887,
+          0.00020000000949949026
         ],
         "max": [
-          2.7785959243774414,
-          6.302539825439453,
-          1.7595001459121704
+          3.279524803161621,
+          5.5380964279174805,
+          1.7498584985733032
         ]
       },
-      "heightMeters": 1.7600001195678487,
-      "targetHeightMeters": 1.76,
-      "floorContactGapMeters": -0.0004999736556783319,
+      "supportObject": "SHELL_floor",
+      "supportHeightMeters": 0,
+      "supportGapMeters": 0.00020000000949949026,
+      "footSupportZ": [
+        0.0,
+        0.0
+      ],
+      "boneCount": 27,
+      "posedBones": [
+        "spine_01",
+        "spine_02",
+        "upperarm_l",
+        "lowerarm_l",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "neck_01",
+        "head"
+      ],
+      "unobstructedFace": true,
+      "normalizedHeadPosition": [
+        0.20134328305721283,
+        0.33713459968566895
+      ],
+      "footprintPocketTests": 10,
+      "footprintPocketPasses": 10,
+      "insideCounter": true,
+      "leansTowardHallMeters": 0.14118289947509766,
       "passed": true
     },
     {
       "id": "SHOWCASE_Hero",
-      "bounds": {
+      "source": "assets/rigged/hero-male-rigged.glb",
+      "sourceSHA256": "30044b421e2e283bd7d053a42c87b6c55047dd3d2c960930d36141506681e20a",
+      "standingHeightMeters": 1.86,
+      "posedHeightMeters": 1.8649162480141968,
+      "worldBoundsMeters": {
         "min": [
-          4.7324395179748535,
-          4.18751335144043,
-          -0.0004998436197638512
+          4.283874034881592,
+          4.2735772132873535,
+          0.00019999057985842228
         ],
         "max": [
-          5.409782409667969,
-          4.738194465637207,
-          1.8194999694824219
+          4.87731409072876,
+          4.741501808166504,
+          1.8651162385940552
         ]
       },
-      "heightMeters": 1.8199998131021857,
-      "targetHeightMeters": 1.82,
-      "floorContactGapMeters": -0.0004998436197638512,
+      "supportObject": "SHELL_floor",
+      "supportHeightMeters": 0,
+      "supportGapMeters": 0.00019999057985842228,
+      "footSupportZ": [
+        0.0,
+        0.0
+      ],
+      "boneCount": 27,
+      "posedBones": [
+        "pelvis",
+        "spine_02",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "upperarm_r",
+        "lowerarm_r",
+        "neck_01",
+        "head",
+        "thigh_l",
+        "calf_l"
+      ],
+      "unobstructedFace": true,
+      "normalizedHeadPosition": [
+        0.42160478234291077,
+        0.3757160007953644
+      ],
+      "passed": true
+    },
+    {
+      "id": "SHOWCASE_Woman",
+      "source": "assets/rigged/hero-female-rigged.glb",
+      "sourceSHA256": "17860ab9bec6dc566618d6bf69d16ffc3ef465afb8423664fc49c80eb9f0b53d",
+      "standingHeightMeters": 1.73,
+      "posedHeightMeters": 1.7519631385803223,
+      "worldBoundsMeters": {
+        "min": [
+          6.2729291915893555,
+          7.647325038909912,
+          3.200200080871582
+        ],
+        "max": [
+          6.979511260986328,
+          8.281571388244629,
+          4.952163219451904
+        ]
+      },
+      "supportObject": "Gallery_Deck",
+      "supportHeightMeters": 3.2,
+      "supportGapMeters": 0.00020008087158185361,
+      "footSupportZ": [
+        3.1999998092651367,
+        3.1999998092651367
+      ],
+      "boneCount": 27,
+      "posedBones": [
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "upperarm_l",
+        "lowerarm_l",
+        "upperarm_r",
+        "lowerarm_r",
+        "neck_01",
+        "head"
+      ],
+      "unobstructedFace": true,
+      "normalizedHeadPosition": [
+        0.754197895526886,
+        0.9266160130500793
+      ],
+      "railDistanceFromAnchorMeters": 0.48000001907348633,
+      "viewDirection": "toward the lower dining hall",
       "passed": true
     }
   ],
-  "visibleActorMeshes": 2,
-  "hiddenBoneCustomShapes": 2,
-  "allBoneCustomShapesHidden": true,
   "collisionPairs": [],
+  "allBoneCustomShapesHidden": true,
+  "visibleActorMeshes": 3,
   "mainBlendUnchanged": true,
   "camera": {
     "name": "ShowcaseCamera",
-    "lensMm": 25.0,
+    "lensMm": 26.0,
     "resolution": [
       1920,
       1080
