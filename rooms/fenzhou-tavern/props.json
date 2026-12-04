@@ -36,7 +36,22 @@
         "generator": "OpenAI image_gen built-in",
         "approved": true,
         "approvedBy": "function-gate-preflight"
-      }
+      },
+      "acceptedMesh": {
+        "path": "assets/tavern-counter.glb",
+        "sha256": "3c642ba1f9b5173d233149670e2ecdd297e26bd17b6f7c60d9ddc0981c0008e7",
+        "taskId": "workbuddy-hunyuan3d-fenzhou-tavern-tavern-counter"
+      },
+      "attempts": [
+        {
+          "taskId": "workbuddy-hunyuan3d-fenzhou-tavern-tavern-counter",
+          "provider": "workbuddy-hunyuan3d",
+          "status": "SUCCEEDED",
+          "consumedCredits": 0,
+          "trisAfter": 47999,
+          "glbMB": 3.52
+        }
+      ]
     },
     {
       "id": "ba-xian-table",
@@ -63,7 +78,22 @@
         "generator": "OpenAI image_gen built-in",
         "approved": true,
         "approvedBy": "function-gate-preflight"
-      }
+      },
+      "acceptedMesh": {
+        "path": "assets/ba-xian-table.glb",
+        "sha256": "1ef78ca99205bc2243073cca09a4a92bec2affbdf82c48dea9f5233b2756f41b",
+        "taskId": "workbuddy-hunyuan3d-fenzhou-tavern-ba-xian-table"
+      },
+      "attempts": [
+        {
+          "taskId": "workbuddy-hunyuan3d-fenzhou-tavern-ba-xian-table",
+          "provider": "workbuddy-hunyuan3d",
+          "status": "SUCCEEDED",
+          "consumedCredits": 0,
+          "trisAfter": 21999,
+          "glbMB": 2.65
+        }
+      ]
     },
     {
       "id": "shanxi-wine-jar",
@@ -90,7 +120,22 @@
         "generator": "OpenAI image_gen built-in",
         "approved": true,
         "approvedBy": "function-gate-preflight"
-      }
+      },
+      "acceptedMesh": {
+        "path": "assets/shanxi-wine-jar.glb",
+        "sha256": "5fd47f375057eeab851ba102fd1dd71be3bd41d27f98024001eafadc51cb1dda",
+        "taskId": "workbuddy-hunyuan3d-fenzhou-tavern-shanxi-wine-jar"
+      },
+      "attempts": [
+        {
+          "taskId": "workbuddy-hunyuan3d-fenzhou-tavern-shanxi-wine-jar",
+          "provider": "workbuddy-hunyuan3d",
+          "status": "SUCCEEDED",
+          "consumedCredits": 0,
+          "trisAfter": 11999,
+          "glbMB": 2.37
+        }
+      ]
     },
     {
       "id": "celadon-service",
@@ -117,7 +162,22 @@
         "generator": "OpenAI image_gen built-in",
         "approved": true,
         "approvedBy": "function-gate-preflight"
-      }
+      },
+      "acceptedMesh": {
+        "path": "assets/celadon-service.glb",
+        "sha256": "89a629cb0094efe30627592cc7d2e780aea13d11a020605641c0e6d22aa343f4",
+        "taskId": "workbuddy-hunyuan3d-fenzhou-tavern-celadon-service"
+      },
+      "attempts": [
+        {
+          "taskId": "workbuddy-hunyuan3d-fenzhou-tavern-celadon-service",
+          "provider": "workbuddy-hunyuan3d",
+          "status": "SUCCEEDED",
+          "consumedCredits": 0,
+          "trisAfter": 17999,
+          "glbMB": 0.96
+        }
+      ]
     },
     {
       "id": "palace-lantern",
@@ -144,7 +204,22 @@
         "generator": "OpenAI image_gen built-in",
         "approved": true,
         "approvedBy": "function-gate-preflight"
-      }
+      },
+      "acceptedMesh": {
+        "path": "assets/palace-lantern.glb",
+        "sha256": "eb6123bce0d0ec734a16cbfceec0334b026d41f10feedf0203cbf0baedbb441a",
+        "taskId": "workbuddy-hunyuan3d-fenzhou-tavern-palace-lantern"
+      },
+      "attempts": [
+        {
+          "taskId": "workbuddy-hunyuan3d-fenzhou-tavern-palace-lantern",
+          "provider": "workbuddy-hunyuan3d",
+          "status": "SUCCEEDED",
+          "consumedCredits": 0,
+          "trisAfter": 26000,
+          "glbMB": 3.37
+        }
+      ]
     }
   ]
 }
