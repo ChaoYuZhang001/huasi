@@ -11,7 +11,7 @@ dg = bpy.context.evaluated_depsgraph_get()
 layout = json.loads((P / "room-layout.json").read_text(encoding="utf-8"))
 geometry = []
 for obj in scene.objects:
-    if obj.hide_render or obj.type not in {"MESH", "CURVE", "FONT"}:
+    if obj.hide_render or obj.type not in {"MESH", "CURVE", "FONT"} or obj.get("is_volume_domain"):
         continue
     evaluated = obj.evaluated_get(dg)
     mesh = evaluated.to_mesh()

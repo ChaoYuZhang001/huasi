@@ -588,7 +588,7 @@
   "settings": {
     "engine": "CYCLES",
     "device": "GPU",
-    "samples": 48,
+    "samples": 64,
     "denoiser": "OPENIMAGEDENOISE",
     "resolution": [
       1920,
@@ -604,8 +604,8 @@
     "exposure": -0.41999998688697815,
     "mainSceneArmatureDatablocks": 0
   },
-  "visibleMeshes": 675,
-  "triangles": 406644,
+  "visibleMeshes": 726,
+  "triangles": 419524,
   "charactersInMainScene": [],
   "passed": true,
   "structuralCollisionSweep": {

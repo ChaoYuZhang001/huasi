@@ -10,12 +10,18 @@ assets/workbuddy/props/*.glb
 assets/workbuddy/props/**/*.glb
 assets/workbuddy/props/_extra/
 assets/workbuddy/props/**/*-job.json
+assets/workbuddy/unpacked-textures/
 *.blend1
 
 assets/game-ready/characters/*.fbx
 assets/rigged/*.fbx
 assets/rigged/**/*.fbx
 assets/rigged/hunyuan/
+
+# CC0 runtime assets are fetched by tools/blender/fetch_cc0_library.py.
+# Keep large 2K PBR maps and HDRIs out of Git and reference them by relative path.
+assets/cc0-library/textures/
+assets/cc0-library/hdri/
 
 
 __pycache__/

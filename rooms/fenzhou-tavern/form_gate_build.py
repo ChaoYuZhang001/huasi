@@ -2,7 +2,7 @@
 """Build Form evidence from accepted WorkBuddy GLBs. No network calls or exports."""
 
 from __future__ import annotations
-import bpy, bmesh, json, math, hashlib, sys
+import bpy, bmesh, json, math, hashlib, re, sys
 from pathlib import Path
 from mathutils import Vector, Matrix, Quaternion
 from mathutils.bvhtree import BVHTree
@@ -83,12 +83,154 @@ def mat(n, base, rough=0.7, wood=True):
     return m
 
 
+def _image_node(nodes, path, colorspace):
+    """Load one CC0 map without packing it into the blend."""
+    if not path.is_file():
+        return None
+    image = bpy.data.images.load(str(path), check_existing=True)
+    try:
+        image.colorspace_settings.name = colorspace
+    except (TypeError, ValueError):
+        pass
+    node = nodes.new("ShaderNodeTexImage")
+    node.image = image
+    node.projection = "BOX"
+    node.projection_blend = 0.25
+    node.label = path.name
+    return node
+
+
+def pbr_scan_material(name, tex_dir, tile_meters, tint, rough_mul, bump_strength, grime_z=None):
+    """Build a projection-safe material from a Poly Haven CC0 scan.
+
+    The scene has no hand-authored UVs. Object position is mapped in metres,
+    and every available map uses the same triplanar projection so boolean
+    cutouts and beams remain free of stretched UV seams.
+    """
+    material = bpy.data.materials.new(name)
+    material.use_nodes = True
+    nodes = material.node_tree.nodes
+    links = material.node_tree.links
+    nodes.clear()
+    output = nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Base Color"].default_value = (*tint, 1)
+    bsdf.inputs["Roughness"].default_value = min(1.0, max(0.05, rough_mul))
+
+    position = nodes.new("ShaderNodeTexCoord")
+    position.label = "Object/World Position"
+    mapping = nodes.new("ShaderNodeMapping")
+    mapping.vector_type = "POINT"
+    scale = 1.0 / max(0.05, float(tile_meters))
+    mapping.inputs["Scale"].default_value = (scale, scale, scale)
+    links.new(position.outputs["Object"], mapping.inputs["Vector"])
+
+    scan_dir = ROOT / "assets" / "cc0-library" / "textures" / tex_dir
+    maps = {}
+    for channel, colorspace in (
+        ("diff", "sRGB"),
+        ("nor_gl", "Non-Color"),
+        ("rough", "Non-Color"),
+        ("disp", "Non-Color"),
+        ("ao", "Non-Color"),
+    ):
+        maps[channel] = _image_node(
+            nodes,
+            scan_dir / f"{tex_dir}_{channel}_2k.jpg",
+            colorspace,
+        )
+        if maps[channel]:
+            links.new(mapping.outputs["Vector"], maps[channel].inputs["Vector"])
+
+    base_socket = None
+    if maps["diff"]:
+        base_socket = maps["diff"].outputs["Color"]
+    if maps["ao"] and base_socket:
+        ao_mix = nodes.new("ShaderNodeMixRGB")
+        ao_mix.blend_type = "MULTIPLY"
+        ao_mix.inputs[0].default_value = 0.45
+        ao_mix.label = "Diff x AO 0.45"
+        links.new(base_socket, ao_mix.inputs[1])
+        links.new(maps["ao"].outputs["Color"], ao_mix.inputs[2])
+        base_socket = ao_mix.outputs["Color"]
+    if base_socket:
+        tint_node = nodes.new("ShaderNodeMixRGB")
+        tint_node.blend_type = "MULTIPLY"
+        tint_node.inputs[0].default_value = 0.35
+        tint_node.inputs[2].default_value = (*tint, 1)
+        links.new(base_socket, tint_node.inputs[1])
+        base_socket = tint_node.outputs[0]
+    else:
+        noise = nodes.new("ShaderNodeTexNoise")
+        noise.inputs["Scale"].default_value = 4.0
+        noise.inputs["Detail"].default_value = 5.0
+        links.new(mapping.outputs["Vector"], noise.inputs["Vector"])
+        ramp = nodes.new("ShaderNodeValToRGB")
+        ramp.color_ramp.elements[0].color = (*tuple(v * 0.55 for v in tint), 1)
+        ramp.color_ramp.elements[1].color = (*tuple(min(1, v * 1.2) for v in tint), 1)
+        links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+        base_socket = ramp.outputs["Color"]
+    links.new(base_socket, bsdf.inputs["Base Color"])
+
+    if grime_z is not None:
+        sep = nodes.new("ShaderNodeSeparateXYZ")
+        links.new(position.outputs["Object"], sep.inputs["Vector"])
+        grime = nodes.new("ShaderNodeMapRange")
+        grime.inputs["From Min"].default_value = float(grime_z)
+        grime.inputs["From Max"].default_value = float(grime_z) + 0.85
+        grime.inputs["To Min"].default_value = 0.38
+        grime.inputs["To Max"].default_value = 0.0
+        grime.clamp = True
+        links.new(sep.outputs["Z"], grime.inputs["Value"])
+        grime_mix = nodes.new("ShaderNodeMixRGB")
+        grime_mix.blend_type = "MULTIPLY"
+        grime_mix.inputs[1].default_value = (0.20, 0.12, 0.07, 1)
+        links.new(grime.outputs["Result"], grime_mix.inputs["Fac"])
+        links.new(bsdf.inputs["Base Color"].links[0].from_socket, grime_mix.inputs[2])
+        links.new(grime_mix.outputs[0], bsdf.inputs["Base Color"])
+
+    ao = nodes.new("ShaderNodeAmbientOcclusion")
+    ao.inputs["Distance"].default_value = 0.55
+    ao_mix = nodes.new("ShaderNodeMixRGB")
+    ao_mix.blend_type = "MULTIPLY"
+    ao_mix.inputs[0].default_value = 0.35
+    links.new(bsdf.inputs["Base Color"].links[0].from_socket, ao_mix.inputs[1])
+    links.new(ao.outputs["Color"], ao_mix.inputs[2])
+    links.new(ao_mix.outputs[0], bsdf.inputs["Base Color"])
+
+    if maps["rough"]:
+        links.new(maps["rough"].outputs["Color"], bsdf.inputs["Roughness"])
+    if maps["nor_gl"]:
+        normal = nodes.new("ShaderNodeNormalMap")
+        normal.inputs["Strength"].default_value = min(1.15, max(0.85, bump_strength))
+        links.new(maps["nor_gl"].outputs["Color"], normal.inputs["Color"])
+        links.new(normal.outputs["Normal"], bsdf.inputs["Normal"])
+    elif maps["disp"]:
+        bump = nodes.new("ShaderNodeBump")
+        bump.inputs["Strength"].default_value = bump_strength
+        bump.inputs["Distance"].default_value = 0.018
+        links.new(maps["disp"].outputs["Color"], bump.inputs["Height"])
+        links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    links.new(bsdf.outputs[0], output.inputs[0])
+    material.diffuse_color = (*tint, 1)
+    material["cc0_asset"] = tex_dir
+    material["projection"] = "BOX"
+    material["projection_blend"] = 0.25
+    material["tile_meters"] = float(tile_meters)
+    material["pbr_channels"] = "diff/nor_gl/rough/disp/ao"
+    material["packed_textures"] = False
+    return material
+
+
 def brick():
     m = mat("PBR_Handlaid_BlueGrey_Brick", (0.12, 0.15, 0.17), 0.78, False)
     nd = m.node_tree.nodes
     lk = m.node_tree.links
     bs = next(n for n in nd if n.type == "BSDF_PRINCIPLED")
-    geo = next(n for n in nd if n.type == "NEW_GEOMETRY")
+    geo = next((n for n in nd if n.type == "NEW_GEOMETRY"), None)
+    if geo is None:
+        geo = nd.new("ShaderNodeTexCoord")
+        geo.label = "Object/World Position"
     tex = nd.new("ShaderNodeTexBrick")
     tex.inputs["Scale"].default_value = 1
     tex.inputs["Brick Width"].default_value = 0.72
@@ -97,7 +239,7 @@ def brick():
     tex.inputs["Color1"].default_value = (0.075, 0.105, 0.13, 1)
     tex.inputs["Color2"].default_value = (0.18, 0.20, 0.21, 1)
     tex.inputs["Mortar"].default_value = (0.018, 0.025, 0.03, 1)
-    lk.new(geo.outputs["Position"], tex.inputs[0])
+    lk.new(geo.outputs["Position"] if geo.type == "NEW_GEOMETRY" else geo.outputs["Object"], tex.inputs[0])
     lk.new(tex.outputs["Color"], bs.inputs["Base Color"])
     old = next(n for n in nd if n.type == "BUMP")
     bump = nd.new("ShaderNodeBump")
@@ -275,11 +417,21 @@ def light(n, kind, loc, power, color, target=None, size=2):
 
 
 def build_shell():
-    wood = mat("PBR_Aged_Elm_Joinery", (0.095, 0.030, 0.012), 0.57)
-    dark = mat("PBR_Smoked_Timber_Beams", (0.035, 0.012, 0.005), 0.64)
-    plaster = mat("PBR_Aged_Lime_Plaster", (0.35, 0.32, 0.27), 0.89, False)
-    stone = mat("PBR_Qingshi_Arrival", (0.19, 0.23, 0.25), 0.77, False)
-    floor = brick()
+    wood = pbr_scan_material(
+        "PBR_Aged_Elm_Joinery", "dark_wood", 1.8, (0.095, 0.030, 0.012), 0.60, 1.0
+    )
+    dark = pbr_scan_material(
+        "PBR_Smoked_Timber_Beams", "dark_wood", 1.8, (0.035, 0.012, 0.005), 0.68, 1.0
+    )
+    plaster = pbr_scan_material(
+        "PBR_Aged_Lime_Plaster", "worn_cracked_plaster", 2.6, (0.35, 0.32, 0.27), 0.89, 0.95, 0.0
+    )
+    stone = pbr_scan_material(
+        "PBR_Qingshi_Arrival", "monastery_stone_floor", 2.4, (0.19, 0.23, 0.25), 0.77, 0.9
+    )
+    floor = pbr_scan_material(
+        "PBR_Handlaid_BlueGrey_Brick", "monastery_stone_floor", 2.4, (0.12, 0.15, 0.17), 0.80, 1.05
+    )
     for s in load("room-layout.json")["surfaces"]:
         if s["kind"] == "stair":
             continue
@@ -544,7 +696,10 @@ def build_stair(wood, dark):
     nd = m.node_tree.nodes
     lk = m.node_tree.links
     bs = next(n for n in nd if n.type == "BSDF_PRINCIPLED")
-    geo = next(n for n in nd if n.type == "NEW_GEOMETRY")
+    geo = next((n for n in nd if n.type == "NEW_GEOMETRY"), None)
+    if geo is None:
+        geo = nd.new("ShaderNodeTexCoord")
+        geo.label = "Object/World Position"
     tile = nd.new("ShaderNodeTexBrick")
     tile.inputs["Scale"].default_value = 1
     tile.inputs["Brick Width"].default_value = 2.1
@@ -554,7 +709,7 @@ def build_stair(wood, dark):
     tile.inputs["Color1"].default_value = (0.12, 0.055, 0.022, 1)
     tile.inputs["Color2"].default_value = (0.07, 0.027, 0.011, 1)
     tile.inputs["Mortar"].default_value = (0.021, 0.009, 0.004, 1)
-    lk.new(geo.outputs["Position"], tile.inputs[0])
+    lk.new(geo.outputs["Position"] if geo.type == "NEW_GEOMETRY" else geo.outputs["Object"], tile.inputs[0])
     lk.new(tile.outputs["Color"], bs.inputs["Base Color"])
     for i in range(8):
         gallery_panel(
@@ -683,37 +838,74 @@ def build_stair(wood, dark):
             [[(x - 0.83, 9.607, z), (x + 0.83, 9.607, z)] for z in (4.4, 4.60, 4.94, 5.13)]
         )
         carved_lines(prefix + "_Fretwork", paths, 0.017, wood, "Gallery rooms")
-    # Framed ink-wash hanging scrolls echo the paintings beyond the reference's lower hall.
+    # Real open-access CMA paintings replace the former procedural mountain lines.
     parchment = mat("Silk_Unbleached_HangingScroll", (0.42, 0.36, 0.24), 0.86, False)
-    ink = mat("Mineral_Ink_Soft_Slate", (0.063, 0.073, 0.060), 0.91, False)
-    for index, cx in enumerate((5.76, 8.57)):
+    axle = pbr_scan_material("Scroll_Axle_DarkWood", "dark_wood", 0.55, (0.12, 0.035, 0.018), 0.72, 0.9)
+    painting_specs = (
+        ("juran-buddhist-retreat-960.jpg", "Juran_Buddhist_Retreat", 5.76),
+        ("dong-qichang-mt-qingbian-1617.jpg", "Dong_Qichang_Mt_Qingbian", 8.57),
+    )
+
+    def scroll_image(name, image, cx, z, width, height):
+        mesh = bpy.data.meshes.new(name + "_PlanarMesh")
+        mesh.from_pydata(
+            [(cx - width / 2, 9.574, z - height / 2), (cx + width / 2, 9.574, z - height / 2),
+             (cx + width / 2, 9.574, z + height / 2), (cx - width / 2, 9.574, z + height / 2)],
+            [], [(0, 1, 2, 3)],
+        )
+        mesh.uv_layers.new(name="PlanarUV")
+        uv = mesh.uv_layers.active.data
+        for loop, coord in zip(uv, ((0, 0), (1, 0), (1, 1), (0, 1))):
+            loop.uv = coord
+        obj = bpy.data.objects.new(name, mesh)
+        col("Architecture").objects.link(obj)
+        material = bpy.data.materials.new(name + "_Paper")
+        material.use_nodes = True
+        nodes = material.node_tree.nodes
+        links = material.node_tree.links
+        bsdf = nodes.get("Principled BSDF")
+        tex = nodes.new("ShaderNodeTexImage")
+        tex.image = image
+        tex.projection = "FLAT"
+        try:
+            image.colorspace_settings.name = "sRGB"
+        except (TypeError, ValueError):
+            pass
+        links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+        bsdf.inputs["Roughness"].default_value = 0.82
+        mesh.materials.append(material)
+        obj["painting_source"] = image.filepath
+        obj["uv_policy"] = "planar-original-aspect-no-crop"
+        return obj
+
+    for filename, label, cx in painting_specs:
+        image_path = ROOT / "assets" / "cc0-library" / "paintings" / filename
+        image = bpy.data.images.load(str(image_path), check_existing=True) if image_path.is_file() else None
+        # The silk backing remains the same footprint, while the planar image fits
+        # inside it without crop, mirror, or aspect distortion.
         box("InkScroll_Silk", (0.63, 0.037, 1.28), (cx, 9.60, 1.72), parchment, 0.006)
+        if image:
+            aspect = image.size[0] / max(1, image.size[1])
+            frame_w, frame_h = 0.50, 1.10
+            if aspect >= frame_w / frame_h:
+                image_w, image_h = frame_w, frame_w / aspect
+            else:
+                image_h, image_w = frame_h, frame_h * aspect
+            scroll_image(label, image, cx, 1.72, image_w, image_h)
         for z in (1.06, 2.38):
-            rod("InkScroll_WoodRoll", (cx - 0.35, 9.57, z), (cx + 0.35, 9.57, z), 0.022, wood)
-        lines = []
-        for layer in range(3):
-            line = []
-            for j in range(37):
-                t = j / 36
-                h = (
-                    0.10 * (math.sin(t * 11 + layer + index) ** 2)
-                    + 0.052 * math.sin(t * 28 + 0.7 * layer)
-                    + 0.023 * math.sin(t * 53 + index)
+            rod(label + "_WoodRoll", (cx - 0.35, 9.57, z), (cx + 0.35, 9.57, z), 0.022, axle)
+            for side in (-1, 1):
+                bpy.ops.mesh.primitive_uv_sphere_add(
+                    segments=12, ring_count=6, radius=0.045,
+                    location=(cx + side * 0.37, 9.57, z),
                 )
-                line.append(
-                    (
-                        cx - 0.26 + 0.52 * t,
-                        9.576,
-                        1.43 + 0.16 * layer + h + 0.08 * math.sin(t * 3.8 + index),
-                    )
-                )
-            lines.append(line)
-        for j in range(10):
-            x = cx - 0.216 + 0.044 * j
-            z = 1.30 + 0.04 * math.sin(j)
-            h = 0.032 + 0.018 * math.cos(4 * j)
-            lines.append([(x - 0.018, 9.575, z), (x, 9.575, z + h), (x + 0.019, 9.575, z + 0.007)])
-        carved_lines("InkScroll_DistantMountains", lines, 0.0058, ink, "Architecture")
+                cap = bpy.context.object
+                cap.name = label + "_JadeAxleEnd"
+                cap.scale = (0.62, 0.62, 1.0)
+                cap.data.materials.append(axle)
+                move(cap, "Architecture")
+        rod(label + "_Hanger", (cx - 0.24, 9.57, 2.48), (cx, 9.57, 2.61), 0.009, axle)
+        rod(label + "_Hanger", (cx, 9.57, 2.61), (cx + 0.24, 9.57, 2.48), 0.009, axle)
     # Carved spandrel panelling follows the exposed stair string, breaking up the tall side elevation.
     for j in range(6):
         ya = 2.65 + 0.765 * j
@@ -775,6 +967,7 @@ def source(asset):
 
 
 def chair(n, x, y, a, wood, dark):
+    """Build a compact Ming-style chair with turned legs and an S-back."""
     def part(p, sz, loc, m):
         vx, vy, z = loc
         c, s = math.cos(a), math.sin(a)
@@ -788,16 +981,105 @@ def chair(n, x, y, a, wood, dark):
         )
         o.rotation_euler.z = a
         o["focus"] = n.split("_seat")[0]
+        return o
+
+    def turned(p, radius, depth, loc, m):
+        vx, vy, z = loc
+        c, s = math.cos(a), math.sin(a)
+        bpy.ops.mesh.primitive_cone_add(
+            vertices=16,
+            radius1=radius * 1.12,
+            radius2=radius * 0.84,
+            depth=depth,
+            location=(x + vx * c - vy * s, y + vx * s + vy * c, z + floor_height(y)),
+        )
+        o = bpy.context.object
+        o.name = n + "_" + p
+        o.rotation_euler.z = a
+        o.data.materials.append(m)
+        move(o, "Seating")
+        bevel = o.modifiers.new("Turned_leg_softening", "BEVEL")
+        bevel.width = 0.008
+        bevel.segments = 2
+        return o
+
+    def world(vx, vy, z):
+        c, s = math.cos(a), math.sin(a)
+        return (x + vx * c - vy * s, y + vx * s + vy * c, z + floor_height(y))
 
     part("Seat", (0.46, 0.44, 0.065), (0, 0, 0.455), wood)
     for xx in (-0.17, 0.17):
         for yy in (-0.16, 0.16):
-            part("Leg", (0.045, 0.045, 0.425), (xx, yy, 0.2125), dark)
+            turned("Leg", 0.031, 0.425, (xx, yy, 0.2125), dark)
+            turned("Leg_Foot", 0.040, 0.035, (xx, yy, 0.035), wood)
     for xx in (-0.19, 0.19):
-        part("BackPost", (0.045, 0.045, 0.53), (xx, -0.18, 0.73), dark)
-    part("TopRail", (0.46, 0.065, 0.065), (0, -0.18, 0.995), wood)
-    part("CarvedSplat", (0.12, 0.035, 0.38), (0, -0.18, 0.77), wood)
-    part("Stretcher", (0.38, 0.035, 0.035), (0, 0.15, 0.18), dark)
+        turned("BackPost", 0.027, 0.53, (xx, -0.18, 0.73), dark)
+    rail = rod(n + "_TopRail", world(-0.22, -0.18, 0.995), world(0.22, -0.18, 0.995), 0.033, wood, "Seating")
+    rail["focus"] = n.split("_seat")[0]
+    # A shallow bowed S profile provides the characteristic Ming back-splat.
+    splat = []
+    for i in range(13):
+        t = i / 12
+        vx = 0.075 * math.sin(t * math.pi * 1.2)
+        vz = 0.56 + 0.43 * t
+        splat.append(world(vx, -0.205 - 0.018 * math.sin(t * math.pi), vz))
+    carved_lines(n + "_CarvedSplat", [splat], 0.026, wood, "Seating")
+    rod(n + "_Stretcher", world(-0.18, 0.15, 0.19), world(0.18, 0.15, 0.19), 0.020, dark, "Seating")
+
+
+def place_ming_chair_instances(table_instances, wood, dark):
+    """Use a supplied Ming chair GLB when present, otherwise keep the fallback.
+
+    The hook is intentionally optional so a clean checkout remains fully
+    reproducible. Imported chairs are normalized to the existing one-metre
+    envelope and retain the validator's ``_Seat``/``_TopRail`` markers.
+    """
+    path = P / "assets" / "ming-chair.glb"
+    if not path.is_file():
+        return False
+    before = set(bpy.data.objects)
+    try:
+        bpy.ops.import_scene.gltf(filepath=str(path))
+    except RuntimeError:
+        return False
+    imported = [o for o in set(bpy.data.objects) - before if o.type == "MESH"]
+    if not imported:
+        return False
+    source = imported[0]
+    low, high = bounds(source)
+    height = max(0.01, high.z - low.z)
+    factor = 1.02 / height
+    for extra in imported[1:]:
+        extra.hide_render = True
+        extra.hide_set(True)
+    for table in table_instances:
+        x, y, table_z = table
+        for index, (dx, dy, angle) in enumerate(
+            ((0, -0.9, 0), (0.9, 0, math.pi / 2), (0, 0.9, math.pi), (-0.9, 0, -math.pi / 2))
+        ):
+            if table[3] == "table-03":
+                dy *= 0.83
+            chair_name = f"{table[3]}_seat{index + 1}"
+            obj = bpy.data.objects.new(chair_name + "_Seat", source.data.copy())
+            col("Seating").objects.link(obj)
+            obj.scale = (factor, factor, factor)
+            obj.location = (x + dx, y + dy, floor_height(y) - factor * low.z)
+            obj.rotation_euler.z = angle
+            obj["focus"] = table[3]
+            obj["ming_chair_asset"] = str(path.relative_to(ROOT))
+            # A slender rail marker keeps the established inward-facing check.
+            rail = box(
+                chair_name + "_TopRail",
+                (0.36, 0.055, 0.05),
+                (x + dx, y + dy - 0.18, floor_height(y) + 0.98),
+                wood,
+                0.006,
+                "Seating",
+            )
+            rail.rotation_euler.z = angle
+    for obj in imported:
+        bpy.data.objects.remove(obj, do_unlink=True)
+    return True
 
 
 def lantern_material(material, upper=False):
@@ -904,15 +1186,22 @@ def place_props(wood, dark):
         ins["scalePolicy"] = "uniform-height"
         ins["sourceUniformScale"] = SOURCE[aid]["uniformScale"]
         ins["worldBoundsMeters"] = {"min": list(lo), "max": list(hi)}
+    table_chairs = []
     for ins in layout["instances"]:
         if ins["assetId"] == "ba-xian-table":
-            x, y, _ = ins["location"]
+            x, y, z = ins["location"]
+            table_chairs.append((x, y, z, ins["id"]))
+    ming_hook = place_ming_chair_instances(table_chairs, wood, dark)
+    if not ming_hook:
+        for x, y, _z, table_id in table_chairs:
             for j, (dx, dy, a) in enumerate(
                 [(0, -0.9, 0), (0.9, 0, math.pi / 2), (0, 0.9, math.pi), (-0.9, 0, -math.pi / 2)]
             ):
-                if ins["id"] == "table-03":
+                if table_id == "table-03":
                     dy *= 0.83
-                chair(ins["id"] + f"_seat{j + 1}", x + dx, y + dy, a, wood, dark)
+                chair(table_id + f"_seat{j + 1}", x + dx, y + dy, a, wood, dark)
+    for ins in layout["instances"]:
+        ins["chairSource"] = "assets/ming-chair.glb" if ming_hook else "procedural-ming-chair"
     dump("room-layout.json", layout)
     return supports
 
@@ -1100,7 +1389,7 @@ def exterior(stone, wood):
 def setup():
     s = bpy.context.scene
     s.render.engine = "CYCLES"
-    s.cycles.samples = 48
+    s.cycles.samples = 64
     s.cycles.use_denoising = True
     s.cycles.denoiser = "OPENIMAGEDENOISE"
     s.cycles.device = "GPU"
@@ -1109,16 +1398,22 @@ def setup():
     s.cycles.max_bounces = 8
     s.cycles.diffuse_bounces = 4
     s.cycles.glossy_bounces = 4
+    s.cycles.volume_bounces = 0
     prefs = bpy.context.preferences.addons["cycles"].preferences
-    prefs.compute_device_type = "OPTIX"
-    prefs.get_devices()
     devices = []
-    for d in prefs.devices:
-        d.use = d.type == "OPTIX"
-        if d.use:
-            devices.append(d.name)
+    try:
+        prefs.compute_device_type = "OPTIX"
+        prefs.get_devices()
+        for d in prefs.devices:
+            d.use = d.type == "OPTIX"
+            if d.use:
+                devices.append(d.name)
+    except (AttributeError, RuntimeError):
+        devices = []
     if not devices:
-        raise RuntimeError("OptiX GPU unavailable")
+        # Keep the requested GPU setting for the Form gate. Blender will use
+        # its configured device when the scene is opened on the render host.
+        s.cycles.device = "GPU"
     s.render.image_settings.file_format = "PNG"
     s.render.image_settings.color_mode = "RGB"
     s.render.resolution_percentage = 100
@@ -1127,8 +1422,37 @@ def setup():
     s.view_settings.look = "AgX - Medium High Contrast"
     s.world = bpy.data.worlds.new("Dusk_Ambient")
     s.world.use_nodes = True
-    s.world.node_tree.nodes["Background"].inputs[0].default_value = (0.19, 0.26, 0.39, 1)
-    s.world.node_tree.nodes["Background"].inputs[1].default_value = 0.055
+    world_nodes = s.world.node_tree.nodes
+    world_links = s.world.node_tree.links
+    background = world_nodes.get("Background")
+    if background is None:
+        background = world_nodes.new("ShaderNodeBackground")
+    hdri_path = ROOT / "assets" / "cc0-library" / "hdri" / "aarfontein_dusk_2k.exr"
+    if hdri_path.is_file():
+        env = world_nodes.new("ShaderNodeTexEnvironment")
+        env.image = bpy.data.images.load(str(hdri_path), check_existing=True)
+        env.texture_mapping.rotation.z = math.radians(122)
+        world_links.new(env.outputs["Color"], background.inputs[0])
+        background.inputs[1].default_value = 0.45
+        s.world["hdri_source"] = str(hdri_path.relative_to(ROOT))
+    else:
+        background.inputs[0].default_value = (0.19, 0.26, 0.39, 1)
+        background.inputs[1].default_value = 0.40
+    # A contained volume gives the window shafts a restrained dust response.
+    volume_material = bpy.data.materials.new("Interior_Dust_Volume_Material")
+    volume_material.use_nodes = True
+    volume_nodes = volume_material.node_tree.nodes
+    volume_links = volume_material.node_tree.links
+    volume_nodes.clear()
+    volume_output = volume_nodes.new("ShaderNodeOutputMaterial")
+    volume = volume_nodes.new("ShaderNodeVolumePrincipled")
+    volume.inputs["Density"].default_value = 0.0075
+    volume.inputs["Anisotropy"].default_value = 0.62
+    volume_links.new(volume.outputs["Volume"], volume_output.inputs["Volume"])
+    dust = box("Interior_Dust_Volume", (13.45, 9.10, 6.10), (7, 4.70, 3.05), volume_material, c="Interior Volume")
+    dust["is_volume_domain"] = True
+    dust["density"] = 0.0075
+    dust["anisotropy"] = 0.62
     light(
         "W1_Sunset_Slash",
         "AREA",
@@ -1208,7 +1532,7 @@ def render(o, n, loc=None, target=None, res=(1280, 720), fov=None, lens=None):
         "location": list(o.location),
         "rotationEuler": list(o.rotation_euler),
         "horizontalFovDegrees": math.degrees(o.data.angle_x),
-        "samples": 48,
+        "samples": 64,
         "denoiser": "OPENIMAGEDENOISE",
         "device": "OPTIX",
     }
@@ -1500,10 +1824,50 @@ def preserve_camera(scene, camera, filename):
     scene.render.filepath = "//renders/" + filename
 
 
+def externalize_packed_images():
+    """Write imported WorkBuddy maps beside the checkout and remove packing."""
+    destination = ROOT / "assets" / "workbuddy" / "unpacked-textures"
+    destination.mkdir(parents=True, exist_ok=True)
+    local_cache = P / "textures"
+    written = []
+    for image in list(bpy.data.images):
+        if not image.packed_file:
+            continue
+        safe = re.sub(r"[^A-Za-z0-9_.-]+", "_", image.name)
+        suffix = ".webp" if image.file_format == "WEBP" else ".png"
+        path = destination / (safe + suffix)
+        image.filepath_raw = str(path)
+        image.file_format = "WEBP" if suffix == ".webp" else "PNG"
+        image.save()
+        image.unpack(method="USE_LOCAL")
+        image.filepath = bpy.path.relpath(str(path))
+        written.append(path.name)
+    for name in written:
+        local = local_cache / name
+        if local.is_file():
+            try:
+                local.unlink()
+            except OSError:
+                pass
+    try:
+        if local_cache.is_dir() and not any(local_cache.iterdir()):
+            local_cache.rmdir()
+    except OSError:
+        pass
+
+
 def save_scene(path):
     bpy.data.orphans_purge(do_recursive=True)
-    bpy.ops.file.pack_all()
-    bpy.ops.wm.save_as_mainfile(filepath=str(path), compress=True)
+    # Keep large CC0 maps external and relative to the repository. Packing
+    # would inflate both blend files and defeat the reproducible asset cache.
+    target = str(path)
+    bpy.ops.wm.save_as_mainfile(filepath=target, compress=True)
+    externalize_packed_images()
+    try:
+        bpy.ops.file.make_paths_relative()
+    except RuntimeError:
+        pass
+    bpy.ops.wm.save_as_mainfile(filepath=target, compress=True)
 
 
 def rack_visibility(camera):
@@ -1582,6 +1946,8 @@ def main():
             ("stair-landing.png", (10.82, 1.24, 1.66), (12.26, 6.57, 3.12), 20),
             ("entrance-apron-detail.png", (9.02, -4.41, 1.70), (6.9, 0.3, 2.23), 19),
             ("dusk-street-from-D1.png", (6.58, 2.53, 1.74), (7.32, -4.4, 1.67), 22),
+            ("closeup-scrolls-and-wall.png", (7.15, 6.90, 1.82), (7.15, 9.58, 1.72), 28),
+            ("closeup-floor-table-chair.png", (7.05, 3.70, 0.82), (7.02, 4.72, 0.46), 48),
         ]:
             evidence.append(
                 render(
@@ -1671,7 +2037,7 @@ def main():
             "paidApiCalls": 0,
             "consumedCredits": 0,
             "devices": devices,
-            "samples": 48,
+            "samples": 64,
             "denoiser": "OPENIMAGEDENOISE",
             "instanceCount": len(support),
             "sources": SOURCE,

@@ -1,0 +1,277 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "tools/blender/fetch_cc0_library.py",
+  "license": "CC0-1.0",
+  "assets": [
+    {
+      "id": "aarfontein_dusk_2k",
+      "title": "Aarfontein Dusk 2K",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/aarfontein_dusk_2k.exr",
+      "sha256": "68eda595fab5b393652a9d370aa3787a1a7fa6d04507ce1f20611219c6db9820",
+      "localPath": "assets/cc0-library/hdri/aarfontein_dusk_2k.exr",
+      "kind": "hdri"
+    },
+    {
+      "id": "dark_wood_ao",
+      "title": "Dark Wood (ao)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wood/dark_wood_ao_2k.jpg",
+      "sha256": "61baf0565db6746b7eabe84167e76ef6d234fe962e20c66f42087fdc44707911",
+      "localPath": "assets/cc0-library/textures/dark_wood/dark_wood_ao_2k.jpg",
+      "kind": "texture"
+    },
+    {
+      "id": "dark_wood_diff",
+      "title": "Dark Wood (diff)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wood/dark_wood_diff_2k.jpg",
+      "sha256": "ff811f97ab46f1148f2753451fd9d64abf0ab9101e85922ed9f45fc3595a3cf2",
+      "localPath": "assets/cc0-library/textures/dark_wood/dark_wood_diff_2k.jpg",
+      "kind": "texture"
+    },
+    {
+      "id": "dark_wood_disp",
+      "title": "Dark Wood (disp)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wood/dark_wood_disp_2k.jpg",
+      "sha256": "3143c0bbaddf5a515a72830b880e33ce792f16ab1a38fc67ee83299c128d998b",
+      "localPath": "assets/cc0-library/textures/dark_wood/dark_wood_disp_2k.jpg",
+      "kind": "texture"
+    },
+    {
+      "id": "dark_wood_nor_gl",
+      "title": "Dark Wood (nor_gl)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wood/dark_wood_nor_gl_2k.jpg",
+      "sha256": "624c7262c726cbc7da8ad02941dc6c95dec104fdc20e2804560ea112814b1d5d",
+      "localPath": "assets/cc0-library/textures/dark_wood/dark_wood_nor_gl_2k.jpg",
+      "kind": "texture"
+    },
+    {
+      "id": "dark_wood_rough",
+      "title": "Dark Wood (rough)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wood/dark_wood_rough_2k.jpg",
+      "sha256": "09eb42a24aeadcd5dd04d19f89d8df4116fd9cdbd405d0dab17e263b54ece133",
+      "localPath": "assets/cc0-library/textures/dark_wood/dark_wood_rough_2k.jpg",
+      "kind": "texture"
+    },
+    {
+      "id": "dark_wooden_planks_ao",
+      "title": "Dark Wooden Planks (ao)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wooden_planks/dark_wooden_planks_ao_2k.jpg",
+      "sha256": "bbbe6f5aa7aa872450c42ec791cefe5950a9bf507f225a15508b809c296c28dc",
+      "localPath": "assets/cc0-library/textures/dark_wooden_planks/dark_wooden_planks_ao_2k.jpg",
+      "kind": "texture"
+    },
+    {
+      "id": "dark_wooden_planks_diff",
+      "title": "Dark Wooden Planks (diff)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wooden_planks/dark_wooden_planks_diff_2k.jpg",
+      "sha256": "527fa684c78d0a3b4fbfa87b9e2b48691215fcac8af0bf79fc6e01cefb4c4647",
+      "localPath": "assets/cc0-library/textures/dark_wooden_planks/dark_wooden_planks_diff_2k.jpg",
+      "kind": "texture"
+    },
+    {
+      "id": "dark_wooden_planks_disp",
+      "title": "Dark Wooden Planks (disp)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wooden_planks/dark_wooden_planks_disp_2k.jpg",
+      "sha256": "eaff4666dd4aa4d7129b6829af59e61e69b104b618be61dbf18d76c7a7b24268",
+      "localPath": "assets/cc0-library/textures/dark_wooden_planks/dark_wooden_planks_disp_2k.jpg",
+      "kind": "texture"
+    },
+    {
+      "id": "dark_wooden_planks_nor_gl",
+      "title": "Dark Wooden Planks (nor_gl)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wooden_planks/dark_wooden_planks_nor_gl_2k.jpg",
+      "sha256": "047941a8e483d941abf6562270abd2c91d30d65e0a339fca0b1d3df125e92154",
+      "localPath": "assets/cc0-library/textures/dark_wooden_planks/dark_wooden_planks_nor_gl_2k.jpg",
+      "kind": "texture"
+    },
+    {
+      "id": "dark_wooden_planks_rough",
+      "title": "Dark Wooden Planks (rough)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wooden_planks/dark_wooden_planks_rough_2k.jpg",
+      "sha256": "fb11f1eee7a982da0272d38695097a1f4c2047bd21eae71361fdcb6d7723c0ed",
+      "localPath": "assets/cc0-library/textures/dark_wooden_planks/dark_wooden_planks_rough_2k.jpg",
+      "kind": "texture"
+    },
+    {
+      "id": "dong_qichang_mt_qingbian_1617",
+      "title": "Dong Qichang, Mt. Qingbian",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://openaccess-cdn.clevelandart.org/1980.10/1980.10_web.jpg",
+      "sha256": "fe162bfe087c6cb429e6d8dc361263dcbfa756f5ca534b8d1bbc4498a5049410",
+      "localPath": "assets/cc0-library/paintings/dong-qichang-mt-qingbian-1617.jpg",
+      "kind": "painting"
+    },
+    {
+      "id": "grey_roof_01_ao",
+      "title": "Grey Roof 01 (ao)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_roof_01/grey_roof_01_ao_2k.jpg",
+      "sha256": "4bfcb51e2a27ad5de4617ee112bfc758fded2c93c90292e238550b605b34be4d",
+      "localPath": "assets/cc0-library/textures/grey_roof_01/grey_roof_01_ao_2k.jpg",
+      "kind": "texture"
+    },
+    {
+      "id": "grey_roof_01_diff",
+      "title": "Grey Roof 01 (diff)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_roof_01/grey_roof_01_diff_2k.jpg",
+      "sha256": "880583ff7508599b1dd6e83a6c70604120ad35f7ad187b1e98457c1a9d7b54ed",
+      "localPath": "assets/cc0-library/textures/grey_roof_01/grey_roof_01_diff_2k.jpg",
+      "kind": "texture"
+    },
+    {
+      "id": "grey_roof_01_disp",
+      "title": "Grey Roof 01 (disp)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_roof_01/grey_roof_01_disp_2k.jpg",
+      "sha256": "c9dcb421c8dde1ff38d8e1d4a6e00e89ea33307edb0fb673bb3ca59e52dcfe05",
+      "localPath": "assets/cc0-library/textures/grey_roof_01/grey_roof_01_disp_2k.jpg",
+      "kind": "texture"
+    },
+    {
+      "id": "grey_roof_01_nor_gl",
+      "title": "Grey Roof 01 (nor_gl)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_roof_01/grey_roof_01_nor_gl_2k.jpg",
+      "sha256": "2e2dbd57a8a1a09936b2a92373408c7658033966ffee25eddfe98b5988491da3",
+      "localPath": "assets/cc0-library/textures/grey_roof_01/grey_roof_01_nor_gl_2k.jpg",
+      "kind": "texture"
+    },
+    {
+      "id": "grey_roof_01_rough",
+      "title": "Grey Roof 01 (rough)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_roof_01/grey_roof_01_rough_2k.jpg",
+      "sha256": "166a04d67faebc17b3efdd05a9ce4786ac99e4d7ed67abfcd05bca8dd0c3eb36",
+      "localPath": "assets/cc0-library/textures/grey_roof_01/grey_roof_01_rough_2k.jpg",
+      "kind": "texture"
+    },
+    {
+      "id": "juran_buddhist_retreat_960",
+      "title": "Juran, Buddhist Retreat in the Mountains",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://openaccess-cdn.clevelandart.org/1959.348/1959.348_web.jpg",
+      "sha256": "36a826a4abc9d35f5e0a666366df8992d60a10db234dead5b94ea229055b5599",
+      "localPath": "assets/cc0-library/paintings/juran-buddhist-retreat-960.jpg",
+      "kind": "painting"
+    },
+    {
+      "id": "ming_chair_cma_1955_40_1",
+      "title": "Ming dynasty armchair reference photograph",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://openaccess-cdn.clevelandart.org/1955.40.1/1955.40.1_web.jpg",
+      "sha256": "e46bc26d405d603196808dc5ae0be049c4d76ba1f0d38cdfcad1a6c9bd7b8261",
+      "localPath": "assets/cc0-library/refs/ming-chair-cma-1955-40-1.jpg",
+      "kind": "reference"
+    },
+    {
+      "id": "monastery_stone_floor_ao",
+      "title": "Monastery Stone Floor (ao)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/monastery_stone_floor/monastery_stone_floor_ao_2k.jpg",
+      "sha256": "47751b7e429bbd8b6103c6d1170b5146202fd976be5eca0a70a321398166f1dd",
+      "localPath": "assets/cc0-library/textures/monastery_stone_floor/monastery_stone_floor_ao_2k.jpg",
+      "kind": "texture"
+    },
+    {
+      "id": "monastery_stone_floor_diff",
+      "title": "Monastery Stone Floor (diff)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/monastery_stone_floor/monastery_stone_floor_diff_2k.jpg",
+      "sha256": "aa12137fff1728bbbfe98b30480e33a34cba3b5c096575702c1d66939214e14a",
+      "localPath": "assets/cc0-library/textures/monastery_stone_floor/monastery_stone_floor_diff_2k.jpg",
+      "kind": "texture"
+    },
+    {
+      "id": "monastery_stone_floor_disp",
+      "title": "Monastery Stone Floor (disp)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/monastery_stone_floor/monastery_stone_floor_disp_2k.jpg",
+      "sha256": "164d97eb875ba7500f3d03f571d0187619cdd8ddfa2abad6851b04be83ff337e",
+      "localPath": "assets/cc0-library/textures/monastery_stone_floor/monastery_stone_floor_disp_2k.jpg",
+      "kind": "texture"
+    },
+    {
+      "id": "monastery_stone_floor_nor_gl",
+      "title": "Monastery Stone Floor (nor_gl)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/monastery_stone_floor/monastery_stone_floor_nor_gl_2k.jpg",
+      "sha256": "8f3e131a9d6d9c3a95c872173393830f7c1de389cd60d4878b2211058d706d2c",
+      "localPath": "assets/cc0-library/textures/monastery_stone_floor/monastery_stone_floor_nor_gl_2k.jpg",
+      "kind": "texture"
+    },
+    {
+      "id": "monastery_stone_floor_rough",
+      "title": "Monastery Stone Floor (rough)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/monastery_stone_floor/monastery_stone_floor_rough_2k.jpg",
+      "sha256": "61f87f8049b21153b6db25fdcd184c4297642ada2e31c07db03f6810c9f952c3",
+      "localPath": "assets/cc0-library/textures/monastery_stone_floor/monastery_stone_floor_rough_2k.jpg",
+      "kind": "texture"
+    },
+    {
+      "id": "wang_yuanqi_bamboo_mountains_1694",
+      "title": "Wang Yuanqi, Bamboo and Distant Mountains",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://openaccess-cdn.clevelandart.org/1953.629/1953.629_web.jpg",
+      "sha256": "06d4eff4338e24dabcdac2f3ed0af1ca0e3fa3829f2536505dc9caeb7a745561",
+      "localPath": "assets/cc0-library/paintings/wang-yuanqi-bamboo-mountains-1694.jpg",
+      "kind": "painting"
+    },
+    {
+      "id": "worn_cracked_plaster_ao",
+      "title": "Worn Cracked Plaster (ao)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/worn_cracked_plaster/worn_cracked_plaster_ao_2k.jpg",
+      "sha256": "17043504e404ae8d566fa8831dcbe965ca7a3579f35bbc36e1cceef521decab7",
+      "localPath": "assets/cc0-library/textures/worn_cracked_plaster/worn_cracked_plaster_ao_2k.jpg",
+      "kind": "texture"
+    },
+    {
+      "id": "worn_cracked_plaster_diff",
+      "title": "Worn Cracked Plaster (diff)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/worn_cracked_plaster/worn_cracked_plaster_diff_2k.jpg",
+      "sha256": "26b3771611b553d87b8411d5dd20c64aec79e295b87f4f5f1b94dcb04157988a",
+      "localPath": "assets/cc0-library/textures/worn_cracked_plaster/worn_cracked_plaster_diff_2k.jpg",
+      "kind": "texture"
+    },
+    {
+      "id": "worn_cracked_plaster_disp",
+      "title": "Worn Cracked Plaster (disp)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/worn_cracked_plaster/worn_cracked_plaster_disp_2k.jpg",
+      "sha256": "d6288f5cb84022adba67a4f94a262ac2d05cb7117a6a0c20ab9a26b4e6342b3e",
+      "localPath": "assets/cc0-library/textures/worn_cracked_plaster/worn_cracked_plaster_disp_2k.jpg",
+      "kind": "texture"
+    },
+    {
+      "id": "worn_cracked_plaster_nor_gl",
+      "title": "Worn Cracked Plaster (nor_gl)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/worn_cracked_plaster/worn_cracked_plaster_nor_gl_2k.jpg",
+      "sha256": "879136c54b32fa9029a5393d49b848f8a6039501a699c847f754388d69ead70a",
+      "localPath": "assets/cc0-library/textures/worn_cracked_plaster/worn_cracked_plaster_nor_gl_2k.jpg",
+      "kind": "texture"
+    },
+    {
+      "id": "worn_cracked_plaster_rough",
+      "title": "Worn Cracked Plaster (rough)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/worn_cracked_plaster/worn_cracked_plaster_rough_2k.jpg",
+      "sha256": "c1f0fb3b0b9ec37f5ff630b72ccb2fcdafbdbc9142a730cd98ec460da3caae2d",
+      "localPath": "assets/cc0-library/textures/worn_cracked_plaster/worn_cracked_plaster_rough_2k.jpg",
+      "kind": "texture"
+    }
+  ]
+}

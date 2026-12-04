@@ -230,7 +230,7 @@ result["passed"] = (
     and clearance >= 0.60
     and settings["engine"] == "CYCLES"
     and settings["device"] == "GPU"
-    and settings["samples"] == 48
+    and settings["samples"] == 64
     and settings["denoiser"] == "OPENIMAGEDENOISE"
 )
 # Independently test imported props against all visible structural/dressing meshes.
@@ -238,7 +238,10 @@ props = [o for o in mesh_objects if o.name.startswith("PROP_")]
 architectural = [
     o
     for o in scene.objects
-    if o.type in {"MESH", "CURVE", "FONT"} and not o.hide_render and not o.name.startswith("PROP_")
+    if o.type in {"MESH", "CURVE", "FONT"}
+    and not o.hide_render
+    and not o.name.startswith("PROP_")
+    and not o.get("is_volume_domain")
 ]
 trees = {}
 collisions = []

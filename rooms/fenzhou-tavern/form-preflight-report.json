@@ -7,7 +7,7 @@
   "devices": [
     "NVIDIA GeForce RTX 4060"
   ],
-  "samples": 48,
+  "samples": 64,
   "denoiser": "OPENIMAGEDENOISE",
   "instanceCount": 17,
   "sources": {
@@ -478,7 +478,7 @@
         -2.1810100078582764
       ],
       "horizontalFovDegrees": 120.00000333930423,
-      "samples": 48,
+      "samples": 64,
       "denoiser": "OPENIMAGEDENOISE",
       "device": "OPTIX"
     },
@@ -500,7 +500,7 @@
         2.257068634033203
       ],
       "horizontalFovDegrees": 120.00000333930423,
-      "samples": 48,
+      "samples": 64,
       "denoiser": "OPENIMAGEDENOISE",
       "device": "OPTIX"
     },
@@ -522,7 +522,7 @@
         -0.8465813398361206
       ],
       "horizontalFovDegrees": 120.00000333930423,
-      "samples": 48,
+      "samples": 64,
       "denoiser": "OPENIMAGEDENOISE",
       "device": "OPTIX"
     },
@@ -544,7 +544,7 @@
         0.9346076250076294
       ],
       "horizontalFovDegrees": 120.00000333930423,
-      "samples": 48,
+      "samples": 64,
       "denoiser": "OPENIMAGEDENOISE",
       "device": "OPTIX"
     },
@@ -566,7 +566,7 @@
         -8.742277657347586e-08
       ],
       "horizontalFovDegrees": 117.14087249235854,
-      "samples": 48,
+      "samples": 64,
       "denoiser": "OPENIMAGEDENOISE",
       "device": "OPTIX"
     },
@@ -588,7 +588,7 @@
         -0.8630198836326599
       ],
       "horizontalFovDegrees": 100.38885683585096,
-      "samples": 48,
+      "samples": 64,
       "denoiser": "OPENIMAGEDENOISE",
       "device": "OPTIX"
     },
@@ -610,7 +610,7 @@
         2.2424025535583496
       ],
       "horizontalFovDegrees": 106.2602035596098,
-      "samples": 48,
+      "samples": 64,
       "denoiser": "OPENIMAGEDENOISE",
       "device": "OPTIX"
     },
@@ -632,7 +632,7 @@
         1.547116756439209
       ],
       "horizontalFovDegrees": 86.90368650841462,
-      "samples": 48,
+      "samples": 64,
       "denoiser": "OPENIMAGEDENOISE",
       "device": "OPTIX"
     },
@@ -654,7 +654,7 @@
         -0.2638693153858185
       ],
       "horizontalFovDegrees": 83.97442327907126,
-      "samples": 48,
+      "samples": 64,
       "denoiser": "OPENIMAGEDENOISE",
       "device": "OPTIX"
     },
@@ -676,7 +676,7 @@
         0.42294222116470337
       ],
       "horizontalFovDegrees": 86.90368650841462,
-      "samples": 48,
+      "samples": 64,
       "denoiser": "OPENIMAGEDENOISE",
       "device": "OPTIX"
     },
@@ -698,7 +698,51 @@
         -3.0352137088775635
       ],
       "horizontalFovDegrees": 78.57881289138213,
-      "samples": 48,
+      "samples": 64,
+      "denoiser": "OPENIMAGEDENOISE",
+      "device": "OPTIX"
+    },
+    {
+      "path": "renders/closeup-scrolls-and-wall.png",
+      "resolution": [
+        1280,
+        720
+      ],
+      "camera": "FormReviewCamera",
+      "location": [
+        7.150000095367432,
+        6.900000095367432,
+        1.8200000524520874
+      ],
+      "rotationEuler": [
+        1.5335001945495605,
+        -0.0,
+        0.0
+      ],
+      "horizontalFovDegrees": 65.47045044007706,
+      "samples": 64,
+      "denoiser": "OPENIMAGEDENOISE",
+      "device": "OPTIX"
+    },
+    {
+      "path": "renders/closeup-floor-table-chair.png",
+      "resolution": [
+        1280,
+        720
+      ],
+      "camera": "FormReviewCamera",
+      "location": [
+        7.050000190734863,
+        3.700000047683716,
+        0.8199999928474426
+      ],
+      "rotationEuler": [
+        1.2316395044326782,
+        3.1017670654165386e-09,
+        0.029403502121567726
+      ],
+      "horizontalFovDegrees": 41.11209023703316,
+      "samples": 64,
       "denoiser": "OPENIMAGEDENOISE",
       "device": "OPTIX"
     },
@@ -720,7 +764,7 @@
         -0.020353402942419052
       ],
       "horizontalFovDegrees": 94.97910795657991,
-      "samples": 48,
+      "samples": 64,
       "denoiser": "OPENIMAGEDENOISE",
       "device": "OPTIX"
     },
@@ -742,7 +786,7 @@
         0.2567737400531769
       ],
       "horizontalFovDegrees": 69.39030966512573,
-      "samples": 48,
+      "samples": 64,
       "denoiser": "OPENIMAGEDENOISE",
       "device": "OPTIX"
     }

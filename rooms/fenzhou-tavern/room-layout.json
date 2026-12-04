@@ -259,7 +259,8 @@
           6.050034999847412,
           1.1000049114227295
         ]
-      }
+      },
+      "chairSource": "procedural-ming-chair"
     },
     {
       "id": "table-01",
@@ -293,7 +294,8 @@
           3.716613531112671,
           0.7800049781799316
         ]
-      }
+      },
+      "chairSource": "procedural-ming-chair"
     },
     {
       "id": "table-02",
@@ -327,7 +329,8 @@
           3.716613531112671,
           0.7800049781799316
         ]
-      }
+      },
+      "chairSource": "procedural-ming-chair"
     },
     {
       "id": "table-03",
@@ -361,7 +364,8 @@
           9.116613388061523,
           0.6200049519538879
         ]
-      }
+      },
+      "chairSource": "procedural-ming-chair"
     },
     {
       "id": "jar-01",
@@ -395,7 +399,8 @@
           9.524957656860352,
           1.200005054473877
         ]
-      }
+      },
+      "chairSource": "procedural-ming-chair"
     },
     {
       "id": "jar-02",
@@ -429,7 +434,8 @@
           9.524957656860352,
           1.200005054473877
         ]
-      }
+      },
+      "chairSource": "procedural-ming-chair"
     },
     {
       "id": "jar-03",
@@ -463,7 +469,8 @@
           9.524957656860352,
           1.9100050926208496
         ]
-      }
+      },
+      "chairSource": "procedural-ming-chair"
     },
     {
       "id": "jar-04",
@@ -497,7 +504,8 @@
           9.524957656860352,
           1.9100050926208496
         ]
-      }
+      },
+      "chairSource": "procedural-ming-chair"
     },
     {
       "id": "jar-05",
@@ -531,7 +539,8 @@
           9.524957656860352,
           2.620004892349243
         ]
-      }
+      },
+      "chairSource": "procedural-ming-chair"
     },
     {
       "id": "jar-06",
@@ -565,7 +574,8 @@
           9.524957656860352,
           2.620004892349243
         ]
-      }
+      },
+      "chairSource": "procedural-ming-chair"
     },
     {
       "id": "service-01",
@@ -599,7 +609,8 @@
           3.3643391132354736,
           0.9600099325180054
         ]
-      }
+      },
+      "chairSource": "procedural-ming-chair"
     },
     {
       "id": "service-02",
@@ -633,7 +644,8 @@
           3.3643391132354736,
           0.9600099325180054
         ]
-      }
+      },
+      "chairSource": "procedural-ming-chair"
     },
     {
       "id": "service-03",
@@ -667,7 +679,8 @@
           8.764339447021484,
           0.8000099658966064
         ]
-      }
+      },
+      "chairSource": "procedural-ming-chair"
     },
     {
       "id": "lantern-01",
@@ -701,7 +714,8 @@
           4.033566474914551,
           4.909999847412109
         ]
-      }
+      },
+      "chairSource": "procedural-ming-chair"
     },
     {
       "id": "lantern-02",
@@ -735,7 +749,8 @@
           4.033566474914551,
           4.909999847412109
         ]
-      }
+      },
+      "chairSource": "procedural-ming-chair"
     },
     {
       "id": "lantern-03",
@@ -769,7 +784,8 @@
           7.333566188812256,
           5.820000171661377
         ]
-      }
+      },
+      "chairSource": "procedural-ming-chair"
     },
     {
       "id": "lantern-04",
@@ -803,7 +819,8 @@
           7.333566188812256,
           5.820000171661377
         ]
-      }
+      },
+      "chairSource": "procedural-ming-chair"
     }
   ],
   "productionCamera": {
