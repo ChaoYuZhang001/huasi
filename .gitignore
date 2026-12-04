@@ -14,3 +14,6 @@ assets/workbuddy/props/**/*-job.json
 
 assets/game-ready/characters/*.fbx
 
+
+__pycache__/
+*.pyc
