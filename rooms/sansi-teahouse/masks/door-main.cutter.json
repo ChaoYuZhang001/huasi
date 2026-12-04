@@ -7,31 +7,31 @@
   "sillMeters": null,
   "depthMeters": null,
   "source": "door-main.png",
-  "sourceSha256": "1b296bd272571216c7a71bc880bbc36f45c5a32ca5437f8454ce0005ec205ba7",
+  "sourceSha256": "ca01eb7a00d12af44272660c752af2839e90c97dcb2df4e7011ae9b852fe2ea1",
   "imageSize": [
     256,
-    192
+    256
   ],
-  "whitePixelRatio": 0.26139323,
+  "whitePixelRatio": 0.87866211,
   "contours": [
     {
       "role": "outer",
       "points": [
         [
-          0.3607843,
-          0.9162304
+          0.0392157,
+          0.9529412
         ],
         [
-          0.3607843,
+          0.0392157,
           0.0
         ],
         [
-          0.6431373,
+          0.9607843,
           0.0
         ],
         [
-          0.6431373,
-          0.9162304
+          0.9607843,
+          0.9529412
         ]
       ]
     }

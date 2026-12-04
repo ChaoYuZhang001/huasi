@@ -7,31 +7,31 @@
   "sillMeters": 1.0,
   "depthMeters": null,
   "source": "window-east.png",
-  "sourceSha256": "6d79e9eebf8440b2e92bbaa8b7f98015db065c918767e9172d2aa98ccb7acf15",
+  "sourceSha256": "77bb6fa8ccc866d926909a0bf09a11b1206331fcbfe0d6feb9b92b390c40f440",
   "imageSize": [
     256,
-    192
+    256
   ],
-  "whitePixelRatio": 0.28664144,
+  "whitePixelRatio": 0.82128906,
   "contours": [
     {
       "role": "outer",
       "points": [
         [
-          0.1254902,
-          0.6858639
+          0.0470588,
+          0.9529412
         ],
         [
-          0.1254902,
-          0.3089005
+          0.0470588,
+          0.0470588
         ],
         [
-          0.8784314,
-          0.3089005
+          0.9529412,
+          0.0470588
         ],
         [
-          0.8784314,
-          0.6858639
+          0.9529412,
+          0.9529412
         ]
       ]
     }

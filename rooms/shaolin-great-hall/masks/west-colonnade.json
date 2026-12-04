@@ -7,31 +7,31 @@
   "sillMeters": 1.2,
   "depthMeters": 0.5,
   "source": "west-colonnade.png",
-  "sourceSha256": "f05f93eedb780c13426b6825e426e0fd638ab6392fd6c4804a7bc2a5fffe35a8",
+  "sourceSha256": "77bb6fa8ccc866d926909a0bf09a11b1206331fcbfe0d6feb9b92b390c40f440",
   "imageSize": [
     256,
     256
   ],
-  "whitePixelRatio": 0.20863342,
+  "whitePixelRatio": 0.82128906,
   "contours": [
     {
       "role": "outer",
       "points": [
         [
-          0.2823529,
-          0.7254902
+          0.0470588,
+          0.9529412
         ],
         [
-          0.2823529,
-          0.254902
+          0.0470588,
+          0.0470588
         ],
         [
-          0.7215686,
-          0.254902
+          0.9529412,
+          0.0470588
         ],
         [
-          0.7215686,
-          0.7254902
+          0.9529412,
+          0.9529412
         ]
       ]
     }

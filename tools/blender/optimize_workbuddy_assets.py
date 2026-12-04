@@ -33,13 +33,13 @@ ASSET_SPECS = {
     "hero-male": {
         "kind": "character",
         "targetHeight": 1.86,
-        "targetTris": 45000,
+        "targetTris": 65000,
         "pivot": "feet",
     },
     "hero-female": {
         "kind": "character",
         "targetHeight": 1.74,
-        "targetTris": 45000,
+        "targetTris": 65000,
         "pivot": "feet",
     },
     "boss-great-sage-remnant": {
@@ -223,61 +223,62 @@ def process_asset(stem: str, src_glb: Path, out_dir: Path, spec: dict, do_render
     main_obj.location = (-cx, -cy, -cz)
     bpy.ops.object.transform_apply(location=True, rotation=False, scale=False)
 
-    # UV-seam & head/face protected decimation:
-    # Collapsing vertices on UV island boundaries causes dark texture bleed specks
-    # on faces & bright sleeves. Protect UV seam vertices + top head/face zone
-    # via a vertex group, decimate the dense body cleanly, and keep spotless faces!
+    # Head/face-only UV-seam protection:
+    # Locking UV seams on the whole body starves decimation and causes dark sliver
+    # tears next to garment seams. Instead, protect UV seams + mesh density ONLY on
+    # the head/face zone (top 22% of character height) while allowing smooth uniform
+    # collapse across the torso/robe/garments at 65K tris.
     target_tris = int(spec["targetTris"])
     if tris_before > target_tris:
-        bm = bmesh.new()
-        bm.from_mesh(main_obj.data)
-        bm.verts.index_update()
-        uv_layer = bm.loops.layers.uv.active
-        seam_verts: set[int] = set()
-        if uv_layer is not None:
+        if spec["kind"] == "character":
+            bm = bmesh.new()
+            bm.from_mesh(main_obj.data)
+            bm.verts.index_update()
+            uv_layer = bm.loops.layers.uv.active
+            head_z_guard = target_h * 0.78
+            body_indices: list[int] = []
+            head_indices: list[int] = []
             for v in bm.verts:
-                uvs = None
+                if v.co.z < head_z_guard:
+                    body_indices.append(v.index)
+                    continue
                 is_seam = False
-                for loop in v.link_loops:
-                    uv = loop[uv_layer].uv
-                    if uvs is None:
-                        uvs = (uv.x, uv.y)
-                    elif abs(uv.x - uvs[0]) > 1e-4 or abs(uv.y - uvs[1]) > 1e-4:
-                        is_seam = True
-                        break
-                if is_seam:
-                    seam_verts.add(v.index)
+                if uv_layer is not None:
+                    uv0 = None
+                    for loop in v.link_loops:
+                        uv = loop[uv_layer].uv
+                        if uv0 is None:
+                            uv0 = (uv.x, uv.y)
+                        elif abs(uv.x - uv0[0]) > 1e-4 or abs(uv.y - uv0[1]) > 1e-4:
+                            is_seam = True
+                            break
+                if not is_seam:
+                    head_indices.append(v.index)
+            bm.free()
 
-        # Protect the face/head band on characters so facial features stay crisp
-        head_z_guard = target_h * 0.80 if spec["kind"] == "character" else 1e9
-        allow_indices: list[int] = []
-        head_indices: list[int] = []
-        for v in bm.verts:
-            if v.index in seam_verts:
-                continue
-            if v.co.z >= head_z_guard:
-                head_indices.append(v.index)
-            else:
-                allow_indices.append(v.index)
-        bm.free()
+            vg = main_obj.vertex_groups.new(name="DecimateAllow")
+            if body_indices:
+                vg.add(body_indices, 1.0, "REPLACE")
+            if head_indices:
+                # Preserve dense facial geometry & spotless UV boundaries on head
+                vg.add(head_indices, 0.15, "REPLACE")
 
-        vg = main_obj.vertex_groups.new(name="DecimateAllow")
-        if allow_indices:
-            vg.add(allow_indices, 1.0, "REPLACE")
-        if head_indices:
-            # Gentle weight on head preserves facial fidelity while still trimming excess micro-tris
-            vg.add(head_indices, 0.25, "REPLACE")
-
-        mod = main_obj.modifiers.new(name="GameReadyDecimate", type="DECIMATE")
-        mod.decimate_type = "COLLAPSE"
-        mod.vertex_group = vg.name
-        mod.vertex_group_factor = 1.0
-        mod.ratio = max(0.015, min(1.0, target_tris / float(tris_before)))
-        mod.use_collapse_triangulate = True
-        bpy.ops.object.modifier_apply(modifier=mod.name)
-        vg_ref = main_obj.vertex_groups.get("DecimateAllow")
-        if vg_ref is not None:
-            main_obj.vertex_groups.remove(vg_ref)
+            mod = main_obj.modifiers.new(name="GameReadyDecimate", type="DECIMATE")
+            mod.decimate_type = "COLLAPSE"
+            mod.vertex_group = vg.name
+            mod.vertex_group_factor = 1.0
+            mod.ratio = max(0.015, min(1.0, target_tris / float(tris_before)))
+            mod.use_collapse_triangulate = True
+            bpy.ops.object.modifier_apply(modifier=mod.name)
+            vg_ref = main_obj.vertex_groups.get("DecimateAllow")
+            if vg_ref is not None:
+                main_obj.vertex_groups.remove(vg_ref)
+        else:
+            mod = main_obj.modifiers.new(name="GameReadyDecimate", type="DECIMATE")
+            mod.decimate_type = "COLLAPSE"
+            mod.ratio = max(0.015, min(1.0, target_tris / float(tris_before)))
+            mod.use_collapse_triangulate = True
+            bpy.ops.object.modifier_apply(modifier=mod.name)
 
     main_obj.data.polygons.foreach_set("use_smooth", [True] * len(main_obj.data.polygons))
     main_obj.data.update()

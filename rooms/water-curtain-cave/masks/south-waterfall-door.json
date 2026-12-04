@@ -7,31 +7,31 @@
   "sillMeters": 0.0,
   "depthMeters": 0.8,
   "source": "south-waterfall-door.png",
-  "sourceSha256": "6864b80364ea00d208621ddaa08125ac3b1528735cbfd8b6ffa32cae2ec68ca5",
+  "sourceSha256": "ca01eb7a00d12af44272660c752af2839e90c97dcb2df4e7011ae9b852fe2ea1",
   "imageSize": [
-    512,
-    384
+    256,
+    256
   ],
-  "whitePixelRatio": 0.23380534,
+  "whitePixelRatio": 0.87866211,
   "contours": [
     {
       "role": "outer",
       "points": [
         [
-          0.3365949,
-          0.7075718
+          0.0392157,
+          0.9529412
         ],
         [
-          0.3365949,
+          0.0392157,
           0.0
         ],
         [
-          0.665362,
+          0.9607843,
           0.0
         ],
         [
-          0.665362,
-          0.7075718
+          0.9607843,
+          0.9529412
         ]
       ]
     }

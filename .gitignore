@@ -7,7 +7,9 @@ assets/workbuddy/characters/*.glb
 assets/workbuddy/characters/_extra/
 assets/workbuddy/characters/*-job.json
 assets/workbuddy/props/*.glb
+assets/workbuddy/props/**/*.glb
 assets/workbuddy/props/_extra/
+assets/workbuddy/props/**/*-job.json
 *.blend1
 
 assets/game-ready/characters/*.fbx

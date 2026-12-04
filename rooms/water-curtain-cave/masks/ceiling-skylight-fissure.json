@@ -7,31 +7,31 @@
   "sillMeters": 8.0,
   "depthMeters": 1.8,
   "source": "ceiling-skylight-fissure.png",
-  "sourceSha256": "72ec8db27f47c3edd0a4f11489b2d2e19feefdb65ae9506954657c6915dca1a1",
+  "sourceSha256": "77bb6fa8ccc866d926909a0bf09a11b1206331fcbfe0d6feb9b92b390c40f440",
   "imageSize": [
-    512,
-    384
+    256,
+    256
   ],
-  "whitePixelRatio": 0.123703,
+  "whitePixelRatio": 0.82128906,
   "contours": [
     {
       "role": "outer",
       "points": [
         [
-          0.3835616,
-          0.7597911
+          0.0470588,
+          0.9529412
         ],
         [
-          0.3835616,
-          0.2375979
+          0.0470588,
+          0.0470588
         ],
         [
-          0.6183953,
-          0.2375979
+          0.9529412,
+          0.0470588
         ],
         [
-          0.6183953,
-          0.7597911
+          0.9529412,
+          0.9529412
         ]
       ]
     }
