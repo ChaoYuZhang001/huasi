@@ -392,7 +392,7 @@ def bind_with_voxel_proxy(mesh_obj: bpy.types.Object, arm_obj: bpy.types.Object,
 
 def setup_studio(total_h: float):
     scene = bpy.context.scene
-    scene.render.engine = "BLENDER_EEVEE_NEXT"
+    scene.render.engine = "BLENDER_EEVEE" if bpy.app.version >= (5, 0, 0) else "BLENDER_EEVEE_NEXT"
     scene.render.resolution_x = 540
     scene.render.resolution_y = 720
     scene.render.image_settings.file_format = "PNG"
