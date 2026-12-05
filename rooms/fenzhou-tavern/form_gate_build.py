@@ -100,7 +100,16 @@ def _image_node(nodes, path, colorspace):
     return node
 
 
-def pbr_scan_material(name, tex_dir, tile_meters, tint, rough_mul, bump_strength, grime_z=None):
+def pbr_scan_material(
+    name,
+    tex_dir,
+    tile_meters,
+    tint,
+    rough_mul,
+    bump_strength,
+    grime_z=None,
+    rotation_euler=(0.0, 0.0, 0.0),
+):
     """Build a projection-safe material from a Poly Haven CC0 scan.
 
     The scene has no hand-authored UVs. Object position is mapped in metres,
@@ -123,6 +132,7 @@ def pbr_scan_material(name, tex_dir, tile_meters, tint, rough_mul, bump_strength
     mapping.vector_type = "POINT"
     scale = 1.0 / max(0.05, float(tile_meters))
     mapping.inputs["Scale"].default_value = (scale, scale, scale)
+    mapping.inputs["Rotation"].default_value = rotation_euler
     links.new(position.outputs["Object"], mapping.inputs["Vector"])
 
     scan_dir = ROOT / "assets" / "cc0-library" / "textures" / tex_dir
@@ -420,8 +430,26 @@ def build_shell():
     wood = pbr_scan_material(
         "PBR_Aged_Elm_Joinery", "dark_wood", 1.8, (0.095, 0.030, 0.012), 0.60, 1.0
     )
+    wood_v = pbr_scan_material(
+        "PBR_Aged_Elm_Joinery_Vertical",
+        "dark_wood",
+        1.8,
+        (0.095, 0.030, 0.012),
+        0.60,
+        1.0,
+        rotation_euler=(0.0, math.pi / 2, 0.0),
+    )
     dark = pbr_scan_material(
         "PBR_Smoked_Timber_Beams", "dark_wood", 1.8, (0.035, 0.012, 0.005), 0.68, 1.0
+    )
+    dark_v = pbr_scan_material(
+        "PBR_Smoked_Timber_Beams_Vertical",
+        "dark_wood",
+        1.8,
+        (0.035, 0.012, 0.005),
+        0.68,
+        1.0,
+        rotation_euler=(0.0, math.pi / 2, 0.0),
     )
     plaster = pbr_scan_material(
         "PBR_Aged_Lime_Plaster", "worn_cracked_plaster", 2.6, (0.35, 0.32, 0.27), 0.89, 0.95, 0.0
@@ -490,7 +518,7 @@ def build_shell():
     box("ARRIVAL_Qingshi_Apron", (4.2, 2.2, 0.2), (7, -1.1, -0.1), stone, 0.012)
     box("EXTERIOR_Courtyard_Stone", (14, 3.8, 0.22), (7, -4.1, -0.11), stone, 0.01, "Exterior")
     for x in (5.29, 8.71):
-        box("D1_Jamb", (0.20, 0.48, 3.18), (x, 0.13, 1.59), wood, 0.012)
+        box("D1_Jamb", (0.20, 0.48, 3.18), (x, 0.13, 1.59), wood_v, 0.012)
     box("D1_Lintel", (3.62, 0.5, 0.22), (7, 0.12, 3.11), dark, 0.015)
     for x, w in ((2.65, 5.3), (11.35, 5.3)):
         box("South_Wainscot", (w, 0.075, 1.05), (x, 0.335, 0.525), wood, 0.008)
@@ -501,12 +529,12 @@ def build_shell():
     for x in (0.335, 13.665):
         box("Side_Wainscot", (0.075, 9.4, 1.2), (x, 5, 0.44), wood, 0.008)
     for x in (0.46, 4.0, 8.0, 13.54):
-        box("North_Engaged_Post", (0.21, 0.16, 3.04), (x, 9.59, 1.36), dark, 0.01)
+        box("North_Engaged_Post", (0.21, 0.16, 3.04), (x, 9.59, 1.36), dark_v, 0.01)
     for x in (0.46, 3.76, 10.24, 13.54):
-        box("South_Engaged_Post", (0.22, 0.23, 6.4), (x, 0.42, 3.2), dark, 0.01)
+        box("South_Engaged_Post", (0.22, 0.23, 6.4), (x, 0.42, 3.2), dark_v, 0.01)
     for x in (0.42, 13.58):
         for y in (0.5, 3.42, 6.62, 9.5):
-            box("Side_Engaged_Post", (0.20, 0.20, 6.4), (x, y, 3.2), dark, 0.01)
+            box("Side_Engaged_Post", (0.20, 0.20, 6.4), (x, y, 3.2), dark_v, 0.01)
     for y in (0.65, 3.02, 5.56, 6.83):
         box("Ceiling_Crossbeam", (13.4, 0.22, 0.28), (7, y, 6.26), dark, 0.012, "Ceiling")
         for x, sign in [(0.40, 1), (13.60, -1)]:
@@ -523,7 +551,7 @@ def build_shell():
             c="Ceiling",
         )
     for x in (0.46, 4.52, 9.14, 13.54):
-        box("Gallery_Post", (0.20, 0.20, 3.2), (x, 7.67, 1.44), dark, 0.009, "Architecture")
+        box("Gallery_Post", (0.20, 0.20, 3.2), (x, 7.67, 1.44), dark_v, 0.009, "Architecture")
         for k in range(3):
             box(
                 "DouGong_Bracket",
@@ -534,16 +562,16 @@ def build_shell():
             )
     for key, x in (("W1", 0.15), ("W2", 13.85)):
         for y in (3.73, 6.27):
-            box(key + "_Window_Jamb", (0.48, 0.14, 2.08), (x, y, 2.2), wood, 0.01)
+            box(key + "_Window_Jamb", (0.48, 0.14, 2.08), (x, y, 2.2), wood_v, 0.01)
         for z in (1.23, 3.17):
             box(key + "_HeadSill", (0.51, 2.68, 0.14), (x, 5, z), wood, 0.01)
         for j in range(1, 8):
-            box(key + "_Lattice_Vertical", (0.07, 0.035, 1.8), (x, 3.8 + j * 0.3, 2.2), wood, 0.004)
+            box(key + "_Lattice_Vertical", (0.07, 0.035, 1.8), (x, 3.8 + j * 0.3, 2.2), wood_v, 0.004)
         for z in (1.67, 2.2, 2.73):
             box(key + "_Lattice_Horizontal", (0.07, 2.4, 0.038), (x, 5, z), wood, 0.004)
         for y in (3.98, 4.58, 5.18, 5.78):
             for z in (1.49, 2.91):
-                box(key + "_Lattice_Short", (0.07, 0.028, 0.34), (x, y, z), wood, 0.003)
+                box(key + "_Lattice_Short", (0.07, 0.028, 0.34), (x, y, z), wood_v, 0.003)
     font = next(
         (
             bpy.data.fonts.load(str(f))
@@ -556,7 +584,7 @@ def build_shell():
     for face, y, rz in [("Exterior", -0.22, 0), ("Interior", 0.43, math.pi)]:
         box("D1_" + face + "_Plaque_Board", (2.55, 0.12, 0.60), (7, y, 3.57), dark, 0.016)
         for x in (5.68, 8.32):
-            box("D1_Plaque_Frame", (0.1, 0.16, 0.76), (x, y, 3.57), wood, 0.008)
+            box("D1_Plaque_Frame", (0.1, 0.16, 0.60), (x, y, 3.57), wood_v, 0.008)
         for z in (3.23, 3.91):
             box("D1_Plaque_Frame", (2.7, 0.16, 0.08), (7, y, z), wood, 0.008)
         curve = bpy.data.curves.new("Fenzhou_Chinese_Title", "FONT")
@@ -581,7 +609,7 @@ def build_shell():
         plaque.select_set(False)
     build_stair(wood, dark)
     for x in (1.38, 3.54):
-        box("WineRack_Post", (0.105, 0.68, 2.96), (x, 9.34, 1.32), dark, 0.01)
+        box("WineRack_Post", (0.105, 0.68, 2.96), (x, 9.34, 1.32), dark_v, 0.01)
     for tier, z in enumerate((0.62, 1.33, 2.04), 1):
         SHELVES[f"shelf-{tier}"] = box(
             f"WineRack_Shelf_{tier}", (2.27, 0.72, 0.08), (2.46, 9.31, z - 0.04), wood, 0.007
@@ -846,7 +874,7 @@ def build_stair(wood, dark):
         ("dong-qichang-mt-qingbian-1617.jpg", "Dong_Qichang_Mt_Qingbian", 8.57),
     )
 
-    def scroll_image(name, image, cx, z, width, height):
+    def scroll_image(name, image, cx, z, width, height, uv_inset=0.0):
         mesh = bpy.data.meshes.new(name + "_PlanarMesh")
         mesh.from_pydata(
             [(cx - width / 2, 9.574, z - height / 2), (cx + width / 2, 9.574, z - height / 2),
@@ -855,7 +883,11 @@ def build_stair(wood, dark):
         )
         mesh.uv_layers.new(name="PlanarUV")
         uv = mesh.uv_layers.active.data
-        for loop, coord in zip(uv, ((0, 0), (1, 0), (1, 1), (0, 1))):
+        inset = max(0.0, min(0.49, float(uv_inset)))
+        for loop, coord in zip(
+            uv,
+            ((inset, inset), (1 - inset, inset), (1 - inset, 1 - inset), (inset, 1 - inset)),
+        ):
             loop.uv = coord
         obj = bpy.data.objects.new(name, mesh)
         col("Architecture").objects.link(obj)
@@ -875,7 +907,7 @@ def build_stair(wood, dark):
         bsdf.inputs["Roughness"].default_value = 0.82
         mesh.materials.append(material)
         obj["painting_source"] = image.filepath
-        obj["uv_policy"] = "planar-original-aspect-no-crop"
+        obj["uv_policy"] = "planar-original-aspect-crop-inset" if inset else "planar-original-aspect-no-crop"
         return obj
 
     for filename, label, cx in painting_specs:
@@ -891,7 +923,15 @@ def build_stair(wood, dark):
                 image_w, image_h = frame_w, frame_w / aspect
             else:
                 image_h, image_w = frame_h, frame_h * aspect
-            scroll_image(label, image, cx, 1.72, image_w, image_h)
+            scroll_image(
+                label,
+                image,
+                cx,
+                1.72,
+                image_w,
+                image_h,
+                uv_inset=0.05 if filename == "juran-buddhist-retreat-960.jpg" else 0.0,
+            )
         for z in (1.06, 2.38):
             rod(label + "_WoodRoll", (cx - 0.35, 9.57, z), (cx + 0.35, 9.57, z), 0.022, axle)
             for side in (-1, 1):
@@ -904,8 +944,8 @@ def build_stair(wood, dark):
                 cap.scale = (0.62, 0.62, 1.0)
                 cap.data.materials.append(axle)
                 move(cap, "Architecture")
-        rod(label + "_Hanger", (cx - 0.24, 9.57, 2.48), (cx, 9.57, 2.61), 0.009, axle)
-        rod(label + "_Hanger", (cx, 9.57, 2.61), (cx + 0.24, 9.57, 2.48), 0.009, axle)
+        rod(label + "_Hanger", (cx - 0.24, 9.57, 2.38), (cx, 9.57, 2.53), 0.009, axle)
+        rod(label + "_Hanger", (cx, 9.57, 2.53), (cx + 0.24, 9.57, 2.38), 0.009, axle)
     # Carved spandrel panelling follows the exposed stair string, breaking up the tall side elevation.
     for j in range(6):
         ya = 2.65 + 0.765 * j
@@ -1016,14 +1056,49 @@ def chair(n, x, y, a, wood, dark):
         turned("BackPost", 0.027, 0.53, (xx, -0.18, 0.73), dark)
     rail = rod(n + "_TopRail", world(-0.22, -0.18, 0.995), world(0.22, -0.18, 0.995), 0.033, wood, "Seating")
     rail["focus"] = n.split("_seat")[0]
-    # A shallow bowed S profile provides the characteristic Ming back-splat.
-    splat = []
+    # A restrained front-to-back Ming back-splat replaces the former round tube.
+    splat_local = []
     for i in range(13):
         t = i / 12
-        vx = 0.075 * math.sin(t * math.pi * 1.2)
+        vx = 0.0
+        vy = -0.18 - 0.028 * math.sin(t * math.pi)
         vz = 0.56 + 0.43 * t
-        splat.append(world(vx, -0.205 - 0.018 * math.sin(t * math.pi), vz))
-    carved_lines(n + "_CarvedSplat", [splat], 0.026, wood, "Seating")
+        splat_local.append((vx, vy, vz))
+    splat_vertices = []
+    board_half_width = 0.13 * 0.5
+    board_half_thickness = 0.022 * 0.5
+    for i, (vx, vy, vz) in enumerate(splat_local):
+        previous = splat_local[max(0, i - 1)]
+        following = splat_local[min(len(splat_local) - 1, i + 1)]
+        dy = following[1] - previous[1]
+        dz = following[2] - previous[2]
+        tangent_length = max(1e-6, math.hypot(dy, dz))
+        normal_y = -dz / tangent_length
+        normal_z = dy / tangent_length
+        for width_sign, thickness_sign in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            splat_vertices.append(
+                world(
+                    vx + width_sign * board_half_width,
+                    vy + thickness_sign * board_half_thickness * normal_y,
+                    vz + thickness_sign * board_half_thickness * normal_z,
+                )
+            )
+    splat_faces = []
+    for i in range(len(splat_local) - 1):
+        start = i * 4
+        next_start = (i + 1) * 4
+        for side in range(4):
+            next_side = (side + 1) % 4
+            splat_faces.append((start + side, next_start + side, next_start + next_side, start + next_side))
+    last_start = (len(splat_local) - 1) * 4
+    splat_faces.extend(((0, 3, 2, 1), tuple(last_start + i for i in (0, 1, 2, 3))))
+    splat = mesh_object(n + "_CarvedSplat", splat_vertices, splat_faces, wood, "Seating")
+    splat["focus"] = n.split("_seat")[0]
+    splat["board_width_m"] = 0.13
+    splat["board_thickness_m"] = 0.022
+    bevel = splat.modifiers.new("Backboard_micro_bevel", "BEVEL")
+    bevel.width = 0.003
+    bevel.segments = 2
     rod(n + "_Stretcher", world(-0.18, 0.15, 0.19), world(0.18, 0.15, 0.19), 0.020, dark, "Seating")
 
 
@@ -1468,7 +1543,7 @@ def setup():
     light(
         "D1_Last_Daylight", "AREA", (6.2, -0.55, 2.96), 495, (1, 0.76, 0.56), (7.8, 8.1, 0.93), 2.15
     )
-    light("ColdSky_Threshold", "AREA", (7, -0.18, 3.82), 210, (0.44, 0.61, 1), (6.60, 6.7, 2.15), 3)
+    light("ColdSky_Threshold", "AREA", (7, -0.55, 3.82), 120, (0.44, 0.61, 1), (6.60, 6.7, 2.15), 4.5)
     light(
         "UpperGallery_Paper_Bounce",
         "AREA",
