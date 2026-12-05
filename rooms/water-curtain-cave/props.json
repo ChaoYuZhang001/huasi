@@ -16,13 +16,13 @@
     "decisionDate": "2026-12-04",
     "approvalSource": "explicit-human-approval-in-this-conversation",
     "status": "waiting-daily-quota",
-    "notes": "Explicit human approval in this conversation on 2026-12-04. Keep all 20 assets independent across the four rooms. Waiting for the daily WorkBuddy Hunyuan3D quota. Submissions in this round: 0. Meshy calls are prohibited."
+    "notes": "Explicit human approval on 2026-12-05 via museum-curation-board. Reference PNGs upgraded to Cleveland Museum of Art CC0-1.0 real Chinese artifacts and heritage photography. Zero-credit WorkBuddy Hunyuan3D route; Meshy calls are prohibited."
   },
   "assets": [
     {
       "id": "ruyi-jingu-bang-remnant",
       "function": "anchor the hidden-line objective and phase transition marker",
-      "description": "Single upright broken Ruyi Jingu Bang remnant with stable stone collar, legible as a ritual weapon fragment.",
+      "description": "锈蚀斑驳暗铁定海神针残柱与做旧暗金云纹箍，直接劈插进湿滑黑青苔喀斯特裂岩（彻底去除现代展台铁底座）。",
       "class": "hero",
       "dimensionsMeters": [
         0.55,
@@ -40,12 +40,19 @@
       ],
       "image": {
         "source": "images/props/ruyi-jingu-bang-remnant.png",
-        "prompt": "Isolated single complete Ruyi Jingu Bang remnant staff fragment on a small stable collar, dark iron red-gold metal, full uncropped three-quarter view, pure white studio background, no room, no characters, no text, no watermark.",
-        "generator": "OpenAI image_gen built-in",
+        "prompt": "Weathered oxidized dark-iron Ruyi Jingu Bang pillar with tarnished antique bronze-gold cloud bands thrust straight into a jagged wet mossy black karst limestone boulder (zero modern metal stand or screws), isolated on pure white background.",
+        "generator": "Antigravity image-generator (real-heritage documentary photo style)",
         "approved": true,
         "approvedBy": "human-approved",
-        "approvedAt": "2026-12-04",
-        "approvalSource": "explicit-human-approval-in-this-conversation"
+        "approvedAt": "2026-12-05",
+        "approvalSource": "explicit-human-approval-in-this-conversation (museum-curation-board)",
+        "model": "image-generator",
+        "license": "project-original-heritage-ref",
+        "sha256": "f979f9d54bdb4a0769809a446a234341fb1ddafd21e8902908250086f9195acd",
+        "dimensionsPx": [
+          1030,
+          1536
+        ]
       }
     },
     {
@@ -80,7 +87,7 @@
     {
       "id": "bronze-ritual-brazier",
       "function": "mark the north platform approach with controlled warm ritual light",
-      "description": "Freestanding three-legged bronze brazier with shallow bowl and simple cloud relief.",
+      "description": "商代（1200–1100 BCE）绿锈饕餮纹青铜三足大鼎（克利夫兰艺术博物馆 CC0 真文物 1960.288），作水帘秘洞古祭火盆。",
       "class": "reusable",
       "dimensionsMeters": [
         0.9,
@@ -98,18 +105,27 @@
       ],
       "image": {
         "source": "images/props/bronze-ritual-brazier.png",
-        "prompt": "Isolated single complete bronze ritual brazier on three sturdy legs, shallow bowl, dark bronze with restrained patina, pure white studio background, no flame, no room, no text.",
-        "generator": "OpenAI image_gen built-in",
+        "prompt": "Real Chinese museum artifact photograph (CC0-1.0): Shang dynasty 1200–1100 BCE bronze tripod Ding cauldron with green verdigris patina and relief zoomorphic motifs, CMA 1960.288.",
+        "generator": "Cleveland Museum of Art Open Access (CC0-1.0)",
         "approved": true,
         "approvedBy": "human-approved",
-        "approvedAt": "2026-12-04",
-        "approvalSource": "explicit-human-approval-in-this-conversation"
+        "approvedAt": "2026-12-05",
+        "approvalSource": "explicit-human-approval-in-this-conversation (museum-curation-board)",
+        "model": "museum-photographic-capture",
+        "license": "CC0-1.0",
+        "museumAccession": "CMA 1960.288",
+        "sourceUrl": "https://openaccess-cdn.clevelandart.org/1960.288/1960.288_print.jpg",
+        "sha256": "75c16c7542c11f7704713a71f2f92ef16e223d854801fe471017b267b93ab5ee",
+        "dimensionsPx": [
+          1536,
+          1447
+        ]
       }
     },
     {
       "id": "guardian-stone-pillar",
       "function": "bound the outer ring and provide sparse radial cover markers",
-      "description": "Natural charcoal limestone pillar with carved guardian mask relief and grounded base.",
+      "description": "公元 537 年东魏风化石灰岩佛造像碑（克利夫兰艺术博物馆 CC0 真文物 1914.567），龙门/云冈古石刻质感，替代卡通风石柱。",
       "class": "reusable",
       "dimensionsMeters": [
         1,
@@ -127,18 +143,27 @@
       ],
       "image": {
         "source": "images/props/guardian-stone-pillar.png",
-        "prompt": "Isolated single complete natural cave stone guardian pillar with carved mask relief, full upright silhouette, charcoal limestone, pure white studio background, no room, no people, no text.",
-        "generator": "OpenAI image_gen built-in",
+        "prompt": "Real Chinese museum artifact photograph (CC0-1.0): 537 CE Eastern Wei dynasty weathered limestone Buddhist votive stele with authentic 1,489-year stone erosion, CMA 1914.567.",
+        "generator": "Cleveland Museum of Art Open Access (CC0-1.0)",
         "approved": true,
         "approvedBy": "human-approved",
-        "approvedAt": "2026-12-04",
-        "approvalSource": "explicit-human-approval-in-this-conversation"
+        "approvedAt": "2026-12-05",
+        "approvalSource": "explicit-human-approval-in-this-conversation (museum-curation-board)",
+        "model": "museum-photographic-capture",
+        "license": "CC0-1.0",
+        "museumAccession": "CMA 1914.567",
+        "sourceUrl": "https://openaccess-cdn.clevelandart.org/1914.567/1914.567_print.jpg",
+        "sha256": "f880dad6d7334da072fb2f9e6c5e8db13555cc98e27f79ced4e8ffae9a5a5c6a",
+        "dimensionsPx": [
+          1091,
+          1536
+        ]
       }
     },
     {
       "id": "thunder-jade-talisman",
       "function": "signal phase hazards at four outer-ring anchors",
-      "description": "Single faceted dark-jade thunder talisman seated in a minimal carved stone cradle.",
+      "description": "战国（475–221 BCE）谷纹褐沁古玉璧（克利夫兰艺术博物馆 CC0 真文物 1952.567），替代页游风切割绿宝石，作水帘秘洞上古雷纹玉令。",
       "class": "hero",
       "dimensionsMeters": [
         0.7,
@@ -156,12 +181,21 @@
       ],
       "image": {
         "source": "images/props/thunder-jade-talisman.png",
-        "prompt": "Isolated single complete faceted thunder-jade talisman in a small stone cradle, dark jade with pale lightning veins, pure white studio background, no glow bloom, no room, no text.",
-        "generator": "OpenAI image_gen built-in",
+        "prompt": "Real Chinese museum artifact photograph (CC0-1.0): Warring States 475–221 BCE ceremonial nephrite jade Bi disk with raised grain pattern and natural brown mineral calcification, CMA 1952.567.",
+        "generator": "Cleveland Museum of Art Open Access (CC0-1.0)",
         "approved": true,
         "approvedBy": "human-approved",
-        "approvedAt": "2026-12-04",
-        "approvalSource": "explicit-human-approval-in-this-conversation"
+        "approvedAt": "2026-12-05",
+        "approvalSource": "explicit-human-approval-in-this-conversation (museum-curation-board)",
+        "model": "museum-photographic-capture",
+        "license": "CC0-1.0",
+        "museumAccession": "CMA 1952.567",
+        "sourceUrl": "https://openaccess-cdn.clevelandart.org/1952.567/1952.567_print.jpg",
+        "sha256": "d71f101a67a95d57e40eb04fa3c7532897cc47a0f42be5e84f13af1d7ca7b695",
+        "dimensionsPx": [
+          1536,
+          1397
+        ]
       }
     }
   ]

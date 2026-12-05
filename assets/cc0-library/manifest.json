@@ -272,6 +272,83 @@
       "sha256": "c1f0fb3b0b9ec37f5ff630b72ccb2fcdafbdbc9142a730cd98ec460da3caae2d",
       "localPath": "assets/cc0-library/textures/worn_cracked_plaster/worn_cracked_plaster_rough_2k.jpg",
       "kind": "texture"
+    },
+    {
+      "id": "cma-1970-149-1",
+      "category": "museum-prop-ref",
+      "title": "Seated Buddha (Ming dynasty, 1500s, gilt bronze with double-lotus pedestal)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://openaccess-cdn.clevelandart.org/1970.149.1/1970.149.1_print.jpg",
+      "localPath": "rooms/shaolin-great-hall/images/gilded-vairocana-statue.png",
+      "sha256": "e4237442b031c1fe43056a77677e031699b4f4b66b474380f11a6e12ce658dbc",
+      "bytes": 2080170,
+      "trackedInGit": true
+    },
+    {
+      "id": "cma-1992-118",
+      "category": "museum-prop-ref",
+      "title": "Bronze Ritual Temple Bell (1226, cast bronze with dragon loop and lotus medallion)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://openaccess-cdn.clevelandart.org/1992.118/1992.118_print.jpg",
+      "localPath": "rooms/shaolin-great-hall/images/bronze-temple-bell.png",
+      "sha256": "2190445193f9feacfd410b6fa9afcb687b611c00fa17c13ce193928c611bcd98",
+      "bytes": 3121440,
+      "trackedInGit": true
+    },
+    {
+      "id": "cma-2003-2",
+      "category": "museum-prop-ref",
+      "title": "Bronze Tripod Cauldron / Ding (Shang–Zhou dynasty, 1000s BCE, bronze)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://openaccess-cdn.clevelandart.org/2003.2/2003.2_print.jpg",
+      "localPath": "rooms/shaolin-great-hall/images/bronze-incense-burner.png",
+      "sha256": "510c1c12484e7a8626eb66700ec94b268e543a1c553dafb9b503b99318886367",
+      "bytes": 2797250,
+      "trackedInGit": true
+    },
+    {
+      "id": "cma-1974-264",
+      "category": "museum-prop-ref",
+      "title": "Three-pronged Vajra Pestle (early 1300s, gilt bronze)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://openaccess-cdn.clevelandart.org/1974.264/1974.264_print.jpg",
+      "localPath": "rooms/shaolin-great-hall/images/ceremonial-vajra.png",
+      "sha256": "0dd7754753b3201ba5d93664d68a2d60a67e3c616632446e3956a081c8d6e139",
+      "bytes": 1279459,
+      "trackedInGit": true
+    },
+    {
+      "id": "cma-1960-288",
+      "category": "museum-prop-ref",
+      "title": "Tripod Cauldron / Ding (Shang dynasty, 1200–1100 BCE, bronze with verdigris)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://openaccess-cdn.clevelandart.org/1960.288/1960.288_print.jpg",
+      "localPath": "rooms/water-curtain-cave/images/props/bronze-ritual-brazier.png",
+      "sha256": "75c16c7542c11f7704713a71f2f92ef16e223d854801fe471017b267b93ab5ee",
+      "bytes": 2001841,
+      "trackedInGit": true
+    },
+    {
+      "id": "cma-1952-567",
+      "category": "museum-prop-ref",
+      "title": "Ceremonial Disk with Grain Pattern / Bi (Warring States, 475–221 BCE, nephrite jade)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://openaccess-cdn.clevelandart.org/1952.567/1952.567_print.jpg",
+      "localPath": "rooms/water-curtain-cave/images/props/thunder-jade-talisman.png",
+      "sha256": "d71f101a67a95d57e40eb04fa3c7532897cc47a0f42be5e84f13af1d7ca7b695",
+      "bytes": 2052873,
+      "trackedInGit": true
+    },
+    {
+      "id": "cma-1914-567",
+      "category": "museum-prop-ref",
+      "title": "Stele with Sakyamuni and Bodhisattvas (Eastern Wei, 537 CE, weathered limestone)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://openaccess-cdn.clevelandart.org/1914.567/1914.567_print.jpg",
+      "localPath": "rooms/water-curtain-cave/images/props/guardian-stone-pillar.png",
+      "sha256": "f880dad6d7334da072fb2f9e6c5e8db13555cc98e27f79ced4e8ffae9a5a5c6a",
+      "bytes": 2503645,
+      "trackedInGit": true
     }
   ]
 }

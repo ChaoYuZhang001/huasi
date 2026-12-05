@@ -16,13 +16,13 @@
     "decisionDate": "2026-12-04",
     "approvalSource": "explicit-human-approval-in-this-conversation",
     "status": "waiting-daily-quota",
-    "notes": "Explicit human approval in this conversation on 2026-12-04. Keep all 20 assets independent across the four rooms. Waiting for the daily WorkBuddy Hunyuan3D quota. Submissions in this round: 0. Meshy calls are prohibited."
+    "notes": "Explicit human approval on 2026-12-05 via museum-curation-board. Reference PNGs upgraded to Cleveland Museum of Art CC0-1.0 real Chinese artifacts and heritage photography. Zero-credit WorkBuddy Hunyuan3D route; Meshy calls are prohibited."
   },
   "assets": [
     {
       "id": "vairocana_altar",
       "function": "北端主尊与战斗焦点",
-      "description": "完整坐式毗卢遮那佛与莲台一体化主尊，作为大殿英雄焦点和首座战斗的视觉锚点。",
+      "description": "明代（1500s）鎏金铜坐佛与双层莲花宝座（克利夫兰艺术博物馆 CC0 真文物 1970.149.1），作为少林大雄宝殿北端主尊与视觉锚点。",
       "class": "hero",
       "dimensionsMeters": [
         4,
@@ -33,14 +33,22 @@
       "semanticFront": "negative-y",
       "intendedInstances": 1,
       "image": {
-        "prompt": "One complete seated Vairocana Buddha statue with lotus pedestal, isolated single object on pure white background; realistic 3D product reference, centered uncropped three-quarter view, gilded gold and dark bronze, stable base, no room, no text, no watermark, no neighboring props.",
-        "generator": "OpenAI imagegen",
-        "model": "built-in image_gen",
+        "prompt": "Real Chinese museum artifact photograph (CC0-1.0): Ming dynasty 1500s gilt-bronze Seated Buddha on double-lotus pedestal, CMA 1970.149.1.",
+        "generator": "Cleveland Museum of Art Open Access (CC0-1.0)",
+        "model": "museum-photographic-capture",
         "source": "images/gilded-vairocana-statue.png",
         "approved": true,
         "approvedBy": "human-approved",
-        "approvedAt": "2026-12-04",
-        "approvalSource": "explicit-human-approval-in-this-conversation"
+        "approvedAt": "2026-12-05",
+        "approvalSource": "explicit-human-approval-in-this-conversation (museum-curation-board)",
+        "license": "CC0-1.0",
+        "museumAccession": "CMA 1970.149.1",
+        "sourceUrl": "https://openaccess-cdn.clevelandart.org/1970.149.1/1970.149.1_print.jpg",
+        "sha256": "e4237442b031c1fe43056a77677e031699b4f4b66b474380f11a6e12ce658dbc",
+        "dimensionsPx": [
+          1409,
+          1536
+        ]
       },
       "targetPolycount": 90000,
       "texturePrompt": "restrained gilded gold and dark bronze with carved lotus detail",
@@ -55,7 +63,7 @@
     {
       "id": "bronze_temple_bell",
       "function": "东、西侧钟声交互点",
-      "description": "可敲击的古铜钟，成对布置在北部两侧柱列外缘。",
+      "description": "1226 年实铸古寺青铜梵钟（克利夫兰艺术博物馆 CC0 真文物 1992.118，真圆筒吊钟+龙钮+乳钉+千年铜绿，无香炉脚），悬吊布置于大殿两侧钟架。",
       "class": "reusable",
       "dimensionsMeters": [
         1.6,
@@ -66,14 +74,22 @@
       "semanticFront": "negative-y",
       "intendedInstances": 2,
       "image": {
-        "prompt": "One complete ancient Chinese bronze temple bell with crown loop and stable feet, isolated single object on pure white background; neutral three-quarter product render, full uncropped silhouette, aged bronze, no room, no text, no watermark, no neighboring props.",
-        "generator": "OpenAI imagegen",
-        "model": "built-in image_gen",
+        "prompt": "Real museum artifact photograph (CC0-1.0): 1226 cast bronze Buddhist temple hanging bell with dragon suspension loop, nipple bosses, and aged verdigris patina, CMA 1992.118 (no tripod legs).",
+        "generator": "Cleveland Museum of Art Open Access (CC0-1.0)",
+        "model": "museum-photographic-capture",
         "source": "images/bronze-temple-bell.png",
         "approved": true,
         "approvedBy": "human-approved",
-        "approvedAt": "2026-12-04",
-        "approvalSource": "explicit-human-approval-in-this-conversation"
+        "approvedAt": "2026-12-05",
+        "approvalSource": "explicit-human-approval-in-this-conversation (museum-curation-board)",
+        "license": "CC0-1.0",
+        "museumAccession": "CMA 1992.118",
+        "sourceUrl": "https://openaccess-cdn.clevelandart.org/1992.118/1992.118_print.jpg",
+        "sha256": "2190445193f9feacfd410b6fa9afcb687b611c00fa17c13ce193928c611bcd98",
+        "dimensionsPx": [
+          1278,
+          1536
+        ]
       },
       "targetPolycount": 32000,
       "texturePrompt": "aged dark bronze with restrained green patina and shallow cloud relief",
@@ -88,7 +104,7 @@
     {
       "id": "bronze_incense_burner",
       "function": "祭坛香火与交互提示",
-      "description": "带盖三足青铜香炉，置于主尊两侧，兼作视觉引导与交互点。",
+      "description": "商周饕餮纹青铜三足大鼎（克利夫兰艺术博物馆 CC0 真文物 2003.2），置于少林大雄宝殿坛前两侧作大殿落地青铜宝鼎香炉。",
       "class": "reusable",
       "dimensionsMeters": [
         0.9,
@@ -99,14 +115,22 @@
       "semanticFront": "negative-y",
       "intendedInstances": 2,
       "image": {
-        "prompt": "One complete lidded Chinese bronze incense burner on three legs with side handles and pierced lid, isolated single object on pure white background; neutral three-quarter product render, full uncropped silhouette, aged bronze, no room, no text, no watermark, no neighboring props.",
-        "generator": "OpenAI imagegen",
-        "model": "built-in image_gen",
+        "prompt": "Real Chinese museum artifact photograph (CC0-1.0): Shang–Zhou bronze tripod Ding ritual cauldron with taotie relief and aged verdigris patina, CMA 2003.2.",
+        "generator": "Cleveland Museum of Art Open Access (CC0-1.0)",
+        "model": "museum-photographic-capture",
         "source": "images/bronze-incense-burner.png",
         "approved": true,
         "approvedBy": "human-approved",
-        "approvedAt": "2026-12-04",
-        "approvalSource": "explicit-human-approval-in-this-conversation"
+        "approvedAt": "2026-12-05",
+        "approvalSource": "explicit-human-approval-in-this-conversation (museum-curation-board)",
+        "license": "CC0-1.0",
+        "museumAccession": "CMA 2003.2",
+        "sourceUrl": "https://openaccess-cdn.clevelandart.org/2003.2/2003.2_print.jpg",
+        "sha256": "510c1c12484e7a8626eb66700ec94b268e543a1c553dafb9b503b99318886367",
+        "dimensionsPx": [
+          1199,
+          1536
+        ]
       },
       "targetPolycount": 18000,
       "texturePrompt": "aged bronze with cloud and lotus relief",
@@ -121,7 +145,7 @@
     {
       "id": "ceremonial_vajra",
       "function": "坛前可拾取的门派仪式道具",
-      "description": "成对摆放于佛坛前侧的金刚杵，作为可拾取仪式道具与尺度参照。",
+      "description": "1300s 鎏金古铜三股金刚杵（克利夫兰艺术博物馆 CC0 真文物 1974.264），磨金黑铜包浆，作为大殿坛前可拾取仪式法器。",
       "class": "reusable",
       "dimensionsMeters": [
         0.9,
@@ -132,14 +156,22 @@
       "semanticFront": "negative-y",
       "intendedInstances": 2,
       "image": {
-        "prompt": "One complete Shaolin ceremonial vajra ritual scepter with symmetrical four-pronged ends, isolated single object on pure white background; neutral three-quarter product render, full uncropped silhouette, dark bronze with restrained gold highlights, no room, no text, no watermark, no neighboring props.",
-        "generator": "OpenAI imagegen",
-        "model": "built-in image_gen",
+        "prompt": "Real museum artifact photograph (CC0-1.0): Early 1300s gilt-bronze three-pronged ritual Vajra pestle with authentic worn gilding and dark bronze patina, CMA 1974.264.",
+        "generator": "Cleveland Museum of Art Open Access (CC0-1.0)",
+        "model": "museum-photographic-capture",
         "source": "images/ceremonial-vajra.png",
         "approved": true,
         "approvedBy": "human-approved",
-        "approvedAt": "2026-12-04",
-        "approvalSource": "explicit-human-approval-in-this-conversation"
+        "approvedAt": "2026-12-05",
+        "approvalSource": "explicit-human-approval-in-this-conversation (museum-curation-board)",
+        "license": "CC0-1.0",
+        "museumAccession": "CMA 1974.264",
+        "sourceUrl": "https://openaccess-cdn.clevelandart.org/1974.264/1974.264_print.jpg",
+        "sha256": "0dd7754753b3201ba5d93664d68a2d60a67e3c616632446e3956a081c8d6e139",
+        "dimensionsPx": [
+          1201,
+          1536
+        ]
       },
       "targetPolycount": 12000,
       "texturePrompt": "dark bronze with subtle gold edge highlights",
@@ -154,7 +186,7 @@
     {
       "id": "carved_granite_column",
       "function": "两侧开敞立柱列的结构节奏",
-      "description": "成对开放柱列的雕刻花岗岩柱，柱间保持可见外部与导航通道。",
+      "description": "宋唐古刹形制脱漆朱漆老柏木大柱 + 风化木斗拱柱头 + 覆盆式青石莲花柱础（1:6.5 真实古建比例），替代早期失真小石柱。",
       "class": "reusable",
       "dimensionsMeters": [
         0.8,
@@ -165,14 +197,20 @@
       "semanticFront": "negative-y",
       "intendedInstances": 8,
       "image": {
-        "prompt": "One complete freestanding carved granite temple column with square base, shaft, lotus capital and bracket detail, isolated single object on pure white background; neutral three-quarter product render, full uncropped silhouette, cool charcoal granite, stable flat base, no room, no text, no watermark, no neighboring props.",
-        "generator": "OpenAI imagegen",
-        "model": "built-in image_gen",
+        "prompt": "Song/Tang Chinese Buddhist temple slender dark crimson-lacquered aged cypress timber column (1:6.5 architectural ratio) with peeling lacquer and timber cracks, weathered dark wooden dougong bracket capital, resting on a weathered blue-grey granite lotus drum plinth (覆盆式青石莲花柱础), isolated on pure white background.",
+        "generator": "Antigravity image-generator (real-heritage architectural photo style)",
+        "model": "image-generator",
         "source": "images/carved-granite-column.png",
         "approved": true,
         "approvedBy": "human-approved",
-        "approvedAt": "2026-12-04",
-        "approvalSource": "explicit-human-approval-in-this-conversation"
+        "approvedAt": "2026-12-05",
+        "approvalSource": "explicit-human-approval-in-this-conversation (museum-curation-board)",
+        "license": "project-original-heritage-ref",
+        "sha256": "3910f018b8bbd9b3d0ac356547ad37eff68fa5737c16f697d2dccb7a7b6f4ea0",
+        "dimensionsPx": [
+          857,
+          1536
+        ]
       },
       "targetPolycount": 26000,
       "texturePrompt": "cool charcoal granite with restrained lotus relief",
