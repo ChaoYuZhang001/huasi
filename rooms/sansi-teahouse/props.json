@@ -50,8 +50,21 @@
         "无法自然落地或背面缺失",
         "背景不是纯白或含文字水印"
       ],
-      "attempts": [],
-      "acceptedMesh": null
+      "attempts": [
+        {
+          "taskId": "workbuddy-hunyuan3d-sansi-teahouse-tea-table",
+          "provider": "workbuddy-hunyuan3d",
+          "status": "SUCCEEDED",
+          "consumedCredits": 0,
+          "trisAfter": 17999,
+          "glbMB": 1.72
+        }
+      ],
+      "acceptedMesh": {
+        "path": "assets/tea-table.glb",
+        "sha256": "06c3f33a06fb2bd256b74b95d6b99f64e2d4cfb24796e98a5ae7a162fd08188a",
+        "taskId": "workbuddy-hunyuan3d-sansi-teahouse-tea-table"
+      }
     },
     {
       "id": "tea-stove",
@@ -84,8 +97,21 @@
         "底座无法接触地面",
         "背景含杂物文字或裁切"
       ],
-      "attempts": [],
-      "acceptedMesh": null
+      "attempts": [
+        {
+          "taskId": "workbuddy-hunyuan3d-sansi-teahouse-tea-stove",
+          "provider": "workbuddy-hunyuan3d",
+          "status": "SUCCEEDED",
+          "consumedCredits": 0,
+          "trisAfter": 14000,
+          "glbMB": 1.87
+        }
+      ],
+      "acceptedMesh": {
+        "path": "assets/tea-stove.glb",
+        "sha256": "595bd55237865d26d8accb173065742b63d800afba3bf795daae841a1777392a",
+        "taskId": "workbuddy-hunyuan3d-sansi-teahouse-tea-stove"
+      }
     },
     {
       "id": "tea-cabinet",
@@ -118,8 +144,21 @@
         "出现茶具内容物或房间背景",
         "裁切、文字或水印"
       ],
-      "attempts": [],
-      "acceptedMesh": null
+      "attempts": [
+        {
+          "taskId": "workbuddy-hunyuan3d-sansi-teahouse-tea-cabinet",
+          "provider": "workbuddy-hunyuan3d",
+          "status": "SUCCEEDED",
+          "consumedCredits": 0,
+          "trisAfter": 35999,
+          "glbMB": 2.32
+        }
+      ],
+      "acceptedMesh": {
+        "path": "assets/tea-cabinet.glb",
+        "sha256": "c5b6eb156fb7ace1abc73416e44d0e6be5c0ef13a6f0ae957bdcc91b9480f5de",
+        "taskId": "workbuddy-hunyuan3d-sansi-teahouse-tea-cabinet"
+      }
     },
     {
       "id": "changeable-plaque",
@@ -152,8 +191,21 @@
         "表面不平整导致无法替换纹理",
         "背景非纯白或被裁切"
       ],
-      "attempts": [],
-      "acceptedMesh": null
+      "attempts": [
+        {
+          "taskId": "workbuddy-hunyuan3d-sansi-teahouse-changeable-plaque",
+          "provider": "workbuddy-hunyuan3d",
+          "status": "SUCCEEDED",
+          "consumedCredits": 0,
+          "trisAfter": 8999,
+          "glbMB": 2.0
+        }
+      ],
+      "acceptedMesh": {
+        "path": "assets/changeable-plaque.glb",
+        "sha256": "d0e0ecb86e833f1f9665bbcb9e36aad58de649257b0ef6ee671b6ae55c4f99fd",
+        "taskId": "workbuddy-hunyuan3d-sansi-teahouse-changeable-plaque"
+      }
     },
     {
       "id": "storyteller-platform",
@@ -186,8 +238,21 @@
         "底面无法落地",
         "背景含文字水印或杂物"
       ],
-      "attempts": [],
-      "acceptedMesh": null
+      "attempts": [
+        {
+          "taskId": "workbuddy-hunyuan3d-sansi-teahouse-storyteller-platform",
+          "provider": "workbuddy-hunyuan3d",
+          "status": "SUCCEEDED",
+          "consumedCredits": 0,
+          "trisAfter": 21999,
+          "glbMB": 2.54
+        }
+      ],
+      "acceptedMesh": {
+        "path": "assets/storyteller-platform.glb",
+        "sha256": "869bb5392100fb8b6f36f5b6898f03e46f0a6d973274cf708d501135c7159bbf",
+        "taskId": "workbuddy-hunyuan3d-sansi-teahouse-storyteller-platform"
+      }
     }
   ]
 }
