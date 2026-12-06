@@ -3,7 +3,7 @@
   "package": "D:\\Projects\\SansiShanhe\\rooms\\fenzhou-tavern",
   "gate": "form",
   "mode": "machine-preflight",
-  "humanFormApproval": "pending",
+  "humanFormApproval": "approved",
   "passed": true,
   "message": "PASS: form gate",
   "errors": [],
@@ -20,5 +20,7 @@
     "sha256": "f9a3a34183fa6f458723fbda3133ab32bcfad3b6675bcfa08212b8ff001a9e94",
     "providerChecksReplaced": 5,
     "formApprovalChecksDeferred": 2
-  }
+  },
+  "humanApprovedAt": "2026-12-06",
+  "approvedRevision": "18d42a603aca5250b221b9d50f96a5ac29d0b771"
 }

@@ -3,7 +3,7 @@
   "roomId": "fenzhou-tavern",
   "gates": {
     "function": true,
-    "form": false,
+    "form": true,
     "runtime": false
   },
   "formChecks": {
@@ -47,11 +47,13 @@
       "renders/gallery-walkthrough.png",
       "renders/stair-landing.png",
       "renders/entrance-apron-detail.png",
-      "renders/dusk-street-from-D1.png"
+      "renders/dusk-street-from-D1.png",
+      "renders/closeup-scrolls-and-wall.png",
+      "renders/closeup-floor-table-chair.png"
     ]
   },
   "formEvidence": {
-    "status": "technical-preflight-passed-human-approval-pending",
+    "status": "human-approved",
     "preflightReport": "form-preflight-report.json",
     "independentGeometry": "geometry-verification.json",
     "blenderAudit": "audit-report.json",
@@ -60,14 +62,16 @@
     "renderContactSheet": "renders/review-contact-sheet.png",
     "planContactSheet": "renders/geometry-review-contact.png",
     "humanApprovalRequired": true,
-    "humanApprovalStatus": "pending",
+    "humanApprovalStatus": "approved",
     "renderManifest": "render-manifest.json",
     "validationSummary": "validation-summary.json",
     "adapterValidation": "adapter-validate-form.json",
-    "officialValidationPassed": false,
+    "officialValidationPassed": true,
     "adapterTechnicalPreflightPassed": true,
     "stairAndGallery": "atrium-navigation.json",
-    "galleryPlan": "plans/gallery-plan.png"
+    "galleryPlan": "plans/gallery-plan.png",
+    "humanApprovedAt": "2026-12-06",
+    "approvedRevision": "18d42a603aca5250b221b9d50f96a5ac29d0b771"
   },
   "runtimeChecks": {
     "vlow": false,
@@ -107,7 +111,7 @@
       "以五座连片瓦屋和两盏远景红灯替换门外独立支架。"
     ],
     "remainingRisks": [
-      "Form 画面与美术方向等待外部审核官终验。Runtime Gate 待后续流程。"
+      "Form Gate 已于 2026-12-06 正式签批封版。Runtime Gate / UE5 导入待 Wave 1 全部房间收齐后推进。"
     ]
   },
   "proposedLessons": [],
@@ -148,7 +152,7 @@
       "female hero on north gallery"
     ],
     "lanterns": "Two honey-colored shades over the lower hall and two cinnabar shades beside the gallery. All four use 2600 K points and emissive material.",
-    "renderer": "Blender Cycles, OptiX, 48 samples and OpenImageDenoise",
+    "renderer": "Blender Cycles, OptiX, 64 samples and OpenImageDenoise",
     "productionCamera": {
       "viewport": [
         1920,
@@ -243,6 +247,7 @@
     "mainArmatures": 0,
     "triangleCountInOfficialMeshAudit": 406644
   },
-  "reviewDate": "2026-12-05",
-  "baseRevision": "b47dc62"
+  "reviewDate": "2026-12-06",
+  "baseRevision": "b47dc62",
+  "approvedRevision": "18d42a603aca5250b221b9d50f96a5ac29d0b771"
 }

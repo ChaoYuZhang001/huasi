@@ -2,8 +2,8 @@
   "schema": "sansi-shanhe.form-validation-summary.v2",
   "roomId": "fenzhou-tavern",
   "baseRevision": "b47dc62",
-  "reviewDate": "2026-12-05",
-  "status": "technical-preflight-passed-human-approval-pending",
+  "reviewDate": "2026-12-06",
+  "status": "form-gate-human-approved",
   "wave": {
     "roomCount": 4,
     "independentAssetCount": 20,
@@ -33,7 +33,7 @@
     "mode": "machine-preflight",
     "passed": true,
     "message": "PASS: form gate",
-    "humanFormApproval": "pending",
+    "humanFormApproval": "approved",
     "upstream": {
       "source": "C:\\Users\\zhang\\.codex\\plugins\\cache\\openai-curated-remote\\build-3d-game-rooms\\0.3.3\\skills\\build-3d-game-rooms\\scripts\\room_contracts.py",
       "sha256": "f9a3a34183fa6f458723fbda3133ab32bcfad3b6675bcfa08212b8ff001a9e94",
@@ -42,13 +42,12 @@
     }
   },
   "strictFormValidation": {
-    "passed": false,
-    "exitCode": 1,
-    "errors": [
-      "strict validation requires dated human-approved Form signoff",
-      "Form gate: explicit approval is required",
-      "final-report.json: gates.form must be true"
-    ]
+    "passed": true,
+    "exitCode": 0,
+    "approvedBy": "human-approved",
+    "approvedAt": "2026-12-06",
+    "approvedRevision": "18d42a603aca5250b221b9d50f96a5ac29d0b771",
+    "errors": []
   },
   "adapterRegressionTests": {
     "passed": true,
@@ -169,12 +168,13 @@
   ],
   "reviewStatus": {
     "function": "human-approved",
-    "form": "pending",
+    "form": "human-approved",
     "runtime": "pending"
   },
   "sourceSyntaxChecks": {
     "passed": true,
     "fileCount": 4,
     "ruffPyflakes": "passed"
-  }
+  },
+  "approvedRevision": "18d42a603aca5250b221b9d50f96a5ac29d0b771"
 }

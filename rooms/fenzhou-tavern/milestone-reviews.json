@@ -20,9 +20,9 @@
     "approvalSource": "explicit-human-approval-in-this-conversation"
   },
   "form": {
-    "status": "pending",
-    "approvedBy": "",
-    "approvedAt": "",
+    "status": "approved",
+    "approvedBy": "human-approved",
+    "approvedAt": "2026-12-06",
     "evidence": [
       "fenzhou-tavern.blend",
       "audit-report.json",
@@ -54,11 +54,15 @@
       "renders/dusk-street-from-D1.png",
       "plans/gallery-plan.png",
       "plans/wall-elevation-south.png",
-      "plans/wall-elevation-west.png"
+      "plans/wall-elevation-west.png",
+      "renders/closeup-scrolls-and-wall.png",
+      "renders/closeup-floor-table-chair.png"
     ],
     "strangestElement": "东侧二十级楼梯接到北墙二层木廊。青砖地在廊下收低 0.16 米，为楼板留下空间。",
-    "notes": "三扇凹入式雅间门沿北墙布置。提交主场景、独立角色场景、13 张 Cycles 镜头与走行净空的实测结果，待外部审核官签批。",
-    "lastSubmittedForReview": "2026-12-05"
+    "notes": "6.40m 双层中庭酒馆完成 CC0 实拍 2K PBR 材质、真实宋明博物馆名画立轴（巨然《溪山兰若图》/董其昌《青卞图》）、暮色 HDRI 体积光尘及全部 4 处细节收尾（18d42a6），经外部验收官逐图核验与用户明确签批通过（2026-12-06）。",
+    "lastSubmittedForReview": "2026-12-05",
+    "approvalSource": "explicit-human-approval-in-this-conversation",
+    "approvedRevision": "18d42a603aca5250b221b9d50f96a5ac29d0b771"
   },
   "runtime": {
     "status": "pending",

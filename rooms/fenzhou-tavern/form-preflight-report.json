@@ -793,5 +793,7 @@
   ],
   "mainBlendContainsCharacters": false,
   "showcaseBlend": "fenzhou-tavern-showcase.blend",
-  "humanFormApproval": "pending"
+  "humanFormApproval": "approved",
+  "humanApprovedAt": "2026-12-06",
+  "approvedRevision": "18d42a603aca5250b221b9d50f96a5ac29d0b771"
 }

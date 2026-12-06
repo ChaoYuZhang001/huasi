@@ -3,7 +3,7 @@
   "roomId": "fenzhou-tavern",
   "baseRevision": "b47dc62",
   "reviewDate": "2026-12-05",
-  "humanFormApproval": "pending",
+  "humanFormApproval": "approved",
   "captureType": "offline-Blender-Cycles-render",
   "renderer": {
     "blenderVersion": "5.3.0",
@@ -534,5 +534,7 @@
       "bytes": 6580,
       "sha256": "e76637acde11573ce603a0e329c19e9cbece261ee57f8a7bbaa7a706132ed0fd"
     }
-  ]
+  ],
+  "humanApprovedAt": "2026-12-06",
+  "approvedRevision": "18d42a603aca5250b221b9d50f96a5ac29d0b771"
 }
