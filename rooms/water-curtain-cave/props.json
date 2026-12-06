@@ -58,7 +58,7 @@
     {
       "id": "boss-arena-dais",
       "function": "define the central circular combat substrate and retain readable ring boundary",
-      "description": "Single circular blue-green carved stone boss dais with raised rim and radial channels.",
+      "description": "天然湿滑暗灰喀斯特叠层石圆形战斗石台，带残损古莲云浮雕外沿、弧形石阶与自然裂隙暗青苔（零发光符文）。",
       "class": "reusable",
       "dimensionsMeters": [
         13,
@@ -76,12 +76,19 @@
       ],
       "image": {
         "source": "images/props/boss-arena-dais.png",
-        "prompt": "Isolated single complete circular blue-green stone boss arena dais with shallow raised rim and radial channels, full uncropped three-quarter view, pure white background, no room, no characters, no text.",
-        "generator": "OpenAI image_gen built-in",
+        "prompt": "Photorealistic ancient dark wet karst limestone circular stepped combat dais with uneven radial stone slabs, eroded Chinese cloud/lotus curb relief, three curved stone steps, damp sheen, and muted cave moss (no glowing runes or sci-fi elements), isolated on pure white background.",
+        "generator": "Antigravity image-generator (real-heritage archaeological scan style)",
         "approved": true,
         "approvedBy": "human-approved",
-        "approvedAt": "2026-12-04",
-        "approvalSource": "explicit-human-approval-in-this-conversation"
+        "approvedAt": "2026-12-06",
+        "approvalSource": "explicit-human-approval-in-this-conversation (museum-curation-board route A)",
+        "model": "image-generator",
+        "license": "project-original-heritage-ref",
+        "sha256": "9c15f16af7342066a8615ef61eceb53ccadfe1ae06bbd48bb131ae1b2c371c7a",
+        "dimensionsPx": [
+          1536,
+          1147
+        ]
       }
     },
     {
