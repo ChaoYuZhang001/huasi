@@ -53,7 +53,22 @@
           1030,
           1536
         ]
-      }
+      },
+      "acceptedMesh": {
+        "path": "assets/ruyi-jingu-bang-remnant.glb",
+        "sha256": "0f86f0f28942a72136c75cdf9b107e2da6188ce5be1458cfa9691fe17c6a3f00",
+        "taskId": "workbuddy-hunyuan3d-water-curtain-cave-ruyi-jingu-bang-remnant"
+      },
+      "attempts": [
+        {
+          "taskId": "workbuddy-hunyuan3d-water-curtain-cave-ruyi-jingu-bang-remnant",
+          "provider": "workbuddy-hunyuan3d",
+          "status": "SUCCEEDED",
+          "consumedCredits": 0,
+          "trisAfter": 41999,
+          "glbMB": 4.55
+        }
+      ]
     },
     {
       "id": "boss-arena-dais",
@@ -89,7 +104,22 @@
           1536,
           1147
         ]
-      }
+      },
+      "acceptedMesh": {
+        "path": "assets/boss-arena-dais.glb",
+        "sha256": "8b68b1b4c68cf63c2a06bdbe2d87bd27d38098dc7e89338fdc3ec31ddfc3b268",
+        "taskId": "workbuddy-hunyuan3d-water-curtain-cave-boss-arena-dais"
+      },
+      "attempts": [
+        {
+          "taskId": "workbuddy-hunyuan3d-water-curtain-cave-boss-arena-dais",
+          "provider": "workbuddy-hunyuan3d",
+          "status": "SUCCEEDED",
+          "consumedCredits": 0,
+          "trisAfter": 65000,
+          "glbMB": 4.6
+        }
+      ]
     },
     {
       "id": "bronze-ritual-brazier",
@@ -127,7 +157,22 @@
           1536,
           1447
         ]
-      }
+      },
+      "acceptedMesh": {
+        "path": "assets/bronze-ritual-brazier.glb",
+        "sha256": "1a832e8159cc5c2149253257f2c2c42706c6ec28b781b5a7b1b50b4ae1bca6af",
+        "taskId": "workbuddy-hunyuan3d-water-curtain-cave-bronze-ritual-brazier"
+      },
+      "attempts": [
+        {
+          "taskId": "workbuddy-hunyuan3d-water-curtain-cave-bronze-ritual-brazier",
+          "provider": "workbuddy-hunyuan3d",
+          "status": "SUCCEEDED",
+          "consumedCredits": 0,
+          "trisAfter": 18000,
+          "glbMB": 3.23
+        }
+      ]
     },
     {
       "id": "guardian-stone-pillar",
@@ -165,7 +210,22 @@
           1091,
           1536
         ]
-      }
+      },
+      "acceptedMesh": {
+        "path": "assets/guardian-stone-pillar.glb",
+        "sha256": "f2924f474497b53f91c4fa88c3bde7fcebbce92bbf2c47233717dccbd7043f74",
+        "taskId": "workbuddy-hunyuan3d-water-curtain-cave-guardian-stone-pillar"
+      },
+      "attempts": [
+        {
+          "taskId": "workbuddy-hunyuan3d-water-curtain-cave-guardian-stone-pillar",
+          "provider": "workbuddy-hunyuan3d",
+          "status": "SUCCEEDED",
+          "consumedCredits": 0,
+          "trisAfter": 25999,
+          "glbMB": 2.75
+        }
+      ]
     },
     {
       "id": "thunder-jade-talisman",
@@ -203,7 +263,22 @@
           1536,
           1397
         ]
-      }
+      },
+      "acceptedMesh": {
+        "path": "assets/thunder-jade-talisman.glb",
+        "sha256": "bfb85d164f43401d512bb5b92b3198d378072ab65024cb86d23d0b0f0bc55a5f",
+        "taskId": "workbuddy-hunyuan3d-water-curtain-cave-thunder-jade-talisman"
+      },
+      "attempts": [
+        {
+          "taskId": "workbuddy-hunyuan3d-water-curtain-cave-thunder-jade-talisman",
+          "provider": "workbuddy-hunyuan3d",
+          "status": "SUCCEEDED",
+          "consumedCredits": 0,
+          "trisAfter": 21999,
+          "glbMB": 2.21
+        }
+      ]
     }
   ]
 }

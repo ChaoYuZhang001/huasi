@@ -57,8 +57,21 @@
         "statue fused to a wall or throne",
         "cropped head, hands, or feet"
       ],
-      "attempts": [],
-      "acceptedMesh": null
+      "attempts": [
+        {
+          "taskId": "workbuddy-hunyuan3d-shaolin-great-hall-vairocana_altar",
+          "provider": "workbuddy-hunyuan3d",
+          "status": "SUCCEEDED",
+          "consumedCredits": 0,
+          "trisAfter": 65000,
+          "glbMB": 5.97
+        }
+      ],
+      "acceptedMesh": {
+        "path": "assets/vairocana_altar.glb",
+        "sha256": "3720004133e55bc1633b934c016bb3fd284683d1f6d8eefd8d24c30eb46b9b95",
+        "taskId": "workbuddy-hunyuan3d-shaolin-great-hall-vairocana_altar"
+      }
     },
     {
       "id": "bronze_temple_bell",
@@ -98,8 +111,21 @@
         "missing support feet or crown loop",
         "fused with stand or second object"
       ],
-      "attempts": [],
-      "acceptedMesh": null
+      "attempts": [
+        {
+          "taskId": "workbuddy-hunyuan3d-shaolin-great-hall-bronze_temple_bell",
+          "provider": "workbuddy-hunyuan3d",
+          "status": "SUCCEEDED",
+          "consumedCredits": 0,
+          "trisAfter": 32000,
+          "glbMB": 4.14
+        }
+      ],
+      "acceptedMesh": {
+        "path": "assets/bronze_temple_bell.glb",
+        "sha256": "98d9a956f59dbc9495b9108161500b10fe10f50f2e010820fbc5165dcf3b60c5",
+        "taskId": "workbuddy-hunyuan3d-shaolin-great-hall-bronze_temple_bell"
+      }
     },
     {
       "id": "bronze_incense_burner",
@@ -139,8 +165,21 @@
         "floating parts or fused smoke",
         "cropped finial or base"
       ],
-      "attempts": [],
-      "acceptedMesh": null
+      "attempts": [
+        {
+          "taskId": "workbuddy-hunyuan3d-shaolin-great-hall-bronze_incense_burner",
+          "provider": "workbuddy-hunyuan3d",
+          "status": "SUCCEEDED",
+          "consumedCredits": 0,
+          "trisAfter": 18000,
+          "glbMB": 2.5
+        }
+      ],
+      "acceptedMesh": {
+        "path": "assets/bronze_incense_burner.glb",
+        "sha256": "92b530f5d3f02fee0ef33228d6954d1a376fb161db8f1470aa53080931995cf9",
+        "taskId": "workbuddy-hunyuan3d-shaolin-great-hall-bronze_incense_burner"
+      }
     },
     {
       "id": "ceremonial_vajra",
@@ -180,8 +219,21 @@
         "broken symmetry or fused second object",
         "cropped ends"
       ],
-      "attempts": [],
-      "acceptedMesh": null
+      "attempts": [
+        {
+          "taskId": "workbuddy-hunyuan3d-shaolin-great-hall-ceremonial_vajra",
+          "provider": "workbuddy-hunyuan3d",
+          "status": "SUCCEEDED",
+          "consumedCredits": 0,
+          "trisAfter": 12000,
+          "glbMB": 2.2
+        }
+      ],
+      "acceptedMesh": {
+        "path": "assets/ceremonial_vajra.glb",
+        "sha256": "213894c4fba3283595c478ca774003318f68d0c3a111697f68a5b6c0ccacae6b",
+        "taskId": "workbuddy-hunyuan3d-shaolin-great-hall-ceremonial_vajra"
+      }
     },
     {
       "id": "carved_granite_column",
@@ -219,8 +271,21 @@
         "opaque wall fused between bays",
         "cropped top or bottom"
       ],
-      "attempts": [],
-      "acceptedMesh": null
+      "attempts": [
+        {
+          "taskId": "workbuddy-hunyuan3d-shaolin-great-hall-carved_granite_column",
+          "provider": "workbuddy-hunyuan3d",
+          "status": "SUCCEEDED",
+          "consumedCredits": 0,
+          "trisAfter": 25999,
+          "glbMB": 2.55
+        }
+      ],
+      "acceptedMesh": {
+        "path": "assets/carved_granite_column.glb",
+        "sha256": "2967a8e70aaf477e4bf260e913bfeb30244fb78d556be41485d1855286fb3f41",
+        "taskId": "workbuddy-hunyuan3d-shaolin-great-hall-carved_granite_column"
+      }
     }
   ]
 }
