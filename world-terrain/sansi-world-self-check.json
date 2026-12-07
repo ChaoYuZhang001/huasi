@@ -1,0 +1,33 @@
+{
+  "schema": "sansi-world-self-check/v3-real-dem-organic",
+  "worldMeasuredMeters": [
+    4000.0,
+    2400.0
+  ],
+  "areaKm2": 9.6,
+  "grid": [
+    801,
+    481
+  ],
+  "heightRangeM": [
+    -21.00002098083496,
+    320.0351257324219
+  ],
+  "heightAtOrAbove420M": 0,
+  "waterZ": 0.0,
+  "allLandmarksAbove3_5M": true,
+  "allBridgesAbove5_0M": true,
+  "source": "Copernicus DEM GLO-30 (8 cached tiles, unchanged)",
+  "heightmap": "/Users/chaoyuzhang/Documents/claude/sansi-studio/world-terrain/sansi-heightmap-16bit.png",
+  "glb": "/Users/chaoyuzhang/Documents/claude/sansi-studio/world-terrain/sansi-world-preview.glb",
+  "glbBytes": 8049364,
+  "renders": [
+    "/Users/chaoyuzhang/Documents/claude/sansi-studio/world-terrain/renders/01_hero_overview.png",
+    "/Users/chaoyuzhang/Documents/claude/sansi-studio/world-terrain/renders/02_topdown_ortho.png",
+    "/Users/chaoyuzhang/Documents/claude/sansi-studio/world-terrain/renders/03_sansi_town_aerial.png",
+    "/Users/chaoyuzhang/Documents/claude/sansi-studio/world-terrain/renders/04_north_real_dem_mountains.png",
+    "/Users/chaoyuzhang/Documents/claude/sansi-studio/world-terrain/renders/05_south_real_dem_sea.png"
+  ],
+  "eeveeEngine": "BLENDER_EEVEE_NEXT",
+  "scriptSeconds": 29.04
+}

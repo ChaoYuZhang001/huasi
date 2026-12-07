@@ -26,3 +26,7 @@ assets/cc0-library/hdri/
 
 __pycache__/
 *.pyc
+
+# Copernicus GLO-30 source tiles are reproducible cache artifacts.
+world-terrain/dem-cache/
+world-terrain/dem-fused.npz

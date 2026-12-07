@@ -1,0 +1,31 @@
+{
+  "file": "sansi-heightmap-16bit.png",
+  "resolution": [
+    2017,
+    1217
+  ],
+  "bitDepth": 16,
+  "channels": "grayscale",
+  "zMin": -25.0,
+  "zMax": 420.0,
+  "worldSizeMeters": [
+    4000.0,
+    2400.0
+  ],
+  "metersPerPixel": [
+    1.9841269841269842,
+    1.9736842105263157
+  ],
+  "rowZero": "north",
+  "encoding": "uint16=round((height-zMin)/(zMax-zMin)*65535)",
+  "biomeWeightFile": "biome-weights-rgba.png",
+  "biomeChannels": [
+    "snow",
+    "rock",
+    "danxia",
+    "forest"
+  ],
+  "sandFile": "splat_sand.png",
+  "albedoFile": "terrain-dem-albedo.png",
+  "surfaceReferenceTexture": "none"
+}

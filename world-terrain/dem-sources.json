@@ -1,0 +1,293 @@
+{
+  "source": "Copernicus DEM GLO-30 (ESA)",
+  "template": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_{tile}_DEM/Copernicus_DSM_COG_10_{tile}_DEM.tif",
+  "cacheDirectory": "world-terrain/dem-cache",
+  "demCacheHashes": {
+    "N29_00_E103_00.tif": "8cb871140d5922860f187db6a038515fc69dcb5f6e98e78121109f068e2c6181",
+    "N30_00_E122_00.tif": "4fd155e851195665a8c7ebf1f65b68c1ebfab6edb494fb0524652e46b6f3d445",
+    "N32_00_E111_00.tif": "5a4eebb3890e96790e9d5b5e904135c3008bff9be629428f46f7a286fe90a6e6",
+    "N34_00_E110_00.tif": "49ce828348ddcd599f769bc46676a8fdebdeb6e3870a026626eaf4fe6471eb9a",
+    "N34_00_E112_00.tif": "60bde4a8534d1b18b8c1bd0a275c8e4f6153d526a14df740f240e0f13ed7dad7",
+    "N35_00_E094_00.tif": "2d0ae4bbff1f73ebf66a85d3bedebe8872d027089ee766ea951fb8e937cbf3f0",
+    "N35_00_E106_00.tif": "9b5a2986c823d23116cf56031d7abe8b0b80050fd55951b2e64980426466ee20",
+    "N38_00_E100_00.tif": "08f2349f4f007be844dc594d3d2f42e8604102635d24362748ae4029e1384b73"
+  },
+  "grid": [
+    801,
+    481
+  ],
+  "heightmapResolution": [
+    2017,
+    1217
+  ],
+  "worldSizeMeters": [
+    4000.0,
+    2400.0
+  ],
+  "elevationRangeM": [
+    -21.00002098083496,
+    320.0351257324219
+  ],
+  "sources": [
+    {
+      "name": "kunlun_yuzhu",
+      "tile": "N35_00_E094_00",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N35_00_E094_00_DEM/Copernicus_DSM_COG_10_N35_00_E094_00_DEM.tif",
+      "centerLat": 35.671,
+      "centerLon": 94.755,
+      "windowDegrees": [
+        94.535,
+        35.451,
+        94.975,
+        35.891
+      ],
+      "sourceCrs": "EPSG:4326",
+      "sourceMinM": 3422.19921875,
+      "sourceMaxM": 5771.7578125,
+      "sourceP02M": 3812.779697265625,
+      "sourceP995M": 5497.917243652344,
+      "patchSize": 512,
+      "worldCenterM": [
+        -1460.0,
+        540.0
+      ],
+      "blendSigmaM": [
+        720.0,
+        560.0
+      ]
+    },
+    {
+      "name": "zhangye_danxia",
+      "tile": "N38_00_E100_00",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N38_00_E100_00_DEM/Copernicus_DSM_COG_10_N38_00_E100_00_DEM.tif",
+      "centerLat": 38.316,
+      "centerLon": 100.222,
+      "windowDegrees": [
+        100.002,
+        38.096000000000004,
+        100.442,
+        38.536
+      ],
+      "sourceCrs": "EPSG:4326",
+      "sourceMinM": 2273.8984375,
+      "sourceMaxM": 5040.9130859375,
+      "sourceP02M": 2549.554404296875,
+      "sourceP995M": 4642.162729492187,
+      "patchSize": 512,
+      "worldCenterM": [
+        -1550.0,
+        960.0
+      ],
+      "blendSigmaM": [
+        760.0,
+        520.0
+      ]
+    },
+    {
+      "name": "kongtong",
+      "tile": "N35_00_E106_00",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N35_00_E106_00_DEM/Copernicus_DSM_COG_10_N35_00_E106_00_DEM.tif",
+      "centerLat": 35.138,
+      "centerLon": 106.507,
+      "windowDegrees": [
+        106.287,
+        35.00013888888889,
+        106.727,
+        35.358
+      ],
+      "sourceCrs": "EPSG:4326",
+      "sourceMinM": 1255.70166015625,
+      "sourceMaxM": 2846.611572265625,
+      "sourceP02M": 1491.8744140625,
+      "sourceP995M": 2705.188232421875,
+      "patchSize": 512,
+      "worldCenterM": [
+        -720.0,
+        840.0
+      ],
+      "blendSigmaM": [
+        680.0,
+        520.0
+      ]
+    },
+    {
+      "name": "huashan",
+      "tile": "N34_00_E110_00",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N34_00_E110_00_DEM/Copernicus_DSM_COG_10_N34_00_E110_00_DEM.tif",
+      "centerLat": 34.493,
+      "centerLon": 110.115,
+      "windowDegrees": [
+        109.99986111111112,
+        34.293,
+        110.315,
+        34.693000000000005
+      ],
+      "sourceCrs": "EPSG:4326",
+      "sourceMinM": 322.73974609375,
+      "sourceMaxM": 2313.503662109375,
+      "sourceP02M": 330.43154479980467,
+      "sourceP995M": 2093.4537597656254,
+      "patchSize": 512,
+      "worldCenterM": [
+        250.0,
+        840.0
+      ],
+      "blendSigmaM": [
+        660.0,
+        520.0
+      ]
+    },
+    {
+      "name": "shaolin_songshan",
+      "tile": "N34_00_E112_00",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N34_00_E112_00_DEM/Copernicus_DSM_COG_10_N34_00_E112_00_DEM.tif",
+      "centerLat": 34.493,
+      "centerLon": 112.862,
+      "windowDegrees": [
+        112.642,
+        34.273,
+        112.99986111111112,
+        34.713
+      ],
+      "sourceCrs": "EPSG:4326",
+      "sourceMinM": 107.0,
+      "sourceMaxM": 1479.12060546875,
+      "sourceP02M": 118.06932830810547,
+      "sourceP995M": 1187.5586596679689,
+      "patchSize": 512,
+      "worldCenterM": [
+        1080.0,
+        820.0
+      ],
+      "blendSigmaM": [
+        700.0,
+        520.0
+      ]
+    },
+    {
+      "name": "shuilian_gorge",
+      "tile": "N29_00_E103_00",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N29_00_E103_00_DEM/Copernicus_DSM_COG_10_N29_00_E103_00_DEM.tif",
+      "centerLat": 29.52,
+      "centerLon": 103.35,
+      "windowDegrees": [
+        103.14999999999999,
+        29.32,
+        103.55,
+        29.72
+      ],
+      "sourceCrs": "EPSG:4326",
+      "sourceMinM": 395.8647766113281,
+      "sourceMaxM": 3079.871337890625,
+      "sourceP02M": 424.84368286132815,
+      "sourceP995M": 2687.879803466798,
+      "patchSize": 512,
+      "worldCenterM": [
+        1670.0,
+        800.0
+      ],
+      "blendSigmaM": [
+        600.0,
+        520.0
+      ]
+    },
+    {
+      "name": "emei_sheshenya",
+      "tile": "N29_00_E103_00",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N29_00_E103_00_DEM/Copernicus_DSM_COG_10_N29_00_E103_00_DEM.tif",
+      "centerLat": 29.28,
+      "centerLon": 103.115,
+      "windowDegrees": [
+        102.99986111111112,
+        29.060000000000002,
+        103.335,
+        29.5
+      ],
+      "sourceCrs": "EPSG:4326",
+      "sourceMinM": 526.4014282226562,
+      "sourceMaxM": 3227.43310546875,
+      "sourceP02M": 651.7221240234375,
+      "sourceP995M": 3036.578857421875,
+      "patchSize": 512,
+      "worldCenterM": [
+        -1340.0,
+        -660.0
+      ],
+      "blendSigmaM": [
+        820.0,
+        620.0
+      ]
+    },
+    {
+      "name": "wudang_tianzhu",
+      "tile": "N32_00_E111_00",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N32_00_E111_00_DEM/Copernicus_DSM_COG_10_N32_00_E111_00_DEM.tif",
+      "centerLat": 32.138,
+      "centerLon": 111.115,
+      "windowDegrees": [
+        110.99986111111112,
+        32.00013888888889,
+        111.335,
+        32.358
+      ],
+      "sourceCrs": "EPSG:4326",
+      "sourceMinM": 150.88121032714844,
+      "sourceMaxM": 1518.3660888671875,
+      "sourceP02M": 317.70031982421875,
+      "sourceP995M": 1409.5280743408205,
+      "patchSize": 512,
+      "worldCenterM": [
+        260.0,
+        -700.0
+      ],
+      "blendSigmaM": [
+        780.0,
+        600.0
+      ]
+    },
+    {
+      "name": "central_foothills",
+      "tile": "N34_00_E112_00",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N34_00_E112_00_DEM/Copernicus_DSM_COG_10_N34_00_E112_00_DEM.tif",
+      "centerLat": 34.72,
+      "centerLon": 112.48,
+      "windowDegrees": [
+        112.22,
+        34.46,
+        112.74000000000001,
+        34.98
+      ],
+      "sourceCrs": "EPSG:4326",
+      "sourceMinM": 106.55537414550781,
+      "sourceMaxM": 952.475830078125,
+      "sourceP02M": 116.51849639892578,
+      "sourceP995M": 666.2872338867188,
+      "patchSize": 512,
+      "worldCenterM": [
+        0.0,
+        0.0
+      ],
+      "blendSigmaM": [
+        1050.0,
+        680.0
+      ]
+    },
+    {
+      "name": "zhoushan_islets",
+      "tile": "N30_00_E122_00",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E122_00_DEM/Copernicus_DSM_COG_10_N30_00_E122_00_DEM.tif",
+      "centerLat": 30.138,
+      "centerLon": 122.187,
+      "windowDegrees": [
+        122.087,
+        30.038,
+        122.28699999999999,
+        30.238000000000003
+      ],
+      "sourceCrs": "EPSG:4326",
+      "sourceMinM": 0.0,
+      "sourceMaxM": 487.9031677246094,
+      "patchSize": 512
+    }
+  ]
+}

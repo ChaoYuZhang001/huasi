@@ -1,0 +1,248 @@
+{
+  "schema": "sansi-world-anchors/v3-real-dem-organic",
+  "worldSizeMeters": [
+    4000.0,
+    2400.0
+  ],
+  "areaKm2": 9.6,
+  "coordinateSystem": "Blender meters, X east-west [-2000,2000], Y south-north [-1200,1200], Z meters",
+  "waterZ": 0.0,
+  "terrainGrid": {
+    "nx": 801,
+    "ny": 481,
+    "metersPerCell": 5.0
+  },
+  "heightmap": {
+    "file": "sansi-heightmap-16bit.png",
+    "resolution": [
+      2017,
+      1217
+    ],
+    "bitDepth": 16,
+    "channels": "grayscale",
+    "zMin": -25.0,
+    "zMax": 420.0,
+    "worldSizeMeters": [
+      4000.0,
+      2400.0
+    ],
+    "metersPerPixel": [
+      1.9841269841269842,
+      1.9736842105263157
+    ],
+    "rowZero": "north",
+    "encoding": "uint16=round((height-zMin)/(zMax-zMin)*65535)",
+    "biomeWeightFile": "biome-weights-rgba.png",
+    "biomeChannels": [
+      "snow",
+      "rock",
+      "danxia",
+      "forest"
+    ],
+    "sandFile": "splat_sand.png",
+    "albedoFile": "terrain-dem-albedo.png",
+    "surfaceReferenceTexture": "none"
+  },
+  "demManifest": "dem-sources.json",
+  "anchors": [
+    {
+      "id": "西域织市",
+      "name": "西域织市",
+      "x": -1620.0,
+      "y": 860.0,
+      "plateauRadiusM": 260,
+      "orientationDeg": 22,
+      "z": 199.69363403320312,
+      "demSampleZ": 199.69363403320312
+    },
+    {
+      "id": "明教石灯院",
+      "name": "明教石灯院",
+      "x": -880.0,
+      "y": 860.0,
+      "plateauRadiusM": 190,
+      "orientationDeg": 18,
+      "z": 234.5125732421875,
+      "demSampleZ": 234.5125732421875
+    },
+    {
+      "id": "昆仑",
+      "name": "昆仑雪山与听雪琴院",
+      "x": -1460.0,
+      "y": 540.0,
+      "plateauRadiusM": 270,
+      "orientationDeg": 28,
+      "z": 228.6488494873047,
+      "demSampleZ": 228.6488494873047
+    },
+    {
+      "id": "崆峒",
+      "name": "崆峒山",
+      "x": -690.0,
+      "y": 840.0,
+      "plateauRadiusM": 230,
+      "orientationDeg": 12,
+      "z": 214.9710235595703,
+      "demSampleZ": 214.9710235595703
+    },
+    {
+      "id": "华山",
+      "name": "华山",
+      "x": 250.0,
+      "y": 840.0,
+      "plateauRadiusM": 210,
+      "orientationDeg": 8,
+      "z": 253.75233459472656,
+      "demSampleZ": 253.75233459472656
+    },
+    {
+      "id": "少林寺",
+      "name": "嵩山少林寺与塔林",
+      "x": 1080.0,
+      "y": 820.0,
+      "plateauRadiusM": 250,
+      "orientationDeg": 0,
+      "z": 216.56381225585938,
+      "demSampleZ": 216.56381225585938
+    },
+    {
+      "id": "水帘洞秘境",
+      "name": "水帘洞秘境",
+      "x": 1665.0,
+      "y": 785.0,
+      "plateauRadiusM": 180,
+      "orientationDeg": 14,
+      "z": 221.19725036621094,
+      "demSampleZ": 221.19725036621094
+    },
+    {
+      "id": "三四镇",
+      "name": "三四镇",
+      "x": -35.0,
+      "y": 28.0,
+      "plateauRadiusM": 380,
+      "orientationDeg": 0,
+      "z": 5.434054851531982,
+      "demSampleZ": 5.434054851531982
+    },
+    {
+      "id": "峡口山寨",
+      "name": "峡口山寨与双溪渡",
+      "x": -870.0,
+      "y": -55.0,
+      "plateauRadiusM": 230,
+      "orientationDeg": 36,
+      "z": 24.217256546020508,
+      "demSampleZ": 24.217256546020508
+    },
+    {
+      "id": "峨眉",
+      "name": "峨眉山",
+      "x": -1340.0,
+      "y": -660.0,
+      "plateauRadiusM": 300,
+      "orientationDeg": 90,
+      "z": 260.4745178222656,
+      "demSampleZ": 260.4745178222656
+    },
+    {
+      "id": "武当",
+      "name": "武当山",
+      "x": 260.0,
+      "y": -700.0,
+      "plateauRadiusM": 270,
+      "orientationDeg": 180,
+      "z": 172.2020263671875,
+      "demSampleZ": 172.2020263671875
+    },
+    {
+      "id": "盐湾集",
+      "name": "盐湾集、海门船行与东海孤岛",
+      "x": 1060.0,
+      "y": -560.0,
+      "plateauRadiusM": 320,
+      "orientationDeg": 160,
+      "z": 16.402271270751953,
+      "demSampleZ": 16.402271270751953
+    },
+    {
+      "id": "汾州小馆",
+      "name": "汾州小馆",
+      "x": -270.0,
+      "y": 55.0,
+      "plateauRadiusM": 24,
+      "orientationDeg": 0,
+      "z": 5.219751358032227,
+      "demSampleZ": 5.219751358032227
+    },
+    {
+      "id": "三四茶馆",
+      "name": "三四茶馆",
+      "x": 175.0,
+      "y": 15.0,
+      "plateauRadiusM": 26,
+      "orientationDeg": 180,
+      "z": 5.165439605712891,
+      "demSampleZ": 5.165439605712891
+    }
+  ],
+  "bridges": [
+    {
+      "name": "三四镇拱桥_北",
+      "x": -40.0,
+      "y": 140.0,
+      "z": 6.0,
+      "angleDeg": 90.0,
+      "spanM": 58.0,
+      "widthM": 16.0,
+      "channelBedZ": -4.599350929260254
+    },
+    {
+      "name": "三四镇拱桥_中",
+      "x": 70.0,
+      "y": 25.0,
+      "z": 5.8,
+      "angleDeg": 5.0,
+      "spanM": 52.0,
+      "widthM": 16.0,
+      "channelBedZ": -4.143824100494385
+    },
+    {
+      "name": "三四镇拱桥_南",
+      "x": -10.0,
+      "y": -95.0,
+      "z": 6.2,
+      "angleDeg": 88.0,
+      "spanM": 76.0,
+      "widthM": 18.0,
+      "channelBedZ": -6.496001243591309
+    },
+    {
+      "name": "三四镇拱桥_东",
+      "x": 285.0,
+      "y": 55.0,
+      "z": 5.9,
+      "angleDeg": 32.0,
+      "spanM": 56.0,
+      "widthM": 16.0,
+      "channelBedZ": -4.599065780639648
+    }
+  ],
+  "townHardRule": {
+    "footprintMeters": [
+      760,
+      480
+    ],
+    "landMinZ": 3.5,
+    "landMaxZ": 6.8,
+    "waterChannelsBelowZ": 0.0
+  },
+  "collections": [
+    "TERRAIN_MASTER",
+    "WATER_AND_FALLS",
+    "ROADS_AND_BRIDGES",
+    "LANDMARK_ANCHORS",
+    "PROXY_LANDMARKS",
+    "CAMERAS_AND_LIGHTS"
+  ]
+}
